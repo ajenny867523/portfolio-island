@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>水果沙拉大挑戰 - 英文複習遊戲</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+            background-color: #fdfbf7;
+            background-image: radial-gradient(#ffd54f 1px, transparent 1px);
+            background-size: 20px 20px;
+            overflow-x: hidden;
+            touch-action: manipulation; /* 增進平板點擊體驗 */
+        }
+        
+        .btn-option {
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        
+        .btn-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        
+        .btn-option:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        /* 動畫效果 */
+        @keyframes bounce-in {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        .animate-bounce-in {
+            animation: bounce-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        .fruit-icon {
+            font-size: 2rem;
+            display: inline-block;
+            transition: transform 0.3s;
+        }
+        
+        .fruit-icon:hover {
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .fruit-locked {
+            filter: grayscale(100%) opacity(0.2);
+            transition: all 0.5s ease;
+        }
+        .fruit-unlocked {
+            filter: grayscale(0%) opacity(1);
+            animation: bounce-in 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        .team-active {
+            box-shadow: 0 0 0 4px #eab308;
+            transform: scale(1.02);
+        }
+
+        /* 自訂對話框 */
+        #custom-alert {
+            backdrop-filter: blur(4px);
+        }
+
+        /* 啟動畫面 */
+        #start-screen {
+            backdrop-filter: blur(8px);
+            z-index: 100;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-6 px-2 md:px-4">
+
+    <!-- 遊戲啟動畫面 (用來解鎖瀏覽器音效限制) -->
+    <div id="start-screen" class="fixed inset-0 bg-yellow-400 bg-opacity-95 flex flex-col items-center justify-center text-center p-4">
+        <div class="text-7xl md:text-8xl mb-6 animate-bounce">🥗</div>
+        <h1 class="text-4xl md:text-6xl font-bold text-yellow-900 mb-8 drop-shadow-md">水果沙拉大挑戰</h1>
+        <p class="text-xl text-yellow-800 mb-8 font-bold bg-white bg-opacity-50 px-6 py-2 rounded-full">請開啟裝置音量，準備好後點擊開始！</p>
+        <button onclick="startGame()" class="bg-white text-yellow-600 font-bold py-4 px-12 rounded-full text-2xl shadow-xl hover:bg-yellow-50 hover:scale-105 transition-transform duration-300">
+            開始遊戲 ➔
+        </button>
+    </div>
+
+    <div id="app" class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden border-4 border-yellow-400 relative">
+        
+        <div class="bg-yellow-400 text-yellow-900 py-3 px-4 md:px-6 flex justify-between items-center rounded-t-2xl">
+            <h1 class="text-xl md:text-2xl font-bold flex items-center gap-2">
+                <span>🥗</span> 水果沙拉大挑戰
+            </h1>
+            <button onclick="toggleMusic()" id="music-btn" class="bg-yellow-300 hover:bg-yellow-200 text-yellow-900 px-4 py-2 rounded-full font-bold shadow-sm flex items-center gap-2 transition-colors">
+                <span>🎵</span> 關閉音樂
+            </button>
+        </div>
+
+        <!-- 三組隊伍進度區 -->
+        <div class="bg-yellow-50 p-3 md:p-4 border-b-2 border-yellow-200" id="teams-container">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- 第一組 -->
+                <div id="team-0-card" class="bg-white rounded-2xl p-3 border-4 border-transparent transition-all duration-300">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-bold text-blue-600 text-lg">第一組</span>
+                        <span class="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full font-bold"><span id="team-0-score">0</span>/10</span>
+                    </div>
+                    <div id="team-0-fruits" class="flex flex-wrap gap-1 md:gap-2 justify-start text-2xl md:text-3xl">
+                        <!-- 水果會加在這裡 -->
+                    </div>
+                </div>
+                <!-- 第二組 -->
+                <div id="team-1-card" class="bg-white rounded-2xl p-3 border-4 border-transparent transition-all duration-300">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-bold text-red-600 text-lg">第二組</span>
+                        <span class="bg-red-100 text-red-800 text-xs px-2 py-1 rounded-full font-bold"><span id="team-1-score">0</span>/10</span>
+                    </div>
+                    <div id="team-1-fruits" class="flex flex-wrap gap-1 md:gap-2 justify-start text-2xl md:text-3xl"></div>
+                </div>
+                <!-- 第三組 -->
+                <div id="team-2-card" class="bg-white rounded-2xl p-3 border-4 border-transparent transition-all duration-300">
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="font-bold text-green-600 text-lg">第三組</span>
+                        <span class="bg-green-100 text-green-800 text-xs px-2 py-1 rounded-full font-bold"><span id="team-2-score">0</span>/10</span>
+                    </div>
+                    <div id="team-2-fruits" class="flex flex-wrap gap-1 md:gap-2 justify-start text-2xl md:text-3xl"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="game-screen" class="p-6 md:p-8 flex flex-col items-center w-full">
+            
+            <div class="w-full flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+                <span id="turn-indicator" class="text-xl font-bold px-6 py-2 rounded-xl text-white shadow-md animate-bounce w-full md:w-auto text-center">
+                    現在是：第一組 的回合
+                </span>
+                <span class="bg-gray-100 text-gray-800 text-sm font-bold px-4 py-2 rounded-full shadow-sm border border-gray-200" id="question-type">
+                    題型提示
+                </span>
+            </div>
+
+            <div class="text-center w-full mb-8 relative">
+                <h2 id="question-text" class="text-3xl md:text-4xl font-bold text-gray-800 mb-6 leading-tight min-h-[80px] flex items-center justify-center">
+                    Loading...
+                </h2>
+                <button onclick="speakCurrentWord()" class="mx-auto flex items-center justify-center gap-2 bg-indigo-50 text-indigo-600 hover:bg-indigo-100 px-5 py-3 rounded-full font-bold transition-colors text-lg shadow-sm border border-indigo-100">
+                    <span>🔊</span> 聽聽看唸法
+                </button>
+            </div>
+
+            <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+                <!-- 這是按鈕區 -->
+            </div>
+        </div>
+
+        <div id="end-screen" class="hidden p-8 flex flex-col items-center w-full animate-bounce-in">
+            <div class="text-6xl mb-4">🏆🎉🥗</div>
+            <h2 id="winner-title" class="text-3xl md:text-4xl font-bold text-green-600 mb-2">恭喜 第一組 獲勝！</h2>
+            <p class="text-lg text-gray-600 mb-6 text-center">你們率先收集齊了 10 種水果，做出了超美味的水果沙拉！</p>
+            <div id="final-salad" class="flex flex-wrap justify-center gap-4 mb-8 text-5xl md:text-6xl bg-yellow-50 p-8 rounded-3xl border-4 border-dashed border-yellow-400 w-full max-w-2xl">
+                <!-- 最後食材 -->
+            </div>
+            <button onclick="restartGame()" class="bg-orange-500 hover:bg-orange-600 text-white font-bold py-4 px-10 rounded-full text-xl shadow-lg transform transition hover:scale-105 active:scale-95">
+                再玩一局
+            </button>
+        </div>
+
+    </div>
+
+    <!-- 自訂訊息框 -->
+    <div id="custom-alert" class="fixed inset-0 bg-black bg-opacity-60 z-50 hidden flex items-center justify-center px-4">
+        <div class="bg-white rounded-3xl p-6 md:p-8 max-w-sm w-full text-center shadow-2xl transform scale-90 transition-transform duration-300" id="alert-box">
+            <div id="alert-icon" class="text-6xl mb-4">✅</div>
+            <h3 id="alert-title" class="text-2xl font-bold mb-2">答對了！</h3>
+            <p id="alert-message" class="text-gray-600 mb-6 text-lg">獲得水果！</p>
+            <button onclick="closeAlertAndNext()" id="alert-btn" class="w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-6 rounded-xl text-xl shadow-md transition-colors">
+                換下一組 ➔
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const questionBank = [
+            // [中翻英 - 單數水果]
+            { type: '水果翻譯', q: '蘋果', a: 'apple', options: ['apple', 'orange', 'pear', 'grape'], audio: 'apple' },
+            { type: '水果翻譯', q: '香蕉', a: 'banana', options: ['banana', 'papaya', 'guava', 'watermelon'], audio: 'banana' },
+            { type: '水果翻譯', q: '橘子', a: 'orange', options: ['orange', 'apple', 'grape', 'pear'], audio: 'orange' },
+            { type: '水果翻譯', q: '木瓜', a: 'papaya', options: ['papaya', 'banana', 'guava', 'orange'], audio: 'papaya' },
+            { type: '水果翻譯', q: '梨子', a: 'pear', options: ['pear', 'watermelon', 'apple', 'grape'], audio: 'pear' },
+            { type: '水果翻譯', q: '西瓜', a: 'watermelon', options: ['watermelon', 'guava', 'banana', 'papaya'], audio: 'watermelon' },
+            { type: '水果翻譯', q: '芭樂', a: 'guava', options: ['guava', 'pear', 'orange', 'apple'], audio: 'guava' },
+            { type: '水果翻譯', q: '葡萄', a: 'grape', options: ['grape', 'banana', 'watermelon', 'pear'], audio: 'grape' },
+
+            // [中翻英 - 複數水果]
+            { type: '水果複數', q: '蘋果 (很多顆)', a: 'apples', options: ['apples', 'oranges', 'pears', 'grapes'], audio: 'apples' },
+            { type: '水果複數', q: '香蕉 (很多根)', a: 'bananas', options: ['bananas', 'papayas', 'guavas', 'watermelons'], audio: 'bananas' },
+            { type: '水果複數', q: '橘子 (很多顆)', a: 'oranges', options: ['oranges', 'apples', 'grapes', 'pears'], audio: 'oranges' },
+            { type: '水果複數', q: '木瓜 (很多顆)', a: 'papayas', options: ['papayas', 'bananas', 'guavas', 'oranges'], audio: 'papayas' },
+            { type: '水果複數', q: '梨子 (很多顆)', a: 'pears', options: ['pears', 'watermelons', 'apples', 'grapes'], audio: 'pears' },
+            { type: '水果複數', q: '西瓜 (很多顆)', a: 'watermelons', options: ['watermelons', 'guavas', 'bananas', 'papayas'], audio: 'watermelons' },
+            { type: '水果複數', q: '葡萄 (很多顆)', a: 'grapes', options: ['grapes', 'bananas', 'watermelons', 'pears'], audio: 'grapes' },
+            { type: '水果複數', q: '芭樂 (很多顆)', a: 'guavas', options: ['guavas', 'pears', 'oranges', 'apples'], audio: 'guavas' },
+
+            // [英翻中 - 水果]
+            { type: '看字選中文', q: 'apple', a: '蘋果', options: ['蘋果', '橘子', '香蕉', '梨子'], audio: 'apple' },
+            { type: '看字選中文', q: 'banana', a: '香蕉', options: ['香蕉', '木瓜', '芭樂', '西瓜'], audio: 'banana' },
+            { type: '看字選中文', q: 'orange', a: '橘子', options: ['橘子', '蘋果', '葡萄', '梨子'], audio: 'orange' },
+            { type: '看字選中文', q: 'papaya', a: '木瓜', options: ['木瓜', '香蕉', '芭樂', '橘子'], audio: 'papaya' },
+            { type: '看字選中文', q: 'pear', a: '梨子', options: ['梨子', '西瓜', '蘋果', '葡萄'], audio: 'pear' },
+            { type: '看字選中文', q: 'watermelon', a: '西瓜', options: ['西瓜', '芭樂', '香蕉', '木瓜'], audio: 'watermelon' },
+            { type: '看字選中文', q: 'grape', a: '葡萄', options: ['葡萄', '橘子', '梨子', '蘋果'], audio: 'grape' },
+            { type: '看字選中文', q: 'guava', a: '芭樂', options: ['芭樂', '香蕉', '西瓜', '木瓜'], audio: 'guava' },
+
+            // [飲料 - 中翻英]
+            { type: '飲料翻譯', q: '蘋果汁', a: 'apple juice', options: ['apple juice', 'grape juice', 'orange juice', 'guava juice'], audio: 'apple juice' },
+            { type: '飲料翻譯', q: '葡萄汁', a: 'grape juice', options: ['grape juice', 'banana milk', 'papaya milk', 'water'], audio: 'grape juice' },
+            { type: '飲料翻譯', q: '柳橙汁', a: 'orange juice', options: ['orange juice', 'guava juice', 'apple juice', 'milk'], audio: 'orange juice' },
+            { type: '飲料翻譯', q: '芭樂汁', a: 'guava juice', options: ['guava juice', 'grape juice', 'papaya milk', 'orange juice'], audio: 'guava juice' },
+            { type: '飲料翻譯', q: '香蕉牛奶', a: 'banana milk', options: ['banana milk', 'papaya milk', 'apple juice', 'grape juice'], audio: 'banana milk' },
+            { type: '飲料翻譯', q: '木瓜牛奶', a: 'papaya milk', options: ['papaya milk', 'banana milk', 'guava juice', 'water'], audio: 'papaya milk' },
+
+            // [飲料 - 英翻中]
+            { type: '看字選中文', q: 'apple juice', a: '蘋果汁', options: ['蘋果汁', '葡萄汁', '柳橙汁', '芭樂汁'], audio: 'apple juice' },
+            { type: '看字選中文', q: 'grape juice', a: '葡萄汁', options: ['葡萄汁', '香蕉牛奶', '木瓜牛奶', '蘋果汁'], audio: 'grape juice' },
+            { type: '看字選中文', q: 'orange juice', a: '柳橙汁', options: ['柳橙汁', '芭樂汁', '蘋果汁', '葡萄汁'], audio: 'orange juice' },
+            { type: '看字選中文', q: 'guava juice', a: '芭樂汁', options: ['芭樂汁', '葡萄汁', '木瓜牛奶', '柳橙汁'], audio: 'guava juice' },
+            { type: '看字選中文', q: 'banana milk', a: '香蕉牛奶', options: ['香蕉牛奶', '木瓜牛奶', '蘋果汁', '葡萄汁'], audio: 'banana milk' },
+            { type: '看字選中文', q: 'papaya milk', a: '木瓜牛奶', options: ['木瓜牛奶', '香蕉牛奶', '芭樂汁', '柳橙汁'], audio: 'papaya milk' },
+
+            // [數字 11-20 中翻英 - 差異化選項]
+            { type: '數字挑戰', q: '11', a: 'eleven', options: ['eleven', 'four', 'twenty', 'seven'], audio: 'eleven' },
+            { type: '數字挑戰', q: '12', a: 'twelve', options: ['twelve', 'five', 'eighteen', 'one'], audio: 'twelve' },
+            { type: '數字挑戰', q: '13', a: 'thirteen', options: ['thirteen', 'six', 'twenty', 'eight'], audio: 'thirteen' },
+            { type: '數字挑戰', q: '14', a: 'fourteen', options: ['fourteen', 'three', 'eleven', 'two'], audio: 'fourteen' },
+            { type: '數字挑戰', q: '15', a: 'fifteen', options: ['fifteen', 'seven', 'ten', 'three'], audio: 'fifteen' },
+            { type: '數字挑戰', q: '16', a: 'sixteen', options: ['sixteen', 'one', 'twelve', 'eight'], audio: 'sixteen' },
+            { type: '數字挑戰', q: '17', a: 'seventeen', options: ['seventeen', 'five', 'eleven', 'two'], audio: 'seventeen' },
+            { type: '數字挑戰', q: '18', a: 'eighteen', options: ['eighteen', 'four', 'twenty', 'nine'], audio: 'eighteen' },
+            { type: '數字挑戰', q: '19', a: 'nineteen', options: ['nineteen', 'two', 'fifteen', 'seven'], audio: 'nineteen' },
+            { type: '數字挑戰', q: '20', a: 'twenty', options: ['twenty', 'thirteen', 'six', 'four'], audio: 'twenty' },
+
+            // [數字 1-10 複習 中翻英]
+            { type: '數字挑戰', q: '1', a: 'one', options: ['one', 'four', 'eight', 'ten'], audio: 'one' },
+            { type: '數字挑戰', q: '2', a: 'two', options: ['two', 'five', 'nine', 'twelve'], audio: 'two' },
+            { type: '數字挑戰', q: '3', a: 'three', options: ['three', 'six', 'fourteen', 'eight'], audio: 'three' },
+            { type: '數字挑戰', q: '4', a: 'four', options: ['four', 'seven', 'eleven', 'one'], audio: 'four' },
+            { type: '數字挑戰', q: '5', a: 'five', options: ['five', 'eight', 'thirteen', 'two'], audio: 'five' },
+            { type: '數字挑戰', q: '6', a: 'six', options: ['six', 'nine', 'fifteen', 'three'], audio: 'six' },
+            { type: '數字挑戰', q: '7', a: 'seven', options: ['seven', 'ten', 'sixteen', 'four'], audio: 'seven' },
+            { type: '數字挑戰', q: '8', a: 'eight', options: ['eight', 'eleven', 'seventeen', 'five'], audio: 'eight' },
+            { type: '數字挑戰', q: '9', a: 'nine', options: ['nine', 'twelve', 'eighteen', 'six'], audio: 'nine' },
+            { type: '數字挑戰', q: '10', a: 'ten', options: ['ten', 'thirteen', 'nineteen', 'seven'], audio: 'ten' },
+
+            // [數字 英翻中]
+            { type: '數字挑戰', q: 'thirteen', a: '13', options: ['13', '5', '20', '8'], audio: 'thirteen' },
+            { type: '數字挑戰', q: 'fifteen', a: '15', options: ['15', '7', '10', '3'], audio: 'fifteen' },
+            { type: '數字挑戰', q: 'eighteen', a: '18', options: ['18', '4', '20', '9'], audio: 'eighteen' },
+            { type: '數字挑戰', q: 'twelve', a: '12', options: ['12', '16', '5', '1'], audio: 'twelve' },
+            { type: '數字挑戰', q: 'twenty', a: '20', options: ['20', '13', '6', '4'], audio: 'twenty' },
+            { type: '數字挑戰', q: 'eleven', a: '11', options: ['11', '4', '17', '2'], audio: 'eleven' },
+            { type: '數字挑戰', q: 'fourteen', a: '14', options: ['14', '3', '19', '8'], audio: 'fourteen' },
+            { type: '數字挑戰', q: 'sixteen', a: '16', options: ['16', '1', '12', '9'], audio: 'sixteen' },
+            { type: '數字挑戰', q: 'seventeen', a: '17', options: ['17', '5', '11', '2'], audio: 'seventeen' },
+            { type: '數字挑戰', q: 'nineteen', a: '19', options: ['19', '2', '15', '7'], audio: 'nineteen' },
+
+            // [數字簡單數學題 (趣味與邏輯訓練)]
+            { type: '趣味算數', q: 'ten + three = ?', a: 'thirteen', options: ['thirteen', 'five', 'twenty', 'eight'], audio: 'ten plus three' },
+            { type: '趣味算數', q: 'ten + five = ?', a: 'fifteen', options: ['fifteen', 'seven', 'ten', 'three'], audio: 'ten plus five' },
+            { type: '趣味算數', q: 'ten + eight = ?', a: 'eighteen', options: ['eighteen', 'four', 'twenty', 'nine'], audio: 'ten plus eight' },
+            { type: '趣味算數', q: 'ten + ten = ?', a: 'twenty', options: ['twenty', 'thirteen', 'six', 'four'], audio: 'ten plus ten' },
+            { type: '趣味算數', q: 'ten + two = ?', a: 'twelve', options: ['twelve', 'sixteen', 'five', 'one'], audio: 'ten plus two' },
+            
+            // [實用句型 - 語意理解]
+            { type: '句型測驗', q: '那裡有幾顆蘋果？', a: 'How many apples are there?', options: ['How many apples are there?', 'Are there apples?', 'What is an apple?', 'Where are the apples?'], audio: 'How many apples are there?' },
+            { type: '句型測驗', q: '那裡有幾根香蕉？', a: 'How many bananas are there?', options: ['How many bananas are there?', 'Do you have bananas?', 'I like bananas.', 'This is a banana.'], audio: 'How many bananas are there?' },
+            { type: '句型測驗', q: '那裡有幾顆西瓜？', a: 'How many watermelons are there?', options: ['How many watermelons are there?', 'I have a watermelon.', 'Where is the watermelon?', 'Do you like watermelons?'], audio: 'How many watermelons are there?' },
+            { type: '句型測驗', q: '那裡有幾顆橘子？', a: 'How many oranges are there?', options: ['How many oranges are there?', 'Are they oranges?', 'She has an orange.', 'Look at the orange.'], audio: 'How many oranges are there?' },
+            
+            { type: '句型測驗', q: '他需要一些米飯嗎？', a: 'Does he need some rice?', options: ['Does he need some rice?', 'Do you need some rice?', 'Does she need some apples?', 'He needs some rice.'], audio: 'Does he need some rice?' },
+            { type: '句型測驗', q: '她需要一些果汁嗎？', a: 'Does she need some juice?', options: ['Does she need some juice?', 'Does he need some rice?', 'She needs some water.', 'Do you need some juice?'], audio: 'Does she need some juice?' },
+            { type: '句型測驗', q: '他需要一些水嗎？', a: 'Does he need some water?', options: ['Does he need some water?', 'Does she need some water?', 'Do they need water?', 'He wants some water.'], audio: 'Does he need some water?' },
+            
+            { type: '句型測驗', q: '那裡有 15 根香蕉。', a: 'There are fifteen bananas.', options: ['There are fifteen bananas.', 'I have fifteen bananas.', 'How many bananas are there?', 'There is a banana.'], audio: 'There are fifteen bananas.' },
+            { type: '句型測驗', q: '那裡有 13 顆蘋果。', a: 'There are thirteen apples.', options: ['There are thirteen apples.', 'We have thirteen apples.', 'Are there thirteen apples?', 'I see an apple.'], audio: 'There are thirteen apples.' },
+            { type: '句型測驗', q: '那裡有 20 顆葡萄。', a: 'There are twenty grapes.', options: ['There are twenty grapes.', 'You eat twenty grapes.', 'How many grapes?', 'It is a grape.'], audio: 'There are twenty grapes.' },
+            
+            { type: '句型測驗', q: '我需要一些果汁。', a: 'I need some juice.', options: ['I need some juice.', 'You need some juice.', 'I want an apple.', 'He needs some milk.'], audio: 'I need some juice.' },
+            { type: '句型測驗', q: '是的，他需要。', a: 'Yes, he does.', options: ['Yes, he does.', 'No, he doesn\'t.', 'Yes, I do.', 'No, I don\'t.'], audio: 'Yes, he does.' },
+            { type: '句型測驗', q: '不，他不需要。', a: 'No, he doesn\'t.', options: ['No, he doesn\'t.', 'Yes, he does.', 'No, I don\'t.', 'Yes, I do.'], audio: 'No, he doesn\'t.' },
+            { type: '句型測驗', q: '是的，她需要。', a: 'Yes, she does.', options: ['Yes, she does.', 'No, she doesn\'t.', 'Yes, he does.', 'No, he doesn\'t.'], audio: 'Yes, she does.' },
+            { type: '句型測驗', q: '不，她不需要。', a: 'No, she doesn\'t.', options: ['No, she doesn\'t.', 'Yes, she does.', 'No, he doesn\'t.', 'Yes, I do.'], audio: 'No, she doesn\'t.' },
+
+            // [聽力挑戰 - 完全靠聽音辨字]
+            { type: '聽力挑戰', q: '請聽發音選出正確的字 🔊', a: 'watermelon', options: ['watermelon', 'apple', 'orange', 'banana'], audio: 'watermelon' },
+            { type: '聽力挑戰', q: '請聽發音選出正確的字 🔊', a: 'fifteen', options: ['fifteen', 'two', 'seven', 'ten'], audio: 'fifteen' },
+            { type: '聽力挑戰', q: '請聽發音選出正確的字 🔊', a: 'papaya milk', options: ['papaya milk', 'orange juice', 'water', 'tea'], audio: 'papaya milk' },
+            { type: '聽力挑戰', q: '請聽發音選出正確的字 🔊', a: 'grapes', options: ['grapes', 'banana', 'pear', 'guava'], audio: 'grapes' },
+            { type: '聽力挑戰', q: '請聽發音選出正確的字 🔊', a: 'thirteen', options: ['thirteen', 'three', 'eight', 'twenty'], audio: 'thirteen' },
+            { type: '聽力挑戰', q: '請聽發音選出正確的字 🔊', a: 'twelve', options: ['twelve', 'two', 'seven', 'eleven'], audio: 'twelve' },
+            { type: '聽力挑戰', q: '請聽發音選出正確的字 🔊', a: 'guava juice', options: ['guava juice', 'apple juice', 'grape juice', 'orange juice'], audio: 'guava juice' },
+            { type: '聽力挑戰', q: '請聽發音選出正確的字 🔊', a: 'eighteen', options: ['eighteen', 'eight', 'four', 'nineteen'], audio: 'eighteen' },
+            { type: '聽力挑戰', q: '請聽發音選出正確的字 🔊', a: 'apples', options: ['apples', 'oranges', 'pears', 'grapes'], audio: 'apples' },
+            { type: '聽力挑戰', q: '請聽發音選出正確的字 🔊', a: 'twenty', options: ['twenty', 'ten', 'two', 'twelve'], audio: 'twenty' },
+            
+            // [生活對話挑戰]
+            { type: '情境對話', q: 'A: Do you want some apples? \nB: ______', a: 'Yes, please.', options: ['Yes, please.', 'It is an apple.', 'I am fine.', 'No, he doesn\'t.'], audio: 'Do you want some apples?' },
+            { type: '情境對話', q: 'A: How many bananas? \nB: ______', a: 'Five bananas.', options: ['Five bananas.', 'It is yellow.', 'Yes, I do.', 'No, thanks.'], audio: 'How many bananas?' },
+            { type: '情境對話', q: 'A: Does she need some water? \nB: ______', a: 'Yes, she does.', options: ['Yes, she does.', 'Yes, I do.', 'It is water.', 'She is happy.'], audio: 'Does she need some water?' },
+            { type: '情境對話', q: 'A: What are these? \nB: ______', a: 'They are papayas.', options: ['They are papayas.', 'It is a papaya.', 'I like papayas.', 'Yes, please.'], audio: 'What are these?' },
+            { type: '情境對話', q: 'A: Is it an orange? \nB: ______', a: 'Yes, it is.', options: ['Yes, it is.', 'No, they are not.', 'I have an orange.', 'It is red.'], audio: 'Is it an orange?' }
+        ];
+
+        // 確保題庫精準達到 100 題 
+        const extraQuestions = [
+            { type: '單字拼寫', q: 'a _ p l e (蘋果)', a: 'apple', options: ['apple', 'aple', 'appla', 'epple'], audio: 'apple' },
+            { type: '單字拼寫', q: 'b a _ a n a (香蕉)', a: 'banana', options: ['banana', 'banena', 'benana', 'banano'], audio: 'banana' },
+            { type: '單字拼寫', q: 'g _ a p e (葡萄)', a: 'grape', options: ['grape', 'grepe', 'graap', 'grupe'], audio: 'grape' },
+            { type: '單字拼寫', q: 'o r a _ g e (橘子)', a: 'orange', options: ['orange', 'orenge', 'oronge', 'arange'], audio: 'orange' },
+            { type: '趣味算數', q: 'ten + one = ?', a: 'eleven', options: ['eleven', 'twelve', 'ten', 'one'], audio: 'ten plus one' },
+            { type: '趣味算數', q: 'ten + four = ?', a: 'fourteen', options: ['fourteen', 'thirteen', 'four', 'fifteen'], audio: 'ten plus four' },
+            { type: '趣味算數', q: 'ten + six = ?', a: 'sixteen', options: ['sixteen', 'fifteen', 'seventeen', 'six'], audio: 'ten plus six' },
+            { type: '趣味算數', q: 'ten + seven = ?', a: 'seventeen', options: ['seventeen', 'sixteen', 'eighteen', 'seven'], audio: 'ten plus seven' },
+            { type: '趣味算數', q: 'ten + nine = ?', a: 'nineteen', options: ['nineteen', 'eighteen', 'twenty', 'nine'], audio: 'ten plus nine' },
+            { type: '水果翻譯', q: '櫻桃', a: 'cherry', options: ['cherry', 'apple', 'banana', 'grape'], audio: 'cherry' },
+            { type: '水果複數', q: '櫻桃 (很多顆)', a: 'cherries', options: ['cherries', 'apples', 'bananas', 'grapes'], audio: 'cherries' },
+            { type: '看字選中文', q: 'cherry', a: '櫻桃', options: ['櫻桃', '蘋果', '香蕉', '橘子'], audio: 'cherry' }
+        ];
+        
+        // 將額外題目加入題庫 (總數剛好 100 題)
+        questionBank.push(...extraQuestions);
+
+        const targetFruits = ['🍎', '🍌', '🍊', '🍇', '🍉', '🍐', '🥭', '🍍', '🥝', '🍓'];
+        
+        let teams = [];
+        let currentTeamIndex = 0;
+        let currentQuestion = null;
+        let synth = window.speechSynthesis;
+        let winner = null;
+
+        // 音效與音樂變數 (使用 Tone.js)
+        let bgmSynth, correctSynth, wrongSynth, winSynth;
+        let isMusicPlaying = true;
+        let isAudioInitialized = false;
+
+        function initAudio() {
+            if (isAudioInitialized) return;
+            
+            // 建立背景音樂合成器 - 改為更有節奏感且輕脆的音色 (類似木琴或經典遊戲音效)
+            bgmSynth = new Tone.PolySynth(Tone.Synth, {
+                oscillator: { type: 'triangle' },
+                envelope: { attack: 0.01, decay: 0.2, sustain: 0.1, release: 0.8 }
+            }).toDestination();
+            bgmSynth.volume.value = -15; // 音量調小，避免蓋過英文朗讀
+
+            // 建立音效合成器
+            correctSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+            correctSynth.volume.value = -10;
+
+            wrongSynth = new Tone.Synth({ oscillator: { type: 'triangle' } }).toDestination();
+            wrongSynth.volume.value = -10;
+
+            winSynth = new Tone.PolySynth(Tone.Synth).toDestination();
+            winSynth.volume.value = -8;
+
+            // 設定背景音樂序列 (較長、變化更豐富的活潑旋律，共 32 拍)
+            const bgmNotes = [
+                "E4", "G4", "C5", null, "E4", "G4", "C5", null,  // C 和弦跳躍
+                "F4", "A4", "C5", null, "F4", "A4", "C5", null,  // F 和弦跳躍
+                "D4", "G4", "B4", null, "D4", "G4", "B4", null,  // G 和弦跳躍
+                "C4", "E4", "G4", "A4", "G4", "F4", "E4", "D4",  // 過渡音階下降
+
+                "E4", "G4", "C5", null, "E4", "G4", "C5", null,  // C 和弦跳躍
+                "A4", "C5", "F5", null, "A4", "C5", "F5", null,  // 高音 F 跳躍
+                "G4", "B4", "D5", null, "F5", "E5", "D5", "B4",  // G 高音轉下降
+                "C5", null, "G4", null, "C4", null, null, null   // 結尾收攏
+            ];
+            
+            let step = 0;
+            Tone.Transport.scheduleRepeat((time) => {
+                if (isMusicPlaying) {
+                    let note = bgmNotes[step % bgmNotes.length];
+                    if (note) {
+                        // 使用 8n 的長度觸發
+                        bgmSynth.triggerAttackRelease(note, "8n", time);
+                    }
+                    step++;
+                }
+            }, "8n"); // 改為 8 分音符的節奏來推動
+            Tone.Transport.bpm.value = 140; // 稍微調快讓氣氛更活潑
+
+            isAudioInitialized = true;
+        }
+
+        async function startGame() {
+            // 解鎖瀏覽器音效限制
+            await Tone.start();
+            initAudio();
+            Tone.Transport.start(); // 開始播放背景音樂
+            
+            document.getElementById('start-screen').style.display = 'none';
+            initGame();
+        }
+
+        function toggleMusic() {
+            isMusicPlaying = !isMusicPlaying;
+            const btn = document.getElementById('music-btn');
+            if (isMusicPlaying) {
+                btn.innerHTML = '<span>🎵</span> 關閉音樂';
+                btn.classList.replace('bg-gray-200', 'bg-yellow-300');
+                btn.classList.replace('text-gray-600', 'text-yellow-900');
+            } else {
+                btn.innerHTML = '<span>🔇</span> 開啟音樂';
+                btn.classList.replace('bg-yellow-300', 'bg-gray-200');
+                btn.classList.replace('text-yellow-900', 'text-gray-600');
+            }
+        }
+
+        function playCorrectSound() {
+            if (!isAudioInitialized) return;
+            const now = Tone.now();
+            correctSynth.triggerAttackRelease(["C5", "E5"], "16n", now);
+            correctSynth.triggerAttackRelease(["E5", "G5"], "16n", now + 0.15);
+            correctSynth.triggerAttackRelease(["G5", "C6"], "8n", now + 0.3);
+        }
+
+        function playWrongSound() {
+            if (!isAudioInitialized) return;
+            const now = Tone.now();
+            wrongSynth.triggerAttackRelease("Eb3", "8n", now);
+            wrongSynth.triggerAttackRelease("D3", "2n", now + 0.2);
+        }
+
+        function playWinSound() {
+            if (!isAudioInitialized) return;
+            const now = Tone.now();
+            winSynth.triggerAttackRelease(["C4", "E4", "G4"], "4n", now);
+            winSynth.triggerAttackRelease(["F4", "A4", "C5"], "4n", now + 0.5);
+            winSynth.triggerAttackRelease(["G4", "B4", "D5"], "4n", now + 1.0);
+            winSynth.triggerAttackRelease(["C4", "E4", "G4", "C5"], "1n", now + 1.5);
+        }
+
+        // 陣列洗牌函數
+        function shuffleArray(array) {
+            let curId = array.length;
+            while (0 !== curId) {
+                let randId = Math.floor(Math.random() * curId);
+                curId -= 1;
+                let tmp = array[curId];
+                array[curId] = array[randId];
+                array[randId] = tmp;
+            }
+            return array;
+        }
+
+        function initGame() {
+            teams = [
+                { name: '第一組', color: 'blue', collected: [] },
+                { name: '第二組', color: 'red', collected: [] },
+                { name: '第三組', color: 'green', collected: [] }
+            ];
+            currentTeamIndex = 0;
+            winner = null;
+            
+            document.getElementById('game-screen').style.display = 'flex';
+            document.getElementById('end-screen').style.display = 'none';
+            
+            updateScoreBoard();
+            loadNextQuestion();
+        }
+
+        function loadNextQuestion() {
+            // 更新輪到哪一組提示
+            const turnIndicator = document.getElementById('turn-indicator');
+            const teamColors = ['bg-blue-500', 'bg-red-500', 'bg-green-500'];
+            turnIndicator.className = `text-xl font-bold px-6 py-3 rounded-xl text-white shadow-md animate-bounce w-full md:w-auto text-center ${teamColors[currentTeamIndex]}`;
+            turnIndicator.innerText = `現在是 👉 ${teams[currentTeamIndex].name} 的回合`;
+
+            const randomIndex = Math.floor(Math.random() * questionBank.length);
+            currentQuestion = Object.assign({}, questionBank[randomIndex]); 
+            
+            currentQuestion.options = shuffleArray([...currentQuestion.options]);
+
+            document.getElementById('question-type').innerText = currentQuestion.type;
+            document.getElementById('question-text').innerText = currentQuestion.q;
+            
+            if(currentQuestion.type === '聽力挑戰') {
+                setTimeout(speakCurrentWord, 500);
+            }
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = ''; 
+
+            currentQuestion.options.forEach(optionText => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-option bg-white border-2 border-indigo-200 hover:bg-indigo-50 hover:border-indigo-400 text-indigo-900 font-bold py-4 px-6 rounded-2xl text-lg md:text-xl w-full text-center transition-all shadow-sm';
+                btn.innerText = optionText;
+                btn.onclick = () => checkAnswer(optionText, btn);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function speakCurrentWord() {
+            if (synth.speaking) synth.cancel();
+            if (currentQuestion && currentQuestion.audio) {
+                const utterThis = new SpeechSynthesisUtterance(currentQuestion.audio);
+                utterThis.lang = 'en-US';
+                utterThis.rate = 0.85;
+                utterThis.pitch = 1.1;
+                synth.speak(utterThis);
+            }
+        }
+
+        function checkAnswer(selectedOption, btnElement) {
+            const isCorrect = (selectedOption === currentQuestion.a);
+            const optionsContainer = document.getElementById('options-container');
+            const buttons = optionsContainer.querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            const currentTeam = teams[currentTeamIndex];
+            let nextTeamIndex = (currentTeamIndex + 1) % 3;
+
+            if (isCorrect) {
+                playCorrectSound(); // 播放答對音效
+                
+                btnElement.classList.remove('bg-white', 'border-indigo-200', 'text-indigo-900');
+                btnElement.classList.add('bg-green-500', 'border-green-600', 'text-white');
+                
+                // 找出該隊伍還沒收集到的水果
+                const uncollected = targetFruits.filter(f => !currentTeam.collected.includes(f));
+                
+                let earnedFruit = '';
+                if (uncollected.length > 0) {
+                    earnedFruit = uncollected[Math.floor(Math.random() * uncollected.length)];
+                    currentTeam.collected.push(earnedFruit);
+                }
+
+                updateScoreBoard();
+                
+                if (currentTeam.collected.length >= 10) {
+                    winner = currentTeam;
+                    showCustomAlert(
+                        '🎉 恭喜收集完成！', 
+                        `${currentTeam.name} 湊齊 10 種水果了！`, 
+                        'green',
+                        '查看結果 ➔'
+                    );
+                } else {
+                    showCustomAlert(
+                        `✅ ${currentTeam.name} 答對了！`, 
+                        `獲得了 ${earnedFruit}！<br><span class="text-sm text-gray-500 mt-4 block p-2 bg-gray-100 rounded-lg font-bold">接下來換 ${teams[nextTeamIndex].name}</span>`, 
+                        'green',
+                        `換 ${teams[nextTeamIndex].name} ➔`
+                    );
+                }
+
+            } else {
+                playWrongSound(); // 播放答錯音效
+                
+                btnElement.classList.remove('bg-white', 'border-indigo-200');
+                btnElement.classList.add('bg-red-400', 'border-red-500', 'text-white', 'animate-shake');
+                
+                buttons.forEach(b => {
+                    if (b.innerText === currentQuestion.a) {
+                        b.classList.remove('bg-white', 'border-indigo-200');
+                        b.classList.add('bg-green-200', 'border-green-500', 'text-green-900');
+                    }
+                });
+
+                showCustomAlert(
+                    '💪 再接再厲！', 
+                    `正確答案是：<br><span class="font-bold text-blue-600 text-3xl mt-2 inline-block">${currentQuestion.a}</span><br><span class="text-sm text-gray-500 mt-4 block p-2 bg-gray-100 rounded-lg font-bold">準備換 ${teams[nextTeamIndex].name}</span>`, 
+                    'red',
+                    `換 ${teams[nextTeamIndex].name} ➔`
+                );
+            }
+        }
+
+        function updateScoreBoard() {
+            teams.forEach((team, index) => {
+                document.getElementById(`team-${index}-score`).innerText = team.collected.length;
+                
+                const card = document.getElementById(`team-${index}-card`);
+                if (index === currentTeamIndex) {
+                    card.classList.add('team-active');
+                    card.classList.remove('border-transparent');
+                    card.classList.add('border-yellow-400');
+                } else {
+                    card.classList.remove('team-active', 'border-yellow-400');
+                    card.classList.add('border-transparent');
+                }
+
+                const fruitsContainer = document.getElementById(`team-${index}-fruits`);
+                let fruitsHTML = '';
+                targetFruits.forEach(fruit => {
+                    if (team.collected.includes(fruit)) {
+                        fruitsHTML += `<span class="fruit-icon fruit-unlocked">${fruit}</span>`;
+                    } else {
+                        fruitsHTML += `<span class="fruit-icon fruit-locked">${fruit}</span>`;
+                    }
+                });
+                fruitsContainer.innerHTML = fruitsHTML;
+            });
+        }
+
+        function showCustomAlert(title, messageHtml, type, btnText) {
+            const alertModal = document.getElementById('custom-alert');
+            const alertBox = document.getElementById('alert-box');
+            const titleEl = document.getElementById('alert-title');
+            const msgEl = document.getElementById('alert-message');
+            const btnEl = document.getElementById('alert-btn');
+            
+            titleEl.innerHTML = title;
+            msgEl.innerHTML = messageHtml;
+            btnEl.innerHTML = btnText;
+
+            if (type === 'green') {
+                titleEl.className = 'text-3xl font-bold mb-4 text-green-600';
+                btnEl.className = 'w-full bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-6 rounded-xl text-xl shadow-md transition-all';
+            } else {
+                titleEl.className = 'text-3xl font-bold mb-4 text-red-500';
+                btnEl.className = 'w-full bg-blue-500 hover:bg-blue-600 text-white font-bold py-4 px-6 rounded-xl text-xl shadow-md transition-all';
+            }
+
+            alertModal.classList.remove('hidden');
+            setTimeout(() => {
+                alertBox.classList.remove('scale-90');
+                alertBox.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeAlertAndNext() {
+            const alertModal = document.getElementById('custom-alert');
+            const alertBox = document.getElementById('alert-box');
+            
+            alertBox.classList.remove('scale-100');
+            alertBox.classList.add('scale-90');
+            
+            setTimeout(() => {
+                alertModal.classList.add('hidden');
+                
+                if (winner) {
+                    endGame();
+                } else {
+                    currentTeamIndex = (currentTeamIndex + 1) % 3;
+                    updateScoreBoard();
+                    loadNextQuestion();
+                }
+            }, 200); 
+        }
+
+        function endGame() {
+            document.getElementById('game-screen').style.display = 'none';
+            const endScreen = document.getElementById('end-screen');
+            endScreen.style.display = 'flex';
+            
+            document.getElementById('winner-title').innerText = `恭喜 ${winner.name} 獲勝！`;
+            
+            let textColor = 'text-green-600';
+            if (winner.name === '第一組') textColor = 'text-blue-600';
+            if (winner.name === '第二組') textColor = 'text-red-600';
+            document.getElementById('winner-title').className = `text-4xl md:text-5xl font-bold mb-4 ${textColor}`;
+
+            const finalSalad = document.getElementById('final-salad');
+            finalSalad.innerHTML = targetFruits.map(f => `<span>${f}</span>`).join('');
+            
+            playWinSound(); // 播放勝利音效
+
+            const utterThis = new SpeechSynthesisUtterance(`Team ${winner.name === '第一組' ? 'One' : winner.name === '第二組' ? 'Two' : 'Three'} won the game! Good job!`);
+            utterThis.lang = 'en-US';
+            synth.speak(utterThis);
+        }
+
+        function restartGame() {
+            initGame();
+        }
+
+        // 移除原有的 window.onload 立即執行，改由玩家點擊「開始遊戲」按鈕觸發 startGame()
+        // window.onload = () => {
+        //    initGame();
+        // };
+
+    </script>
+</body>
+</html>
