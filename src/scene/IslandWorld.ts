@@ -169,18 +169,16 @@ export class IslandWorld {
     this.curLampFactor = initPreset.lampFactor;
     this.curFireflyFactor = initPreset.fireflyFactor;
 
-    // Adjust overview camera distance automatically if user adds lots of islands
-    const scaleFactor = Math.max(1, this.layout.ringRadius / 15.2);
-    this.overviewOffset.set(0, 36.5 * scaleFactor, 40.5 * scaleFactor);
-    this.overviewTarget.set(0, 0.8, 6.2 * scaleFactor);
+    // Adjust overview camera distance automatically for island count AND portrait phone screens!
+    const width = container.clientWidth || window.innerWidth;
+    const height = container.clientHeight || window.innerHeight;
+    this.updateOverviewFraming(width, height);
 
     this.scene = new THREE.Scene();
     this.scene.background = this.curSky.clone();
     this.scene.fog = new THREE.FogExp2(this.curSky.getHex(), 0.0068);
 
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-    this.camera = new THREE.PerspectiveCamera(40, width / height, 0.5, 240);
+    this.camera = new THREE.PerspectiveCamera(40, width / height, 0.5, 260);
     this.camera.position.copy(this.overviewTarget).add(this.overviewOffset);
 
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -192,13 +190,14 @@ export class IslandWorld {
     this.renderer.toneMappingExposure = 1.05;
     container.appendChild(this.renderer.domElement);
 
+    const scaleFactor = Math.max(1, this.layout.ringRadius / 15.2);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.07;
     this.controls.maxPolarAngle = Math.PI / 2.22;
     this.controls.minPolarAngle = 0.28;
     this.controls.minDistance = 8.5;
-    this.controls.maxDistance = 76 * scaleFactor;
+    this.controls.maxDistance = 115 * scaleFactor;
     this.controls.target.copy(this.overviewTarget);
 
     // Cancel automatic camera glide if user manually drags/zooms
@@ -342,10 +341,24 @@ export class IslandWorld {
     dom.addEventListener('pointermove', this.handlePointerMove);
   }
 
+  private updateOverviewFraming(width: number, height: number) {
+    const scaleFactor = Math.max(1, this.layout.ringRadius / 15.2);
+    const aspect = width / Math.max(1, height);
+    // Pull back gracefully on portrait smartphones / narrow tablets so all outer islands & labels stay inside frame
+    const portraitBoost = aspect < 1.1 ? Math.min(2.05, 1.24 / Math.max(0.46, aspect)) : 1;
+    this.overviewOffset.set(
+      0,
+      36.5 * scaleFactor * portraitBoost,
+      40.5 * scaleFactor * portraitBoost
+    );
+    this.overviewTarget.set(0, 0.8, (aspect < 0.8 ? 4.2 : 6.2) * scaleFactor);
+  }
+
   private handleResize = () => {
     if (this.disposed) return;
     const width = this.container.clientWidth || window.innerWidth;
     const height = this.container.clientHeight || window.innerHeight;
+    this.updateOverviewFraming(width, height);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(width, height);
@@ -721,8 +734,14 @@ export class IslandWorld {
       this.tempVec.project(this.camera);
 
       const visible = this.tempVec.z < 1 && this.tempVec.z > -1;
-      const x = (this.tempVec.x * 0.5 + 0.5) * width;
+      const rawX = (this.tempVec.x * 0.5 + 0.5) * width;
       const y = (-this.tempVec.y * 0.5 + 0.5) * height;
+      // Gently keep pill centers inside phone screen margins so side island labels never clip offscreen
+      const marginX = width < 640 ? 74 : 40;
+      const x =
+        rawX >= -40 && rawX <= width + 40
+          ? Math.max(marginX, Math.min(width - marginX, rawX))
+          : rawX;
       projections.push({ index: i, x, y, visible });
     }
 

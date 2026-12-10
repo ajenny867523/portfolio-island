@@ -698,6 +698,8 @@ body,
   font-weight: 800;
   padding: 3px 9px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .modal-subtitle {
@@ -809,6 +811,8 @@ body,
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
   padding: 9px 14px;
   background: rgba(30, 41, 59, 0.72);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -2473,30 +2477,377 @@ body,
   color: #431407;
 }
 
-/* === Responsive === */
+/* === Responsive: Tablets & Compact Laptops (<= 960px) === */
 @media (max-width: 960px) {
   .controls-hint-pill { display: none; }
   .brand-card p { display: none; }
   .enter-work-btn kbd { display: none; }
   .spotlight-quote { display: none; }
+
+  .modal-backdrop {
+    padding: 10px;
+  }
+
+  .theater-modal {
+    width: 100%;
+    height: min(94dvh, 880px);
+    border-radius: 20px;
+  }
+
+  /* Use clean vertical flex scrolling instead of CSS grid so stage NEVER collapses or overlaps sidebar! */
   .modal-body {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
   }
+
   .modal-stage {
+    flex: 0 0 auto;
+    min-height: auto;
     overflow: visible;
-    flex: none;
+    padding: 14px;
   }
+
   .modal-sidebar {
+    flex: 0 0 auto;
     border-left: none;
     border-top: 1px solid rgba(255, 255, 255, 0.08);
     overflow: visible;
+    padding: 16px;
   }
+
   .theme-day .modal-sidebar {
     border-left: none;
     border-top: 1px solid #e2e8f0;
   }
+
+  .theme-sunset .modal-sidebar {
+    border-left: none;
+    border-top: 1px solid #fed7aa;
+  }
+
+  .kodu-stage {
+    flex: 0 0 auto;
+  }
+
+  .embed-stage,
+  .kodu-embed-stage {
+    flex: 0 0 auto;
+    height: clamp(360px, 56dvh, 520px);
+    min-height: 360px;
+  }
+
+  .embed-iframe {
+    min-height: 0;
+    height: 100%;
+  }
+
+  .jw3d-root,
+  .jw3d-canvas-host {
+    flex: 0 0 auto;
+    height: clamp(350px, 54dvh, 480px);
+    min-height: 350px;
+  }
+
   .sites-mock-blocks {
     grid-template-columns: 1fr;
+  }
+
+  .gas-flow-row {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .gas-flow-arrow {
+    transform: rotate(90deg);
+  }
+}
+
+/* === Responsive: Smartphones (<= 640px) === */
+@media (max-width: 640px) {
+  /* Top HUD: keep Brand Card and Sound Button cleanly separated with zero overlap */
+  .hud-top-left {
+    top: 12px;
+    left: 12px;
+    right: 58px;
+  }
+
+  .brand-card {
+    width: 100%;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    border-radius: 15px;
+  }
+
+  .brand-title-row {
+    gap: 7px;
+    min-width: 0;
+  }
+
+  .brand-icon {
+    font-size: 21px;
+  }
+
+  .brand-card h1 {
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .directory-trigger {
+    padding: 6px 10px;
+    font-size: 11px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .hud-top-right {
+    top: 13px;
+    right: 12px;
+  }
+
+  .icon-circle-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  /* Slightly more compact floating 3D island labels on phones */
+  .island-label-pill {
+    font-size: 11px;
+    padding: 3px 8px 3px 3px;
+  }
+
+  .label-num {
+    min-width: 20px;
+    height: 18px;
+    font-size: 10px;
+  }
+
+  /* Bottom HUD Stack */
+  .hud-bottom-stack {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    width: calc(100vw - 20px);
+    gap: 8px;
+  }
+
+  .island-spotlight-bar {
+    padding: 8px 10px;
+    border-radius: 16px;
+    gap: 8px;
+  }
+
+  .spotlight-code {
+    width: 30px;
+    height: 30px;
+    font-size: 12px;
+    border-radius: 10px;
+  }
+
+  .spotlight-head strong {
+    font-size: 13px;
+  }
+
+  .enter-work-btn {
+    padding: 8px 12px;
+    font-size: 12px;
+    border-radius: 12px;
+  }
+
+  .bottom-dock {
+    padding: 5px 6px;
+    gap: 2px;
+  }
+
+  .dock-btn {
+    min-width: 56px;
+    padding: 5px 8px;
+    font-size: 10.5px;
+  }
+
+  /* Modal Full-Breath Mobile Layout */
+  .modal-backdrop {
+    padding: 6px;
+  }
+
+  .theater-modal {
+    height: 96dvh;
+    border-radius: 18px;
+  }
+
+  /* Stack Modal Header cleanly so title & subtitle NEVER squeeze into a thin vertical column! */
+  .modal-header {
+    position: relative;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    padding: 12px 14px;
+  }
+
+  .modal-title-group {
+    padding-right: 42px;
+    align-items: flex-start;
+  }
+
+  .modal-code-badge {
+    width: 34px;
+    height: 34px;
+    font-size: 14px;
+    border-radius: 10px;
+  }
+
+  .modal-title-row {
+    gap: 6px;
+  }
+
+  .modal-title-row h2 {
+    font-size: 16px;
+  }
+
+  .modal-subtitle {
+    font-size: 11.5px;
+    line-height: 1.4;
+  }
+
+  .modal-header-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .modal-close-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .modal-ext-btn {
+    padding: 6px 12px;
+    font-size: 12px;
+  }
+
+  .modal-stage {
+    padding: 12px;
+  }
+
+  .kodu-tab-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    scrollbar-width: none;
+  }
+
+  .kodu-tab-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .kodu-tab-btn {
+    flex-shrink: 0;
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  .embed-stage,
+  .kodu-embed-stage {
+    height: 60dvh;
+    min-height: 340px;
+  }
+
+  .embed-toolbar {
+    padding: 8px 10px;
+    font-size: 11.5px;
+  }
+
+  .embed-status {
+    flex: 1 1 100%;
+  }
+
+  .embed-toolbar-btns {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  /* Swipeable Kodu Gallery Thumbnails on phones */
+  .kodu-gallery-thumbs {
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+
+  .kodu-gallery-thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .gallery-thumb {
+    flex: 0 0 72px;
+  }
+
+  .gallery-caption-bar {
+    font-size: 11.5px;
+    padding: 8px 10px;
+  }
+
+  /* 3D Jenny world touch-first compact HUD */
+  .jw3d-root,
+  .jw3d-canvas-host {
+    height: 58dvh;
+    min-height: 340px;
+  }
+
+  .jw3d-key-tip {
+    display: none;
+  }
+
+  .jw3d-pill {
+    font-size: 11px;
+    padding: 4px 8px;
+  }
+
+  .jw3d-card {
+    padding: 16px;
+  }
+
+  .jw3d-card h3 {
+    font-size: 18px;
+  }
+
+  /* Document Preview & Hub stats on phones */
+  .doc-preview-img-wrap {
+    min-height: 190px;
+    padding: 10px;
+  }
+
+  .doc-preview-img {
+    max-height: 260px;
+  }
+
+  .doc-preview-footer {
+    padding: 10px 12px;
+  }
+
+  .hub-stats-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .hub-hero h3 {
+    font-size: 18px;
+  }
+
+  .modal-filmstrip {
+    padding: 8px 10px;
+  }
+
+  .filmstrip-item {
+    padding: 6px 10px;
+    font-size: 11.5px;
   }
 }

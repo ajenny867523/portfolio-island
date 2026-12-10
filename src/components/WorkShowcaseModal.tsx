@@ -173,6 +173,7 @@ export const WorkShowcaseModal: React.FC<WorkShowcaseModalProps> = ({
   const [koduTab, setKoduTab] = useState<'trailer' | 'gallery' | 'play3d' | 'play2d'>('trailer');
   const [galleryIdx, setGalleryIdx] = useState(0);
   const stageRef = useRef<HTMLDivElement | null>(null);
+  const modalBodyRef = useRef<HTMLDivElement | null>(null);
   const embedBoxRef = useRef<HTMLDivElement | null>(null);
   const trailerBoxRef = useRef<HTMLDivElement | null>(null);
   const galleryBoxRef = useRef<HTMLDivElement | null>(null);
@@ -187,6 +188,9 @@ export const WorkShowcaseModal: React.FC<WorkShowcaseModalProps> = ({
     setKoduTab('trailer');
     setGalleryIdx(0);
     setIframeKey((k) => k + 1);
+    if (modalBodyRef.current) {
+      modalBodyRef.current.scrollTop = 0;
+    }
     if (selectedIndex !== null) {
       const btn = filmstripRefs.current[selectedIndex];
       btn?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
@@ -275,7 +279,7 @@ export const WorkShowcaseModal: React.FC<WorkShowcaseModalProps> = ({
         </div>
 
         {/* Main Content Grid */}
-        <div className="modal-body">
+        <div className="modal-body" ref={modalBodyRef}>
           {/* Left / Main Interactive Stage */}
           <div className="modal-stage" ref={stageRef}>
             {work.type === 'hub' && (
