@@ -1,0 +1,2380 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Suno AI 音樂實驗室 | 數位學習課程站</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans TC"', '"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              light: '#F8FAFC',
+              card: '#FFFFFF',
+              border: '#E2E8F0',
+              cyan: '#0284C7',
+              purple: '#7C3AED',
+              pink: '#DB2777',
+              blue: '#2563EB',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #F8FAFC;
+      color: #1E293B;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .soft-text-gradient {
+      background: linear-gradient(135deg, #0284C7 0%, #7C3AED 55%, #DB2777 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .soft-card-shadow {
+      box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.05), 0 4px 10px -2px rgba(124, 58, 237, 0.04);
+    }
+    .soft-border {
+      border: 1px solid #E2E8F0;
+      transition: all 0.25s ease;
+    }
+    .soft-border:hover {
+      border-color: #A78BFA;
+      box-shadow: 0 12px 28px -6px rgba(124, 58, 237, 0.12);
+    }
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* 優化手機端橫向捲動平滑度與點擊響應 */
+    .touch-scroll {
+      -webkit-overflow-scrolling: touch;
+    }
+    button, a {
+      touch-action: manipulation;
+    }
+    /* 全螢幕播放樣式支援 */
+    #videoPlayerWrapper:fullscreen,
+    #videoPlayerWrapper:-webkit-full-screen,
+    #videoPlayerWrapper:-moz-full-screen,
+    #videoPlayerWrapper:-ms-fullscreen {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background-color: #000 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+    }
+    #videoPlayerWrapper:fullscreen iframe,
+    #videoPlayerWrapper:-webkit-full-screen iframe,
+    #videoPlayerWrapper:fullscreen video,
+    #videoPlayerWrapper:-webkit-full-screen video {
+      width: 100% !important;
+      height: 100% !important;
+    }
+    /* 網頁內嵌全螢幕樣式（修復被卡片與導覽列遮擋的問題） */
+    #videoCardContainer {
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      transform: none !important;
+      filter: none !important;
+    }
+    body.video-fullscreen-active {
+      overflow: hidden !important;
+    }
+    body.video-fullscreen-active header,
+    body.video-fullscreen-active #unit-content-1,
+    body.video-fullscreen-active #unit-content-2,
+    body.video-fullscreen-active #unit-content-3 {
+      display: none !important;
+    }
+    #videoPlayerWrapper.is-page-fullscreen {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: 0 !important;
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100vw !important;
+      max-height: 100vh !important;
+      z-index: 99999999 !important;
+      border-radius: 0 !important;
+      border: none !important;
+      background-color: #000 !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      aspect-ratio: auto !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    #videoPlayerWrapper.is-page-fullscreen iframe,
+    #videoPlayerWrapper.is-page-fullscreen video {
+      width: 100vw !important;
+      height: 100vh !important;
+      max-width: 100% !important;
+      max-height: 100% !important;
+      border: none !important;
+    }
+    #videoPlayerWrapper.is-page-fullscreen #btnVideoFsFloat {
+      position: absolute !important;
+      top: 1.25rem !important;
+      right: 1.25rem !important;
+      bottom: auto !important;
+      z-index: 999999999 !important;
+      background-color: rgba(15, 23, 42, 0.9) !important;
+      color: #fff !important;
+      border: 1px solid rgba(255, 255, 255, 0.4) !important;
+      padding: 0.6rem 1.2rem !important;
+      font-size: 0.875rem !important;
+      border-radius: 0.75rem !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans bg-slate-50 text-slate-800 selection:bg-purple-600 selection:text-white">
+
+  <header class="sticky top-0 z-50 glass-panel border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-18 py-3">
+        <!-- Logo -->
+        <div class="flex items-center gap-3 cursor-pointer shrink-0" onclick="switchPage('home')">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-sky-500 via-purple-600 to-pink-500 flex items-center justify-center shadow-md shadow-purple-500/20">
+            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/>
+            </svg>
+          </div>
+          <div>
+            <span class="text-lg font-black tracking-wider soft-text-gradient whitespace-nowrap">SUNO AI 音樂實驗室</span>
+            <span class="hidden sm:inline-block ml-2 px-2 py-0.5 text-[10px] tracking-wide font-semibold bg-purple-50 text-purple-700 rounded border border-purple-200 whitespace-nowrap">Google Sites 數位課程</span>
+          </div>
+        </div>
+
+        <!-- Desktop Navigation Items -->
+        <nav class="hidden md:flex items-center gap-1.5 bg-slate-100/90 p-1.5 rounded-full border border-slate-200" id="desktopNav">
+          <button onclick="switchPage('home')" data-tab="home" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-purple-600 to-sky-600 text-white shadow-sm whitespace-nowrap">
+            1. 課程總介紹
+          </button>
+          <button onclick="switchPage('about')" data-tab="about" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200 hover:bg-white whitespace-nowrap">
+            2. 認識 Suno AI
+          </button>
+          <button onclick="switchPage('lessons')" data-tab="lessons" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200 hover:bg-white whitespace-nowrap">
+            3. 單元示範影音
+          </button>
+          <button onclick="switchPage('resources')" data-tab="resources" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200 hover:bg-white whitespace-nowrap">
+            4. 創作神助手
+          </button>
+          <button onclick="switchPage('lab')" data-tab="lab" class="nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200 hover:bg-white whitespace-nowrap">
+            5. 靈感產生器
+          </button>
+        </nav>
+
+        <!-- Right Tool CTA (移除原本擁擠的靈感產生器，僅保留官網連結讓版面極致清爽寬敞) -->
+        <div class="hidden lg:flex items-center gap-2">
+          <a href="https://suno.com" target="_blank" rel="noopener noreferrer" class="whitespace-nowrap px-4 py-2 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white flex items-center gap-1.5 transition shadow-sm active:scale-95">
+            開啟 Suno 官網 ↗
+          </a>
+        </div>
+
+        <!-- Mobile Menu Toggle Button (增大觸控熱區) -->
+        <div class="md:hidden flex items-center gap-2">
+          <button onclick="toggleMobileNav()" aria-label="切換選單" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-700 focus:outline-none active:scale-95 transition">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer (手機端友善觸控按鈕) -->
+    <div id="mobileNavMenu" class="hidden md:hidden px-4 pt-3 pb-5 space-y-2 bg-white border-b border-slate-200 shadow-xl">
+      <button onclick="switchPage('home'); toggleMobileNav();" class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold text-slate-800 hover:bg-purple-50 hover:text-purple-700 active:bg-purple-100 transition">1. 課程總介紹</button>
+      <button onclick="switchPage('about'); toggleMobileNav();" class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold text-slate-800 hover:bg-purple-50 hover:text-purple-700 active:bg-purple-100 transition">2. 認識 Suno AI</button>
+      <button onclick="switchPage('lessons'); toggleMobileNav();" class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold text-slate-800 hover:bg-purple-50 hover:text-purple-700 active:bg-purple-100 transition">3. 單元示範影音</button>
+      <button onclick="switchPage('resources'); toggleMobileNav();" class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold text-slate-800 hover:bg-purple-50 hover:text-purple-700 active:bg-purple-100 transition">4. 創作神助手（補充資料）</button>
+      <button onclick="switchPage('lab'); toggleMobileNav();" class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold text-slate-800 hover:bg-purple-50 hover:text-purple-700 active:bg-purple-100 transition">5. 靈感產生器與作品牆</button>
+      <div class="pt-2 border-t border-slate-100 flex gap-2">
+        <button onclick="switchPage('lab'); toggleMobileNav();" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center gap-1 active:bg-sky-100">
+          <span>⚡</span> 靈感產生器
+        </button>
+        <a href="https://suno.com" target="_blank" rel="noopener noreferrer" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-slate-900 text-white flex items-center justify-center gap-1 active:bg-slate-800">
+          開啟官網 ↗
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Dynamic Container -->
+  <main class="flex-grow">
+
+    <!-- ========================================== -->
+    <!-- PAGE 1: 課程總介紹 (Course Overview) -->
+    <!-- ========================================== -->
+    <section id="page-home" class="page-content block">
+      
+      <!-- HERO BANNER -->
+      <div class="relative overflow-hidden pt-10 pb-16 lg:py-20 bg-gradient-to-b from-indigo-50/80 via-sky-50/40 to-slate-50">
+        <div class="absolute -top-32 -left-32 w-96 h-96 bg-purple-200/40 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute top-1/4 -right-32 w-96 h-96 bg-sky-200/40 rounded-full blur-3xl pointer-events-none"></div>
+
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            
+            <!-- Left Headline Info (大標題旁邊放置【靈感產生器】按鈕) -->
+            <div class="lg:col-span-7 space-y-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-100/80 border border-purple-200 text-purple-800 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-purple-600 animate-ping"></span>
+                全新跨領域數位音樂創作指南
+              </div>
+
+              <!-- 大標題與【靈感產生器】並列排版 -->
+              <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-tight">
+                  Suno AI <span class="soft-text-gradient">音樂實驗室</span>
+                </h1>
+                <button onclick="switchPage('lab')" class="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-white hover:bg-sky-50 border border-sky-300 text-sky-800 font-bold text-xs sm:text-sm shadow-sm hover:shadow transition transform hover:-translate-y-0.5 active:translate-y-0 active:scale-95">
+                  <span class="text-sky-600 font-black">⚡</span>
+                  <span>靈感產生器</span>
+                </button>
+              </div>
+
+              <p class="text-xl sm:text-2xl font-bold text-slate-700">
+                從零開始創作你的第一首 AI 歌曲
+              </p>
+
+              <p class="text-slate-600 text-base sm:text-lg max-w-xl leading-relaxed">
+                無需樂理基礎與演奏技巧！透過三大階段的高密度實戰示範影音，從基礎環境與詞曲生成、中階翻唱與伴奏控制，一路掌握加人聲配唱、歌單策展與社群發布。
+              </p>
+
+              <!-- Action Buttons -->
+              <div class="flex flex-wrap items-center gap-4 pt-2">
+                <button onclick="switchPage('lessons')" class="px-7 py-3.5 rounded-xl font-bold text-white bg-gradient-to-r from-sky-600 via-purple-600 to-pink-600 shadow-lg shadow-purple-500/20 hover:scale-105 transition transform flex items-center gap-2">
+                  <span>立即開始學習</span>
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+                </button>
+
+                <button onclick="switchPage('about')" class="px-6 py-3.5 rounded-xl font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 hover:text-slate-900 transition flex items-center gap-2 shadow-sm">
+                  <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                  認識 Suno 平台
+                </button>
+              </div>
+
+              <!-- Quick Meta Stats -->
+              <div class="pt-4 grid grid-cols-3 gap-4 border-t border-slate-200 text-center max-w-md">
+                <div class="p-2">
+                  <div class="text-2xl font-black text-sky-600">3 大單元</div>
+                  <div class="text-xs text-slate-500 mt-1">初階・中階・進階實戰</div>
+                </div>
+                <div class="p-2 border-x border-slate-200">
+                  <div class="text-2xl font-black text-purple-600">精華示範</div>
+                  <div class="text-xs text-slate-500 mt-1">高密度實戰教學影音</div>
+                </div>
+                <div class="p-2">
+                  <div class="text-2xl font-black text-pink-600">0 門檻</div>
+                  <div class="text-xs text-slate-500 mt-1">從新手到社群發布</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right: 課堂示範曲《佳佳老師歡迎大家》放在大標題右手邊空白處 (佔 5 欄) -->
+            <div class="lg:col-span-5 relative">
+              <div class="glass-panel p-6 rounded-2xl soft-border soft-card-shadow relative overflow-hidden group">
+                <div class="flex items-center justify-between pb-4 border-b border-slate-200">
+                  <div class="flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-rose-400 inline-block"></span>
+                    <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
+                    <span class="w-3 h-3 rounded-full bg-emerald-400 inline-block"></span>
+                    <span class="text-xs font-mono text-slate-500 ml-2">suno_studio_v4.app</span>
+                  </div>
+                  <span class="text-xs px-2.5 py-1 rounded-md bg-sky-50 text-sky-700 border border-sky-200 font-mono font-semibold">REAL AUDIO DEMO</span>
+                </div>
+
+                <!-- Music Player Area (真實 Google Drive 雲端音訊) -->
+                <div class="my-5 space-y-3">
+                  <div class="flex justify-between items-center text-xs text-slate-500">
+                    <span class="flex items-center gap-1.5 text-sky-700 font-bold">
+                      <span class="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block animate-pulse"></span>
+                      課堂示範曲：《佳佳老師歡迎大家》
+                    </span>
+                    <span class="font-mono text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                      <span class="w-2 h-2 rounded-full bg-emerald-500"></span> 原創音訊已載入
+                    </span>
+                  </div>
+
+                  <!-- Google Drive 原生預覽播放器：確保播放真實音訊 -->
+                  <div id="heroAudioBox" class="w-full h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner">
+                    <iframe src="https://drive.google.com/file/d/1MES7mZs2Ne8_37pH-4Wo8k5XMXt8LpJ7/preview" class="w-full h-full border-0" allow="autoplay"></iframe>
+                  </div>
+
+                  <!-- Prompt Preview Tag -->
+                  <div class="text-[11px] font-mono text-purple-800 bg-purple-50 p-2.5 rounded-lg border border-purple-200 flex items-center justify-between gap-2">
+                    <span class="truncate">Prompt: City Pop, 80s Rhodes, funky bass, sweet female vocals</span>
+                    <button onclick="copySnippet('City Pop, 80s Rhodes, funky bass, sweet female vocals')" class="text-sky-700 hover:text-purple-700 font-bold shrink-0 underline">複製</button>
+                  </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs text-slate-500 pt-1">
+                  <span class="text-slate-600 font-medium">🎵 課堂原創音訊 · 點擊上方播放器即可直接試聽</span>
+                  <span class="text-xs text-purple-700 font-mono font-semibold">Ready</span>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- THREE HIGHLIGHT CARDS -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-8 relative z-20">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <!-- Card 1: 課程宗旨 -->
+          <div class="glass-panel p-6 rounded-2xl soft-border hover:transform hover:-translate-y-1 transition duration-300">
+            <div class="w-12 h-12 rounded-xl bg-purple-100 border border-purple-200 flex items-center justify-center text-purple-600 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zM9 10l12-3"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">課程宗旨</h3>
+            <p class="text-slate-600 text-sm leading-relaxed">
+              無須樂理基礎，用 AI 釋放你的音樂靈感。從基礎詞曲生成、中階翻唱延展到加人聲配唱與歌單發布，體驗人機協同創作的無限可能。
+            </p>
+          </div>
+
+          <!-- Card 2: 適合對象 -->
+          <div class="glass-panel p-6 rounded-2xl soft-border hover:transform hover:-translate-y-1 transition duration-300">
+            <div class="w-12 h-12 rounded-xl bg-sky-100 border border-sky-200 flex items-center justify-center text-sky-600 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">適合對象</h3>
+            <p class="text-slate-600 text-sm leading-relaxed">
+              無音樂背景的初學者、熱愛科技與音樂的學生，以及想將生成式 AI 融入課堂創作與多媒體專題的教育工作者。
+            </p>
+          </div>
+
+          <!-- Card 3: 單元架構 -->
+          <div class="glass-panel p-6 rounded-2xl soft-border hover:transform hover:-translate-y-1 transition duration-300">
+            <div class="w-12 h-12 rounded-xl bg-pink-100 border border-pink-200 flex items-center justify-center text-pink-600 mb-4">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+            </div>
+            <h3 class="text-xl font-bold text-slate-900 mb-2">三大單元架構</h3>
+            <p class="text-slate-600 text-sm leading-relaxed">
+              循序漸進實戰影音：單元一『環境、歌詞與風格基礎』、單元二『Extend、Cover 與加伴奏中階』、單元三『Add Vocal 加人聲、Playlist 歌單與 Publish 公開發布』。
+            </p>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- DETAILED COURSE INFO SECTION -->
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="text-center max-w-3xl mx-auto mb-12">
+          <span class="text-xs uppercase tracking-widest text-sky-600 font-bold">Instructional Design</span>
+          <h2 class="text-3xl font-extrabold text-slate-900 mt-2">完整教學設計與三單元學習藍圖</h2>
+          <p class="text-slate-600 text-sm mt-3">依據教學系統設計（ISD）原理，以高密度操作示範影片搭配自主實作，建立從初階入門、中階編曲到進階發布的數位學習路徑。</p>
+        </div>
+
+        <!-- 3 Units Overview Cards on Home Page：改為步驟化流程與折疊詳情，大幅降低閱讀負擔 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+          <!-- Step 1 -->
+          <div class="p-6 rounded-2xl bg-white border border-sky-200 shadow-sm space-y-3 flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 text-xs font-bold bg-sky-100 text-sky-800 rounded-lg">步驟 ① · 基礎創作入門</span>
+                <span class="text-xs text-slate-500 font-mono">基礎篇</span>
+              </div>
+              <h4 class="text-lg font-bold text-slate-900">環境導覽、歌詞與風格公式</h4>
+              <div class="flex flex-wrap gap-1.5 py-1">
+                <span class="px-2 py-0.5 bg-slate-100 text-slate-700 text-[11px] rounded font-mono">Simple Mode</span>
+                <span class="px-2 py-0.5 bg-sky-50 text-sky-700 text-[11px] rounded font-mono font-semibold">Advanced Mode</span>
+                <span class="px-2 py-0.5 bg-slate-100 text-slate-700 text-[11px] rounded font-mono">[Verse] / [Chorus]</span>
+              </div>
+            </div>
+            <details class="group bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600 cursor-pointer">
+              <summary class="font-semibold text-slate-800 flex items-center justify-between select-none">
+                <span>展開單元教學詳情與示例</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <div class="mt-2.5 space-y-2 border-t border-slate-200/60 pt-2 leading-relaxed">
+                <p>認識 Suno 環境與每日 50 點機制，掌握 Simple 與 Advanced 客製化模式（影片口誤稱 Custom）核心差異與歌詞段落標籤。</p>
+                <div class="p-2 bg-white rounded border border-slate-200 text-[11px] font-mono text-purple-700">
+                  示例 Prompt: City Pop, 80s Rhodes, funky bass
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Step 2 -->
+          <div class="p-6 rounded-2xl bg-white border border-purple-200 shadow-sm space-y-3 flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 text-xs font-bold bg-purple-100 text-purple-800 rounded-lg">步驟 ② · 中階編曲延展</span>
+                <span class="text-xs text-slate-500 font-mono">中階篇</span>
+              </div>
+              <h4 class="text-lg font-bold text-slate-900">延續、翻唱與伴奏控制</h4>
+              <div class="flex flex-wrap gap-1.5 py-1">
+                <span class="px-2 py-0.5 bg-purple-50 text-purple-700 text-[11px] rounded font-mono font-semibold">Extend 延續</span>
+                <span class="px-2 py-0.5 bg-slate-100 text-slate-700 text-[11px] rounded font-mono">Cover 翻唱</span>
+                <span class="px-2 py-0.5 bg-slate-100 text-slate-700 text-[11px] rounded font-mono">Audio Record 錄音</span>
+              </div>
+            </div>
+            <details class="group bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600 cursor-pointer">
+              <summary class="font-semibold text-slate-800 flex items-center justify-between select-none">
+                <span>展開單元教學詳情與示例</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <div class="mt-2.5 space-y-2 border-t border-slate-200/60 pt-2 leading-relaxed">
+                <p>突破長度限制接續段落、Remix 中進行 Cover 跨曲風翻唱（支援 75% 權重），並利用 Audio 錄音搭配 Instrument stem 自動配伴奏。</p>
+                <div class="p-2 bg-white rounded border border-slate-200 text-[11px] font-mono text-purple-700">
+                  示例 Prompt: Lo-fi Hip Hop, warm piano, vinyl crackle
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <!-- Step 3 -->
+          <div class="p-6 rounded-2xl bg-white border border-pink-200 shadow-sm space-y-3 flex flex-col justify-between">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="px-2.5 py-1 text-xs font-bold bg-pink-100 text-pink-800 rounded-lg">步驟 ③ · 人聲配唱與發布</span>
+                <span class="text-xs text-slate-500 font-mono">進階篇</span>
+              </div>
+              <h4 class="text-lg font-bold text-slate-900">加人聲、歌單策展與發布</h4>
+              <div class="flex flex-wrap gap-1.5 py-1">
+                <span class="px-2 py-0.5 bg-pink-50 text-pink-700 text-[11px] rounded font-mono font-semibold">Add Vocal (Voice)</span>
+                <span class="px-2 py-0.5 bg-slate-100 text-slate-700 text-[11px] rounded font-mono">Playlist 專輯</span>
+                <span class="px-2 py-0.5 bg-slate-100 text-slate-700 text-[11px] rounded font-mono">Publish 公開</span>
+              </div>
+            </div>
+            <details class="group bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600 cursor-pointer">
+              <summary class="font-semibold text-slate-800 flex items-center justify-between select-none">
+                <span>展開單元教學詳情與示例</span>
+                <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+              </summary>
+              <div class="mt-2.5 space-y-2 border-t border-slate-200/60 pt-2 leading-relaxed">
+                <p>錄音哼唱旋律透過 Voice 與 Spoken words 配唱主唱，建立專屬 Playlist 歌單，最後 Publish 一鍵公開發布生成社群分享網址。</p>
+                <div class="p-2 bg-white rounded border border-slate-200 text-[11px] font-mono text-purple-700">
+                  示例 Prompt: Add vocal, voice, spoken words, sweet melody
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <!-- 教學總目標與教學分析（改為折疊抽屜設計，保留完整專業度且提升視覺整潔度） -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          
+          <!-- Box A: 教學總目標 -->
+          <div class="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center text-sm font-black">🎯</span>
+                教學總目標 (Course Objectives)
+              </h3>
+              <span class="text-xs text-slate-400">點擊展開三維度</span>
+            </div>
+
+            <div class="space-y-3">
+              <details class="group bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 cursor-pointer" open>
+                <summary class="font-bold text-xs text-slate-800 flex items-center justify-between select-none">
+                  <span class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-xs font-bold bg-sky-100 text-sky-800 rounded">認知維度</span>
+                    <span>音樂架構與 AI 機制理解</span>
+                  </span>
+                  <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+                </summary>
+                <p class="text-xs text-slate-600 mt-2.5 leading-relaxed pl-1">
+                  認識 Suno AI 創作環境、流行歌曲結構標籤、Audio Influence 音訊影響力原理及 Add Vocal 人聲配唱與歌單發布機制。
+                </p>
+              </details>
+
+              <details class="group bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 cursor-pointer">
+                <summary class="font-bold text-xs text-slate-800 flex items-center justify-between select-none">
+                  <span class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-xs font-bold bg-purple-100 text-purple-800 rounded">技能維度</span>
+                    <span>實作操作與數位發行全流程</span>
+                  </span>
+                  <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+                </summary>
+                <p class="text-xs text-slate-600 mt-2.5 leading-relaxed pl-1">
+                  能熟練操作簡單/Advanced 客製化進階模式（影片口誤稱 Custom），並運用 Extend、Cover 翻唱、Add Instrumental、Add Vocal 加人聲、Playlist 歌單策展與 Publish 公開發布完成作品。
+                </p>
+              </details>
+
+              <details class="group bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 cursor-pointer">
+                <summary class="font-bold text-xs text-slate-800 flex items-center justify-between select-none">
+                  <span class="flex items-center gap-2">
+                    <span class="px-2 py-0.5 text-xs font-bold bg-pink-100 text-pink-800 rounded">情意維度</span>
+                    <span>科技賦能與創作者素養</span>
+                  </span>
+                  <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+                </summary>
+                <p class="text-xs text-slate-600 mt-2.5 leading-relaxed pl-1">
+                  建立科技賦能藝術的正向態度，樂於透過三階段成果展現分享個人創意，並具備生成式內容版權素養。
+                </p>
+              </details>
+            </div>
+          </div>
+
+          <!-- Box B: 教學分析 -->
+          <div class="p-6 sm:p-8 rounded-2xl bg-white border border-slate-200 shadow-sm space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+              <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2.5">
+                <span class="w-8 h-8 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center text-sm font-black">📊</span>
+                教學分析 (Instructional Analysis)
+              </h3>
+              <span class="text-xs text-slate-400">點擊展開分析</span>
+            </div>
+
+            <div class="space-y-3">
+              <details class="group bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 cursor-pointer" open>
+                <summary class="font-bold text-xs text-slate-800 flex items-center justify-between select-none">
+                  <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+                    <span>起點行為分析（零樂理基礎可上手）</span>
+                  </span>
+                  <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+                </summary>
+                <p class="text-xs text-slate-600 mt-2.5 leading-relaxed pl-4">
+                  學員具備基本網頁操作能力，多數無編曲與混音背景，透過三單元階梯式引導可逐步解鎖完整創作與公開分享流程。
+                </p>
+              </details>
+
+              <details class="group bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 cursor-pointer">
+                <summary class="font-bold text-xs text-slate-800 flex items-center justify-between select-none">
+                  <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-purple-500"></span>
+                    <span>微課程實施策略（精華影音＋實作鷹架）</span>
+                  </span>
+                  <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+                </summary>
+                <p class="text-xs text-slate-600 mt-2.5 leading-relaxed pl-4">
+                  採「精華操作示範影音 ＋ 實作鷹架」：單元一打底詞曲生成 ➔ 單元二深入旋律翻唱與伴奏延展 ➔ 單元三掌握人聲配唱、歌單策展與一鍵公開發布。
+                </p>
+              </details>
+
+              <details class="group bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 cursor-pointer">
+                <summary class="font-bold text-xs text-slate-800 flex items-center justify-between select-none">
+                  <span class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-pink-500"></span>
+                    <span>五大教學環節設計（標準 ISD 閉環）</span>
+                  </span>
+                  <span class="text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+                </summary>
+                <p class="text-xs text-slate-600 mt-2.5 leading-relaxed pl-4">
+                  三個單元皆嚴格遵循【引起動機活動】➔【單元簡介】➔【單元架構】➔【單元回顧】➔【單元測驗】黃金教學閉環。
+                </p>
+              </details>
+            </div>
+
+            <div class="pt-1">
+              <button onclick="switchPage('lessons')" class="w-full py-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-700 font-bold text-xs transition text-center block">
+                前往三大單元示範影音開始學習 ➔
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 2: 認識 Suno AI (About Suno AI) -->
+    <!-- ========================================== -->
+    <section id="page-about" class="page-content hidden py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        
+        <!-- Header -->
+        <div class="text-center max-w-3xl mx-auto">
+          <span class="text-xs uppercase tracking-widest text-sky-600 font-bold">Platform Overview</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2 break-keep">
+            <span class="inline-block">什麼是</span> <span class="inline-block">Suno AI？</span>
+          </h2>
+          <p class="text-slate-600 text-base mt-3">
+            Suno 是引領全球生成式音訊革命的領先工具，不僅能將文字與歌詞轉化為人聲歌曲，更具備翻唱 (Cover)、伴奏/人聲疊加、Add Vocal 人聲配唱、歌單策展 (Playlist) 與一鍵發布 (Publish) 等強大工作站功能。
+          </p>
+        </div>
+
+        <!-- 3-Step Quick Start Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div class="glass-panel p-6 rounded-2xl border border-slate-200 text-center space-y-3">
+            <div class="w-12 h-12 rounded-full bg-sky-100 text-sky-700 font-black text-xl flex items-center justify-center mx-auto">1</div>
+            <h3 class="text-lg font-bold text-slate-900">基礎詞曲生成 (單元一)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              透過 Simple 簡單模式一句話生歌，或開啟 Advanced 客製化模式（影片口誤稱作 Custom）自訂歌詞結構與曲風標籤，完成基礎單曲。
+            </p>
+          </div>
+          <div class="glass-panel p-6 rounded-2xl border border-slate-200 text-center space-y-3">
+            <div class="w-12 h-12 rounded-full bg-purple-100 text-purple-700 font-black text-xl flex items-center justify-center mx-auto">2</div>
+            <h3 class="text-lg font-bold text-slate-900">延續、翻唱與加伴奏 (單元二)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              利用 Extend 延續歌曲長度、Cover 進行跨曲風翻唱、調整 Audio Influence 音訊影響力並為清唱加上豐富伴奏。
+            </p>
+          </div>
+          <div class="glass-panel p-6 rounded-2xl border border-slate-200 text-center space-y-3">
+            <div class="w-12 h-12 rounded-full bg-pink-100 text-pink-700 font-black text-xl flex items-center justify-center mx-auto">3</div>
+            <h3 class="text-lg font-bold text-slate-900">加人聲、歌單與發布 (單元三)</h3>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              為旋律 Add Vocal 注入人聲、建立專屬 Playlist 歌單策展，最後一鍵 Publish 公開發布至社群分享。
+            </p>
+          </div>
+        </div>
+
+        <!-- Plan Comparison Table (正確放在 💎 方案權益與進階功能支援對照 正下方) -->
+        <div class="glass-panel rounded-2xl p-6 sm:p-8 border border-slate-200 w-full space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-4">
+            <h3 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+              <span>💎</span> 方案權益與進階功能支援對照
+            </h3>
+            <span class="text-xs text-slate-500">升級付費版享有完整進階編曲參數與商業授權</span>
+          </div>
+
+          <!-- 手機版滑動提示 (僅在手機螢幕顯示) -->
+          <div class="md:hidden mb-2 flex items-center gap-1.5 text-xs text-slate-500 font-medium bg-slate-100 px-3 py-1.5 rounded-lg w-fit">
+            <svg class="w-4 h-4 text-sky-600 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            <span>表格支援左右滑動檢視各方案完整對照</span>
+          </div>
+
+          <!-- 表格本身緊接在標題下方 -->
+          <div class="overflow-x-auto touch-scroll -mx-2 sm:mx-0">
+            <table class="w-full text-left text-sm text-slate-700 border-collapse min-w-[660px] md:min-w-full">
+              <thead class="bg-slate-100/90 border-b border-slate-200">
+                <tr>
+                  <th scope="col" class="px-5 py-4 text-xs font-bold text-slate-500 uppercase tracking-wider w-[28%]">功能項目</th>
+                  <th scope="col" class="px-5 py-4 w-[24%]">
+                    <div class="text-base sm:text-lg font-black text-slate-900 leading-tight">
+                      免費版 <span class="text-xs font-bold text-slate-600 uppercase">(Free)</span>
+                    </div>
+                    <div class="text-xs font-mono font-semibold text-slate-500 mt-1">$0 USD /月</div>
+                  </th>
+                  <th scope="col" class="px-5 py-4 w-[24%] bg-slate-50/70 border-x border-slate-200/80">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-base sm:text-lg font-black text-slate-900 leading-tight">PRO 專業版</span>
+                      <span class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-200 text-slate-800 rounded">熱門首選</span>
+                    </div>
+                    <div class="text-xs font-mono font-semibold text-slate-600 mt-1">$8 USD /月 (年繳)</div>
+                  </th>
+                  <th scope="col" class="px-5 py-4 w-[24%]">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-base sm:text-lg font-black text-slate-900 leading-tight">PREMIER 尊爵版</span>
+                      <span class="px-1.5 py-0.5 text-[10px] font-bold bg-slate-200 text-slate-800 rounded">最佳價值</span>
+                    </div>
+                    <div class="text-xs font-mono font-semibold text-slate-600 mt-1">$24 USD /月 (年繳)</div>
+                  </th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 font-normal">
+                <tr class="hover:bg-slate-50/80 transition">
+                  <td class="px-5 py-4 font-bold text-slate-900">點數發放與額度</td>
+                  <td class="px-5 py-4 text-slate-700">每日重置 50 點<br><span class="text-xs text-slate-500">（每天約產出 10 首曲目）</span></td>
+                  <td class="px-5 py-4 text-slate-800 font-medium bg-slate-50/40 border-x border-slate-200/80">
+                    <span class="text-emerald-600 font-bold">✓ 每月 2,500 點</span><br>
+                    <span class="text-xs text-slate-500">（約 500 首歌，支援額外加購）</span>
+                  </td>
+                  <td class="px-5 py-4 text-slate-800 font-medium">
+                    <span class="text-emerald-600 font-bold">✓ 每月 10,000 點</span><br>
+                    <span class="text-xs text-slate-500">（約 2,000 首曲目，額度最充裕）</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-slate-50/80 transition">
+                  <td class="px-5 py-4 font-bold text-slate-900">高音質下載額度</td>
+                  <td class="px-5 py-4 text-slate-500">無每月獨立下載扣額（一般 MP3）</td>
+                  <td class="px-5 py-4 bg-slate-50/40 border-x border-slate-200/80">
+                    <span class="text-emerald-600 font-bold">✓ 每月 20 首高品質無損下載</span>
+                  </td>
+                  <td class="px-5 py-4">
+                    <span class="text-emerald-600 font-bold">✓ 每月 60 首高品質無損下載</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-slate-50/80 transition">
+                  <td class="px-5 py-4 font-bold text-slate-900">核心創作 (Simple / Advanced / Extend)</td>
+                  <td class="px-5 py-4 text-slate-800 font-semibold">
+                    <span class="text-emerald-600 font-bold">✓ 完整支援</span>
+                  </td>
+                  <td class="px-5 py-4 text-slate-800 font-semibold bg-slate-50/40 border-x border-slate-200/80">
+                    <span class="text-emerald-600 font-bold">✓ 完整支援（優先模型算力）</span>
+                  </td>
+                  <td class="px-5 py-4 text-slate-800 font-semibold">
+                    <span class="text-emerald-600 font-bold">✓ 完整支援（優先模型算力）</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-slate-50/80 transition">
+                  <td class="px-5 py-4 font-bold text-slate-900">Cover 翻唱與 Audio Influence 權重</td>
+                  <td class="px-5 py-4 text-slate-500">基礎體驗（參數滑桿受限）</td>
+                  <td class="px-5 py-4 bg-slate-50/40 border-x border-slate-200/80">
+                    <span class="text-emerald-600 font-bold">✓ 解鎖 Audio Influence 75% 靈活微調</span>
+                  </td>
+                  <td class="px-5 py-4">
+                    <span class="text-emerald-600 font-bold">✓ 解鎖 Audio Influence 靈活微調</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-slate-50/80 transition">
+                  <td class="px-5 py-4 font-bold text-slate-900">音訊錄製與上傳長度 (加伴奏 / 加人聲)</td>
+                  <td class="px-5 py-4 text-slate-700">可上傳/錄製最多 8 分鐘音訊</td>
+                  <td class="px-5 py-4 text-slate-700 bg-slate-50/40 border-x border-slate-200/80">可上傳/錄製最多 8 分鐘音訊</td>
+                  <td class="px-5 py-4 text-slate-800">
+                    <span class="text-emerald-600 font-bold">✓ 可上傳長達 30 分鐘完整音訊</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-slate-50/80 transition">
+                  <td class="px-5 py-4 font-bold text-slate-900">生成佇列速度 (Priority Queue)</td>
+                  <td class="px-5 py-4 text-slate-500">共享佇列（尖峰時段需排隊）</td>
+                  <td class="px-5 py-4 bg-slate-50/40 border-x border-slate-200/80">
+                    <span class="text-emerald-600 font-bold">✓ 優先佇列（可同時並行生成 10 首）</span>
+                  </td>
+                  <td class="px-5 py-4">
+                    <span class="text-emerald-600 font-bold">✓ 最高優先佇列（高效批次生成）</span>
+                  </td>
+                </tr>
+                <tr class="hover:bg-slate-50/80 transition">
+                  <td class="px-5 py-4 font-bold text-slate-900">商用授權 (Commercial Rights)</td>
+                  <td class="px-5 py-4 text-slate-500">僅限非商業用途 (個人學習、社群分享)</td>
+                  <td class="px-5 py-4 bg-slate-50/40 border-x border-slate-200/80">
+                    <span class="text-emerald-600 font-bold">✓ 享有商業版權（可上架串流平台）</span>
+                  </td>
+                  <td class="px-5 py-4">
+                    <span class="text-emerald-600 font-bold">✓ 享有商業版權（可上架串流平台）</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Interface Breakdown：精簡為視覺步驟卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 items-center">
+          <div class="space-y-4">
+            <h3 class="text-2xl font-bold text-slate-900">核心操作區塊全景解析</h3>
+            <p class="text-slate-600 text-sm leading-relaxed">
+              Suno 網站介面極致精簡，以三步驟走完全流程：
+            </p>
+            <div class="grid grid-cols-1 gap-2.5 text-xs text-slate-700">
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                <span class="px-2 py-1 rounded-md bg-sky-100 text-sky-800 font-bold shrink-0">步驟 1</span>
+                <div>
+                  <strong class="text-slate-900 block text-sm">Explore (探索)</strong>
+                  <span class="text-slate-600">聆聽全世界創作者的公開曲目，尋找 Style 與配器靈感。</span>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                <span class="px-2 py-1 rounded-md bg-purple-100 text-purple-800 font-bold shrink-0">步驟 2</span>
+                <div>
+                  <strong class="text-slate-900 block text-sm">Create (創作工作台)</strong>
+                  <span class="text-slate-600">切換 Simple 與 Advanced 模式、撰寫歌詞、Cover 翻唱與錄音加伴奏。</span>
+                </div>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start gap-3">
+                <span class="px-2 py-1 rounded-md bg-pink-100 text-pink-800 font-bold shrink-0">步驟 3</span>
+                <div>
+                  <strong class="text-slate-900 block text-sm">Library (作品庫與發布)</strong>
+                  <span class="text-slate-600">管理生成曲目、建立 Playlist 歌單，並一鍵 Publish 發布公開分享。</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="p-6 rounded-2xl bg-gradient-to-br from-indigo-50 via-white to-sky-50 border border-indigo-100 shadow-sm space-y-4">
+            <div class="text-xs font-mono text-sky-700 font-bold uppercase tracking-wider">Quick Action</div>
+            <h4 class="text-lg font-bold text-slate-900">準備好開啟你的 Suno 創作之旅了嗎？</h4>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              建議在另一個分頁打開 Suno 官方網頁，一邊觀看本課程三大單元示範影片，一邊同步進行實作練習！
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <a href="https://suno.com" target="_blank" rel="noopener noreferrer" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-600 to-purple-600 font-bold text-xs text-white hover:brightness-110 transition shadow-md shadow-purple-500/20">
+                進入 Suno.com 官方網站 ↗
+              </a>
+              <button onclick="switchPage('lessons')" class="px-4 py-2.5 rounded-xl bg-white border border-slate-200 font-bold text-xs text-slate-700 hover:bg-slate-100 transition">
+                前往單元示範影音 ➔
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 3: 單元學習與示範影音 (3 Units Curriculum & Pre-bound Video Player) -->
+    <!-- ========================================== -->
+    <section id="page-lessons" class="page-content hidden py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        
+        <!-- Header & 3-Unit Switcher Buttons -->
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-slate-200 pb-6">
+          <div>
+            <span class="text-xs uppercase tracking-widest text-sky-600 font-bold">Core Curriculum & Video Demos</span>
+            <h2 class="text-3xl font-extrabold text-slate-900 mt-1">三大單元學習與操作示範影音</h2>
+            <p class="text-slate-600 text-sm mt-1">請點選下方單元按鈕，切換觀看各單元教學示範影片與五大教學環節。</p>
+          </div>
+
+          <!-- 3 Unit Selector Tabs -->
+          <div class="flex flex-wrap items-center gap-2 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
+            <button id="unitTab-1" onclick="switchUnit(1)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-sky-600 to-purple-600 text-white shadow-sm">
+              單元一：基礎創作入門
+            </button>
+            <button id="unitTab-2" onclick="switchUnit(2)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 hover:bg-white">
+              單元二：中階編曲與延展
+            </button>
+            <button id="unitTab-3" onclick="switchUnit(3)" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 hover:bg-white">
+              單元三：加人聲與發布
+            </button>
+          </div>
+        </div>
+
+        <!-- Pre-configured Backend Video Player Container -->
+        <div id="videoCardContainer" class="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 space-y-4 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 px-1">
+            <div class="flex items-center gap-2">
+              <span id="videoUnitBadge" class="px-2.5 py-0.5 rounded text-xs font-bold bg-sky-100 text-sky-800 border border-sky-200">單元一示範影片</span>
+              <h3 id="videoUnitTitle" class="text-base sm:text-lg font-bold text-slate-900">Suno 環境介紹、簡單/客製化模式、歌詞與風格實戰</h3>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btnVideoFsTop" onclick="toggleVideoFullscreen()" class="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+                <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+                <span>全螢幕觀看</span>
+              </button>
+              <span class="text-xs font-mono text-slate-500 hidden sm:inline">1080p HD</span>
+            </div>
+          </div>
+
+          <div id="videoPlayerWrapper" class="relative aspect-video rounded-xl overflow-hidden bg-slate-100 flex items-center justify-center border border-slate-200 group">
+            
+            <!-- 1. Real HTML5 Video Element -->
+            <video id="realHtml5Video" controls class="hidden w-full h-full object-contain bg-slate-900"></video>
+
+            <!-- 2. Real Iframe Player -->
+            <iframe id="realIframeVideo" class="hidden w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true"></iframe>
+
+            <!-- 浮動全螢幕按鈕 (覆蓋於播放器右下角) -->
+            <button id="btnVideoFsFloat" onclick="toggleVideoFullscreen()" class="absolute bottom-3 right-3 z-20 px-3 py-1.5 rounded-lg bg-black/70 hover:bg-black/90 text-white text-xs font-bold backdrop-blur-md flex items-center gap-1.5 transition opacity-90 hover:opacity-100 shadow-md border border-white/20 active:scale-95">
+              <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+              <span>全螢幕</span>
+            </button>
+
+            <!-- 3. Built-in Interactive Course Video Preview -->
+            <div id="videoFallbackCanvas" class="w-full h-full flex flex-col items-center justify-center p-6 text-center relative bg-gradient-to-br from-sky-50 via-white to-purple-50">
+              <div class="w-16 h-16 rounded-full bg-gradient-to-tr from-sky-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-purple-500/20 mb-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+
+              <h4 id="fallbackVideoHeading" class="text-xl sm:text-2xl font-bold text-slate-900">
+                【單元一示範影片】基礎環境、簡單/客製化模式、歌詞與風格設定
+              </h4>
+              <p id="fallbackVideoDesc" class="text-xs sm:text-sm text-slate-600 mt-2 max-w-2xl leading-relaxed">
+                本單元教學影片示範如何登入 Suno AI 環境、切換 Simple 簡單模式與 Custom 客製化模式、撰寫結構化歌詞與風格提示詞，並完成基礎成果展現。
+              </p>
+
+              <!-- Dynamic Topic Badges -->
+              <div id="fallbackVideoChapters" class="mt-6 flex flex-wrap justify-center gap-2 text-[11px] font-mono">
+                <span class="px-3 py-1.5 rounded-full bg-white border border-sky-200 text-sky-700 font-semibold shadow-sm">✦ Suno 環境與介面導覽</span>
+                <span class="px-3 py-1.5 rounded-full bg-white border border-purple-200 text-purple-700 font-semibold shadow-sm">✦ 簡單模式 (Simple Mode)</span>
+                <span class="px-3 py-1.5 rounded-full bg-white border border-pink-200 text-pink-700 font-semibold shadow-sm">✦ Advanced 模式 (影片口誤 Custom)</span>
+                <span class="px-3 py-1.5 rounded-full bg-white border border-emerald-200 text-emerald-700 font-semibold shadow-sm">✦ 基礎成果展現與匯出</span>
+              </div>
+
+              <!-- 影片口誤溫馨提醒提示條 -->
+              <div class="mt-4 px-4 py-2.5 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-medium leading-relaxed max-w-xl mx-auto text-left sm:text-center">
+                📢 <strong>影片口誤溫馨提示</strong>：Suno 官方介面為「<strong>Advanced（進階模式）</strong>」，老師在單元一影片示範時口誤說成「Custom 模式」，兩者是指同一個功能開關喔！
+              </div>
+
+              <div class="mt-3 px-4 py-2 rounded-lg bg-slate-100 border border-slate-200 text-[11px] text-slate-600">
+                💡 網站管理提示：示範影片已直接綁定載入，點擊即可進行完整播放觀看。
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- UNIT 1 CONTENT: 基礎創作入門 -->
+        <!-- ======================================================= -->
+        <div id="unit-content-1" class="unit-card space-y-6 block">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-2xl font-extrabold text-slate-900 flex items-center gap-3">
+              <span class="px-3 py-1 rounded-lg bg-sky-100 text-sky-800 border border-sky-200 text-sm">單元一（基礎篇）</span>
+              環境介紹、簡單/Advanced 客製化模式、歌詞與風格
+            </h3>
+            <span class="text-xs text-sky-700 font-mono font-semibold bg-sky-50 px-3 py-1 rounded-full border border-sky-200">基礎實戰單元 ｜ 觀摩示範與自主實作</span>
+          </div>
+
+          <!-- 5 ISD Phases Grid for Unit 1 -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3.5">
+            <div class="p-4 rounded-xl bg-white border border-purple-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-purple-700">⚡ 步驟 1 · 引起動機</div>
+              <h4 class="text-xs font-bold text-slate-900">30 秒打造流行單曲</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                文字即可驅動歌手演唱與編曲，打破數年樂理與高昂設備門檻。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-sky-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-sky-700">📖 步驟 2 · 核心觀念</div>
+              <h4 class="text-xs font-bold text-slate-900">雙模式思維與點數</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                每日免費 50 點；Simple 一鍵生歌，Advanced 掌控歌詞與風格。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-blue-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-blue-700">🏛️ 步驟 3 · 操作流程</div>
+              <h4 class="text-xs font-bold text-slate-900">結構標籤與公式</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                貼入 `[Verse]` 與 `[Chorus]` 標籤歌詞，套用「曲風+配器」公式。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-pink-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-pink-700">🧠 步驟 4 · 應用範例</div>
+              <h4 class="text-xs font-bold text-slate-900">短影音與 Podcast</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                生成專屬片頭 BGM 或心情單曲，隨點隨載 MP3 成果。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-emerald-200 shadow-sm space-y-1.5 flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-emerald-700">✍️ 步驟 5 · 隨堂驗收</div>
+                <h4 class="text-xs font-bold text-slate-900">觀念檢測與試聽</h4>
+              </div>
+              <button onclick="switchPage('lab')" class="text-[11px] text-sky-700 hover:text-purple-700 underline font-bold block pt-1">前往【靈感產生器】自測 ➔</button>
+            </div>
+          </div>
+
+          <!-- Unit 1 Detailed Breakdown Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+            <div class="glass-panel p-5 rounded-2xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-sky-700">核心重點一</span>
+              <h4 class="text-base font-bold text-slate-900">Suno 環境介紹與簡單模式 (Simple Mode)</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                熟悉左側 `Explore`、`Create`、`Library` 三大區塊與每日 50 點機制。<strong>簡單模式 (Simple Mode)</strong> 只需輸入一段情境描述即可自動生詞生曲。
+              </p>
+            </div>
+            <div class="glass-panel p-5 rounded-2xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-purple-700">核心重點二</span>
+              <h4 class="text-base font-bold text-slate-900">客製化模式 (Advanced Mode)：歌詞與風格</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                開啟 <strong>Advanced 模式</strong>（💡 老師在影片中口誤稱作 Custom 模式，兩者指的是同一個進階功能），歌詞欄運用 <code class="text-purple-700 font-semibold bg-purple-50 px-1 rounded">[Intro]</code>、<code class="text-purple-700 font-semibold bg-purple-50 px-1 rounded">[Verse]</code>、<code class="text-purple-700 font-semibold bg-purple-50 px-1 rounded">[Chorus]</code>、<code class="text-purple-700 font-semibold bg-purple-50 px-1 rounded">[Outro]</code> 標示段落；風格欄採用「曲風 + 樂器 + 人聲 + 情緒」公式設定。
+              </p>
+            </div>
+            <div class="glass-panel p-5 rounded-2xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-pink-700">核心重點三</span>
+              <h4 class="text-base font-bold text-slate-900">基礎成果展現與 MP3 匯出</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                每次點擊 Create 會同時生成 2 首不同編曲變體，試聽比較主歌與副歌的情緒推進，挑選最佳版本下載 MP3 完成基礎成果展現。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- UNIT 2 CONTENT: 中階編曲與延展 -->
+        <!-- ======================================================= -->
+        <div id="unit-content-2" class="unit-card space-y-6 hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-2xl font-extrabold text-slate-900 flex items-center gap-3">
+              <span class="px-3 py-1 rounded-lg bg-purple-100 text-purple-800 border border-purple-200 text-sm">單元二（中階篇）</span>
+              Extend 延續、Cover 翻唱、Audio Influence 與錄音加伴奏
+            </h3>
+            <span class="text-xs text-purple-700 font-mono font-semibold bg-purple-50 px-3 py-1 rounded-full border border-purple-200">中階實戰單元 ｜ 觀摩示範與自主實作</span>
+          </div>
+
+          <!-- 5 ISD Phases Grid for Unit 2 -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3.5">
+            <div class="p-4 rounded-xl bg-white border border-purple-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-purple-700">⚡ 步驟 1 · 引起動機</div>
+              <h4 class="text-xs font-bold text-slate-900">打破長度與曲風限制</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                歌曲突然斷掉怎麼辦？想將副歌改編成慵懶咖啡廳慢歌？
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-sky-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-sky-700">📖 步驟 2 · 核心機制</div>
+              <h4 class="text-xs font-bold text-slate-900">Extend 與 Cover 翻唱</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                指定秒數續寫段落；Cover 保留主旋律重混全新配器。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-blue-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-blue-700">🏛️ 步驟 3 · 操作流程</div>
+              <h4 class="text-xs font-bold text-slate-900">75% 權重與錄音配樂</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                調控 Audio Influence；手機錄音至少 6 秒自動搭伴奏。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-pink-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-pink-700">🧠 步驟 4 · 應用範例</div>
+              <h4 class="text-xs font-bold text-slate-900">口播配樂與多版本</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                將日常說話變成動人主題曲，製作短影片不同氛圍變體。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-emerald-200 shadow-sm space-y-1.5 flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-emerald-700">✍️ 步驟 5 · 隨堂驗收</div>
+                <h4 class="text-xs font-bold text-slate-900">延展與翻唱實作</h4>
+              </div>
+              <button onclick="switchPage('lab')" class="text-[11px] text-sky-700 hover:text-purple-700 underline font-bold block pt-1">前往【靈感產生器】自測 ➔</button>
+            </div>
+          </div>
+
+          <!-- Unit 2 Detailed Breakdown Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+            <div class="glass-panel p-5 rounded-2xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-sky-700">核心重點一</span>
+              <h4 class="text-base font-bold text-slate-900">Edit 裡的 Extend 延續歌曲</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                當歌曲唱到一半停住時，點擊右側 <strong>Edit 裡面的 Extend</strong>，將接續時間設在想要的時間點並輸入新歌詞，最後按下 Create 即可渲染為完整長曲。
+              </p>
+            </div>
+            <div class="glass-panel p-5 rounded-2xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-purple-700">核心重點二</span>
+              <h4 class="text-base font-bold text-slate-900">Remix 裡的 Cover 翻唱與 Audio Influence</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                點選曲目 <code>...</code> 選擇 <strong>Remix 裡面的 Cover</strong>，保留歌詞並將風格換成如 <code>Lo-fi Hip Hop, warm piano</code>；點開 More options 將 <strong>Audio Influence</strong> 滑桿拉至 75% 可貼近原曲特徵。
+              </p>
+            </div>
+            <div class="glass-panel p-5 rounded-2xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-pink-700">核心重點三</span>
+              <h4 class="text-base font-bold text-slate-900">Audio 錄音加伴奏 (Instrument stem)</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                在 Audio 點擊 <strong>Record 錄製一段語音（至少 6 秒）</strong>，選擇 <strong>full song</strong> 和 <strong>Instrument stem</strong>，AI 就會自動抓取調性為說話或清唱配上樂團伴奏。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- UNIT 3 CONTENT: 高階人聲、歌單策展與發布 -->
+        <!-- ======================================================= -->
+        <div id="unit-content-3" class="unit-card space-y-6 hidden">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-2xl font-extrabold text-slate-900 flex items-center gap-3">
+              <span class="px-3 py-1 rounded-lg bg-pink-100 text-pink-800 border border-pink-200 text-sm">單元三（進階篇）</span>
+              Add Vocal 加人聲、Playlist 歌單策展與 Publish 公開發布
+            </h3>
+            <span class="text-xs text-pink-700 font-mono font-semibold bg-pink-50 px-3 py-1 rounded-full border border-pink-200">進階實戰單元 ｜ 觀摩示範與自主實作</span>
+          </div>
+
+          <!-- 5 ISD Phases Grid for Unit 3 -->
+          <div class="grid grid-cols-1 md:grid-cols-5 gap-3.5">
+            <div class="p-4 rounded-xl bg-white border border-purple-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-purple-700">⚡ 步驟 1 · 引起動機</div>
+              <h4 class="text-xs font-bold text-slate-900">哼唱成歌，讓世界聽見</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                隨口哼唱的動機能否變專業主唱？零散歌曲如何收錄成專屬 EP？
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-sky-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-sky-700">📖 步驟 2 · 核心概念</div>
+              <h4 class="text-xs font-bold text-slate-900">Voice 與歌單策展</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                利用 AI 對位配唱主旋律；以主題合輯思維打包歌曲。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-blue-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-blue-700">🏛️ 步驟 3 · 操作流程</div>
+              <h4 class="text-xs font-bold text-slate-900">Add Vocal 與 Publish</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                選取 voice / spoken words 填詞演唱；單曲一鍵轉 Public 公開。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-pink-200 shadow-sm space-y-1.5">
+              <div class="text-[11px] font-bold text-pink-700">🧠 步驟 4 · 應用範例</div>
+              <h4 class="text-xs font-bold text-slate-900">自媒體作品集發表</h4>
+              <p class="text-[11px] text-slate-600 leading-relaxed">
+                複製專屬連結放上 IG Bio Link，完成音樂發行閉環。
+              </p>
+            </div>
+            <div class="p-4 rounded-xl bg-white border border-emerald-200 shadow-sm space-y-1.5 flex flex-col justify-between">
+              <div>
+                <div class="text-[11px] font-bold text-emerald-700">✍️ 步驟 5 · 成果驗收</div>
+                <h4 class="text-xs font-bold text-slate-900">結業發表與分享</h4>
+              </div>
+              <button onclick="switchPage('lab')" class="text-[11px] text-sky-700 hover:text-purple-700 underline font-bold block pt-1">前往【靈感產生器】自測 ➔</button>
+            </div>
+          </div>
+
+          <!-- Unit 3 Detailed Breakdown Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 pt-2">
+            <div class="glass-panel p-5 rounded-2xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-sky-700">核心重點一</span>
+              <h4 class="text-base font-bold text-slate-900">Add Vocal 哼唱旋律加人聲實戰</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                在 <strong>Audio 按下錄製唱一段旋律</strong>，點擊 <strong>full song</strong> 和 <strong>voice</strong>（可視情境加上 spoken words），在歌詞框填詞並設定人聲情緒，AI 就會跟隨原曲和弦配唱出主唱旋律。
+              </p>
+            </div>
+            <div class="glass-panel p-5 rounded-2xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-purple-700">核心重點二</span>
+              <h4 class="text-base font-bold text-slate-900">Playlist 專屬歌單策展與收錄</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                點擊左側 <strong>Library</strong> 切換到 <strong>Playlists</strong>，點選 <strong>Create Playlist</strong> 建立專輯；回到歌曲列表在滿意作品點選 <code>...</code> ➔ <strong>Add to Playlist</strong> 即可收錄成主題合輯。
+              </p>
+            </div>
+            <div class="glass-panel p-5 rounded-2xl border border-slate-200 space-y-2">
+              <span class="text-xs font-bold text-pink-700">核心重點三</span>
+              <h4 class="text-base font-bold text-slate-900">Publish 公開發布與社群連結分享</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                點擊歌曲旁的 <code>...</code> 選單按下 <strong>Publish</strong>，歌曲狀態即轉為 Public 公開！再點擊 <strong>Share ➔ Copy Link</strong> 複製專屬網址，就能把你的音樂正式發布到社群平台或分享給朋友。
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 4: 創作神助手（補充資料）(Resources) -->
+    <!-- ========================================== -->
+    <section id="page-resources" class="page-content hidden py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        
+        <!-- Header -->
+        <div class="text-center max-w-3xl mx-auto">
+          <span class="text-xs uppercase tracking-widest text-sky-600 font-bold">Creator Cheat Sheet</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2 break-keep">
+            <span class="inline-block">創作神助手：</span><span class="inline-block">Prompt 提示詞與進階功能速查手冊</span>
+          </h2>
+          <p class="text-slate-600 text-sm mt-3">精心整理的 Suno 實戰高頻關鍵字庫、結構語法與三大單元進階功能對照，點擊任一標籤即可直接複製到剪貼簿！</p>
+        </div>
+
+        <!-- Interactive Cheat Sheet Categories -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Category 1: 曲風 Genres -->
+          <div class="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <span>🎸</span> 核心曲風標籤 (Genres)
+              </h3>
+              <span class="text-[11px] text-purple-700 font-semibold">點擊直接複製</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copySnippet('City Pop')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-100 hover:text-purple-800 hover:border-purple-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">City Pop</button>
+              <button onclick="copySnippet('Lo-Fi Hip Hop')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-100 hover:text-purple-800 hover:border-purple-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Lo-Fi Hip Hop</button>
+              <button onclick="copySnippet('Synthwave')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-100 hover:text-purple-800 hover:border-purple-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Synthwave</button>
+              <button onclick="copySnippet('Acoustic Pop')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-100 hover:text-purple-800 hover:border-purple-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Acoustic Pop</button>
+              <button onclick="copySnippet('Cyberpunk EDM')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-100 hover:text-purple-800 hover:border-purple-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Cyberpunk EDM</button>
+              <button onclick="copySnippet('Indie Rock')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-100 hover:text-purple-800 hover:border-purple-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Indie Rock</button>
+              <button onclick="copySnippet('Cinematic Orchestra')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-100 hover:text-purple-800 hover:border-purple-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Cinematic Orchestra</button>
+              <button onclick="copySnippet('Future Bass')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-100 hover:text-purple-800 hover:border-purple-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Future Bass</button>
+              <button onclick="copySnippet('R&B Soul')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-purple-100 hover:text-purple-800 hover:border-purple-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">R&B Soul</button>
+            </div>
+          </div>
+
+          <!-- Category 2: 樂器與音色 Instruments -->
+          <div class="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <span>🎹</span> 配器與氛圍 (Instruments)
+              </h3>
+              <span class="text-[11px] text-sky-700 font-semibold">點擊直接複製</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copySnippet('Melodic Piano')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-800 hover:border-sky-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Melodic Piano</button>
+              <button onclick="copySnippet('808 Heavy Bass')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-800 hover:border-sky-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">808 Heavy Bass</button>
+              <button onclick="copySnippet('Electric Guitar Solo')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-800 hover:border-sky-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Electric Guitar Solo</button>
+              <button onclick="copySnippet('Warm Analog Synth')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-800 hover:border-sky-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Warm Analog Synth</button>
+              <button onclick="copySnippet('Acoustic Strumming')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-800 hover:border-sky-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Acoustic Strumming</button>
+              <button onclick="copySnippet('Vinyl Crackle')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-800 hover:border-sky-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Vinyl Crackle</button>
+              <button onclick="copySnippet('Dreamy Reverb')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-800 hover:border-sky-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Dreamy Reverb</button>
+              <button onclick="copySnippet('Trap Beats')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-sky-100 hover:text-sky-800 hover:border-sky-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Trap Beats</button>
+            </div>
+          </div>
+
+          <!-- Category 3: 人聲與情緒 Vocals & Mood -->
+          <div class="glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <h3 class="font-bold text-slate-900 flex items-center gap-2">
+                <span>🎤</span> 人聲與情緒 (Vocals & Mood)
+              </h3>
+              <span class="text-[11px] text-pink-700 font-semibold">點擊直接複製</span>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="copySnippet('Ethereal Female Vocals')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-pink-100 hover:text-pink-800 hover:border-pink-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Ethereal Female Vocals</button>
+              <button onclick="copySnippet('Raspy Male Vocals')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-pink-100 hover:text-pink-800 hover:border-pink-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Raspy Male Vocals</button>
+              <button onclick="copySnippet('Melancholic, Nostalgic')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-pink-100 hover:text-pink-800 hover:border-pink-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Melancholic, Nostalgic</button>
+              <button onclick="copySnippet('Upbeat, High Energy')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-pink-100 hover:text-pink-800 hover:border-pink-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Upbeat, High Energy</button>
+              <button onclick="copySnippet('Fast BPM 128')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-pink-100 hover:text-pink-800 hover:border-pink-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Fast BPM 128</button>
+              <button onclick="copySnippet('Slow BPM 75')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-pink-100 hover:text-pink-800 hover:border-pink-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Slow BPM 75</button>
+              <button onclick="copySnippet('Harmonized Chorus')" class="tag-chip px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-pink-100 hover:text-pink-800 hover:border-pink-300 active:scale-95 border border-slate-200 text-xs font-medium text-slate-700 transition">Harmonized Chorus</button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Meta Tags Structural Guide & Copyable Template -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          <!-- Left: Meta Tag Cheat Card -->
+          <div class="lg:col-span-5 glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
+            <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+              <span>🏷️</span> 常用歌曲結構 Meta Tags
+            </h3>
+            <p class="text-xs text-slate-600">點擊右側「複製」按鈕即可貼入 Suno 歌詞框內：</p>
+            
+            <div class="space-y-2 text-xs font-mono">
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div><span class="text-sky-700 font-bold">[Intro]</span> <span class="text-slate-600 ml-2">前奏，通常為純樂器鋪陳</span></div>
+                <button onclick="copySnippet('[Intro]')" class="px-2.5 py-1 rounded bg-white border border-slate-200 hover:bg-sky-600 hover:text-white text-slate-700 font-semibold transition">複製</button>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div><span class="text-sky-700 font-bold">[Verse 1]</span> <span class="text-slate-600 ml-2">主歌第 1 段，交代情境</span></div>
+                <button onclick="copySnippet('[Verse 1]')" class="px-2.5 py-1 rounded bg-white border border-slate-200 hover:bg-sky-600 hover:text-white text-slate-700 font-semibold transition">複製</button>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div><span class="text-sky-700 font-bold">[Pre-Chorus]</span> <span class="text-slate-600 ml-2">導歌，情緒逐漸升溫</span></div>
+                <button onclick="copySnippet('[Pre-Chorus]')" class="px-2.5 py-1 rounded bg-white border border-slate-200 hover:bg-sky-600 hover:text-white text-slate-700 font-semibold transition">複製</button>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div><span class="text-sky-700 font-bold">[Chorus]</span> <span class="text-slate-600 ml-2">副歌，全曲核心記憶點與高潮</span></div>
+                <button onclick="copySnippet('[Chorus]')" class="px-2.5 py-1 rounded bg-white border border-slate-200 hover:bg-sky-600 hover:text-white text-slate-700 font-semibold transition">複製</button>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div><span class="text-sky-700 font-bold">[Guitar Solo]</span> <span class="text-slate-600 ml-2">樂器獨奏過門</span></div>
+                <button onclick="copySnippet('[Guitar Solo]')" class="px-2.5 py-1 rounded bg-white border border-slate-200 hover:bg-sky-600 hover:text-white text-slate-700 font-semibold transition">複製</button>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div><span class="text-sky-700 font-bold">[Bridge]</span> <span class="text-slate-600 ml-2">橋段，轉折情緒帶來新鮮感</span></div>
+                <button onclick="copySnippet('[Bridge]')" class="px-2.5 py-1 rounded bg-white border border-slate-200 hover:bg-sky-600 hover:text-white text-slate-700 font-semibold transition">複製</button>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div><span class="text-sky-700 font-bold">[Outro]</span> <span class="text-slate-600 ml-2">尾奏收音，宣告歌曲落幕</span></div>
+                <button onclick="copySnippet('[Outro]')" class="px-2.5 py-1 rounded bg-white border border-slate-200 hover:bg-sky-600 hover:text-white text-slate-700 font-semibold transition">複製</button>
+              </div>
+              <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div><span class="text-sky-700 font-bold">[Fade Out]</span> <span class="text-slate-600 ml-2">漸漸淡出收尾</span></div>
+                <button onclick="copySnippet('[Fade Out]')" class="px-2.5 py-1 rounded bg-white border border-slate-200 hover:bg-sky-600 hover:text-white text-slate-700 font-semibold transition">複製</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Lyrics Template Code Box -->
+          <div class="lg:col-span-7 glass-panel p-6 rounded-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+              <h3 class="text-xl font-bold text-slate-900 flex items-center gap-2">
+                <span>📝</span> 流行歌黃金排版範本
+              </h3>
+              <button onclick="copyLyricsTemplate()" class="px-4 py-1.5 rounded-lg bg-gradient-to-r from-purple-600 to-pink-600 hover:brightness-110 active:scale-95 text-xs font-bold text-white transition flex items-center gap-1.5 shadow-sm">
+                <span>📋</span> 一鍵複製全文範本
+              </button>
+            </div>
+
+            <pre id="lyricsTemplateCode" class="bg-slate-50 p-4 rounded-xl text-xs font-mono text-slate-800 leading-relaxed overflow-x-auto border border-slate-200 select-all">[Intro] 前奏
+
+[Verse] 主歌
+我是一隻可愛的貓
+我住在熱鬧的貓蟲島
+每天都在草地奔跑
+我最喜歡交朋友
+
+[Chorus] 副歌
+我們一起開心玩耍
+不管風吹還是雨下
+大聲說我們是夥伴
+我們永遠不分開
+
+[Outro] 尾奏</pre>
+          </div>
+
+        </div>
+
+        <!-- FAQ Accordion -->
+        <div class="glass-panel p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-4">
+          <h3 class="text-xl font-bold text-slate-900 mb-4">常見問題解答 (FAQ)</h3>
+          
+          <div class="space-y-3">
+            <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer">
+              <summary class="font-semibold text-sm text-slate-800 group-open:text-sky-700 flex items-center justify-between">
+                <span>Q1：Add Instrumental（加伴奏）跟 Add Vocal（加人聲）有什麼差別？</span>
+                <span class="text-xs transition-transform group-open:rotate-180">▼</span>
+              </summary>
+              <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                當你手邊有一段「說話或清唱聲音」想請 AI 幫你配樂編曲時，請使用 <strong>Add Instrumental（單元二）</strong>；反之，若你哼唱了一段旋律想請 AI 為其配唱主唱，則使用 <strong>Add Vocal（單元三）</strong>。
+              </p>
+            </details>
+
+            <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer">
+              <summary class="font-semibold text-sm text-slate-800 group-open:text-sky-700 flex items-center justify-between">
+                <span>Q2：什麼是 Audio Influence（音訊影響力）？應該怎麼調？</span>
+                <span class="text-xs transition-transform group-open:rotate-180">▼</span>
+              </summary>
+              <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                在使用 Cover 翻唱時，<strong>Audio Influence</strong> 控制新生成歌曲保留原始音訊特徵的比重。建議拉至 <strong>75%</strong>，既能保留原曲旋律核心，又能換上全新風格樂器。
+              </p>
+            </details>
+
+            <details class="group bg-slate-50 p-4 rounded-xl border border-slate-200 cursor-pointer">
+              <summary class="font-semibold text-sm text-slate-800 group-open:text-sky-700 flex items-center justify-between">
+                <span>Q3：為什麼老師在影片示範中說 Custom 模式，網頁上卻寫 Advanced 模式？</span>
+                <span class="text-xs transition-transform group-open:rotate-180">▼</span>
+              </summary>
+              <p class="text-xs text-slate-600 mt-3 leading-relaxed">
+                這是老師在錄製時的口誤！在 Suno 目前最新介面中，開啟進階客製化的開關名稱為 <strong>Advanced</strong>，它與老師影片中示範的「Custom 模式」功能完全相同，請放心點選 Advanced 進行操作。
+              </p>
+            </details>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ========================================== -->
+    <!-- PAGE 5: 靈感產生器與作品牆 (名稱完全統一為【靈感產生器】並加入操作指引) -->
+    <!-- ========================================== -->
+    <section id="page-lab" class="page-content hidden py-12">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+        
+        <!-- Header (統一為靈感產生器，並附帶操作說明) -->
+        <div class="text-center max-w-3xl mx-auto">
+          <span class="text-xs uppercase tracking-widest text-sky-600 font-bold">Hands-On Studio</span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 mt-2">【靈感產生器】與學員創作展示牆</h2>
+          <p class="text-slate-600 text-sm mt-3">利用靈感組合器快速產出 Prompt、完成三大單元綜合隨堂測驗，並欣賞基礎、中階與進階的創作成果展現！</p>
+          
+          <!-- 操作指引提示框 -->
+          <div class="mt-4 inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 font-medium text-left max-w-2xl mx-auto shadow-sm">
+            <span class="text-sky-600 font-bold text-sm">💡</span>
+            <span><strong>操作指引</strong>：此處為專屬的【靈感產生器】實作區！您可往下使用「靈感輪盤」隨機組裝 Prompt、檢測「隨堂核心觀念」，或於「展示牆」試聽與發表原創曲目。</span>
+          </div>
+        </div>
+
+        <!-- TOOL 1: INTERACTIVE PROMPT GENERATOR -->
+        <div class="glass-panel p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-6">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                <span>⚡</span> 靈感產生器：Suno Prompt 靈感組合輪盤
+              </h3>
+              <p class="text-xs text-slate-600 mt-1">自選或隨機組合風格參數，一鍵生成並複製最合適的 Style Prompt！</p>
+            </div>
+            <button onclick="randomizePromptGenerator()" class="px-4 py-2 rounded-xl bg-purple-100 hover:bg-purple-200 border border-purple-200 text-xs font-bold text-purple-800 transition flex items-center gap-1.5">
+              <span>🎲</span> 隨機隨選靈感
+            </button>
+          </div>
+
+          <!-- Selector Controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">核心曲風 (Genre)</label>
+              <select id="genGenre" onchange="updateGeneratedPrompt()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-sky-500">
+                <option value="City Pop, Japanese 80s Groovy">City Pop (80年代日系城市流行)</option>
+                <option value="Lo-Fi Hip Hop, Chill study beats">Lo-Fi Hip Hop (放鬆微醺節奏)</option>
+                <option value="Cyberpunk Synthwave, Heavy bassline">Cyberpunk Synthwave (賽博未來電音)</option>
+                <option value="Acoustic Folk Pop, Warm campfire">Acoustic Folk Pop (暖心木吉他民謠)</option>
+                <option value="High Energy EDM, Festival drop">Festival EDM (戶外音樂祭爆發)</option>
+                <option value="Cinematic Orchestral, Epic brass">Cinematic Epic (磅礴電影交響)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">主要樂器 (Instrument)</label>
+              <select id="genInstrument" onchange="updateGeneratedPrompt()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-sky-500">
+                <option value="melodic rhodes piano, funk bass">溫潤電鋼琴 + Funk 貝斯</option>
+                <option value="acoustic guitar strumming, cajon">木吉他刷弦 + 木箱鼓</option>
+                <option value="distorted electric guitar, live drums">破音電吉他 + 爆發鼓點</option>
+                <option value="analog 80s synthesizers, 808 kick">復古類比合成器 + 808 重低音</option>
+                <option value="sweeping string quartet, harp">管弦大提琴 + 豎琴</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">人聲表現 (Vocals)</label>
+              <select id="genVocal" onchange="updateGeneratedPrompt()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-sky-500">
+                <option value="sweet ethereal female vocals">空靈清澈女聲</option>
+                <option value="warm soulful male vocals">溫暖醇厚靈魂男聲</option>
+                <option value="raspy emotional indie vocals">微沙啞感染力獨立人聲</option>
+                <option value="catchy harmonized choir vocals">合唱和聲伴奏</option>
+                <option value="instrumental no vocals">純音樂 Instrumental (無人聲)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1.5">節奏與情緒 (Vibe/Tempo)</label>
+              <select id="genMood" onchange="updateGeneratedPrompt()" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm text-slate-800 focus:outline-none focus:border-sky-500">
+                <option value="115 BPM, nostalgic, dreamy, sparkling">中速 115 BPM · 懷舊夢幻</option>
+                <option value="78 BPM, melancholic, reflective, quiet">慢速 78 BPM · 抒情沈思</option>
+                <option value="128 BPM, euphoric, uplifting energy">快節奏 128 BPM · 振奮澎湃</option>
+                <option value="90 BPM, relaxed groove, lazy afternoon">弛放 90 BPM · 慵懶愜意</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Result Prompt Box -->
+          <div class="p-4 rounded-xl bg-sky-50/70 border border-sky-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="w-full overflow-hidden">
+              <span class="text-[11px] font-mono text-sky-700 font-bold block mb-1">PROMPT 組合預覽：</span>
+              <p id="generatedPromptText" class="text-sm font-mono text-slate-900 break-all select-all">City Pop, Japanese 80s Groovy, melodic rhodes piano, funk bass, sweet ethereal female vocals, 115 BPM, nostalgic, dreamy, sparkling</p>
+            </div>
+            <button onclick="copyGeneratedPrompt()" class="whitespace-nowrap px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-md shadow-sky-500/20">
+              <span>📋</span> 複製完整 Prompt
+            </button>
+          </div>
+        </div>
+
+        <!-- TOOL 2: INTERACTIVE 3-UNIT QUIZ -->
+        <div class="glass-panel p-6 sm:p-8 rounded-2xl border border-slate-200 space-y-6">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                <span>📝</span> 互動工具二：三大單元核心觀念隨堂自測
+              </h3>
+              <p class="text-xs text-slate-600 mt-1">涵蓋單元一（基礎模式）、單元二（延續與翻唱伴奏）與單元三（加人聲、歌單與發布）重點！</p>
+            </div>
+            <span id="quizScoreBadge" class="px-3 py-1 rounded-full text-xs font-mono font-bold bg-slate-100 border border-slate-200 text-slate-600">尚未交卷</span>
+          </div>
+
+          <div class="space-y-6" id="quizForm">
+            <!-- Question 1 (Unit 1) -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <p class="text-sm font-semibold text-slate-900">1.【單元一】若想在 Suno 中「親自輸入歌詞結構（如 [Verse]、[Chorus]）並指定音樂風格（Style）」，應切換至哪個模式？</p>
+              <div class="space-y-2 text-xs">
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer hover:text-slate-900">
+                  <input type="radio" name="q1" value="A" class="text-purple-600 focus:ring-0"> A. Simple Mode（簡單模式）
+                </label>
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer hover:text-slate-900">
+                  <input type="radio" name="q1" value="B" class="text-purple-600 focus:ring-0"> B. Advanced Mode 客製化進階模式（即影片中口誤提及之 Custom Mode）
+                </label>
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer hover:text-slate-900">
+                  <input type="radio" name="q1" value="C" class="text-purple-600 focus:ring-0"> C. Explore Mode（探索模式）
+                </label>
+              </div>
+            </div>
+
+            <!-- Question 2 (Unit 2) -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <p class="text-sm font-semibold text-slate-900">2.【單元二】想要保留原曲旋律並重新演繹為不同曲風，且透過滑桿調整保留原音檔的比重，需要使用哪兩個功能？</p>
+              <div class="space-y-2 text-xs">
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer hover:text-slate-900">
+                  <input type="radio" name="q2" value="A" class="text-purple-600 focus:ring-0"> A. Cover（翻唱）搭配 Audio Influence（音訊影響力）
+                </label>
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer hover:text-slate-900">
+                  <input type="radio" name="q2" value="B" class="text-purple-600 focus:ring-0"> B. Delete（刪除）搭配 Rename（重新命名）
+                </label>
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer hover:text-slate-900">
+                  <input type="radio" name="q2" value="C" class="text-purple-600 focus:ring-0"> C. 僅能使用 Simple Mode 重新抽卡
+                </label>
+              </div>
+            </div>
+
+            <!-- Question 3 (Unit 3) -->
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+              <p class="text-sm font-semibold text-slate-900">3.【單元三】想要在 Audio 哼唱一段旋律讓 AI 配唱主唱，並將成果收錄為個人專輯公開分享，應使用哪些功能？</p>
+              <div class="space-y-2 text-xs">
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer hover:text-slate-900">
+                  <input type="radio" name="q3" value="A" class="text-purple-600 focus:ring-0"> A. Audio 錄音 full song 與 voice + Playlist 歌單 + Publish 公開發布
+                </label>
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer hover:text-slate-900">
+                  <input type="radio" name="q3" value="B" class="text-purple-600 focus:ring-0"> B. Extend（延續歌曲）與 Fade Out（淡出）
+                </label>
+                <label class="flex items-center gap-2 text-slate-700 cursor-pointer hover:text-slate-900">
+                  <input type="radio" name="q3" value="C" class="text-purple-600 focus:ring-0"> C. 無法錄音配唱或建立公開歌單
+                </label>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 pt-2">
+              <button onclick="submitQuiz()" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-pink-600 font-bold text-xs text-white hover:brightness-110 transition shadow-md shadow-purple-500/20">
+                送出測驗並查看解答
+              </button>
+              <button onclick="resetQuiz()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-slate-600 transition">
+                重設題目
+              </button>
+            </div>
+            
+            <div id="quizResultMsg" class="hidden p-4 rounded-xl text-xs leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- TOOL 3: STUDENT SHOWCASE WALL -->
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h3 class="text-2xl font-bold text-slate-900 flex items-center gap-2">
+                <span>🎧</span> 學員創作展示牆（基礎・中階・進階成果展現）
+              </h3>
+              <p class="text-xs text-slate-600 mt-1">
+                收錄三大單元階段代表性創作成果！直接點擊卡片播放器即可聆聽真實原創音樂，也可點擊右側「發表新作品」上傳你的創作。
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-sky-50 border border-sky-200 text-sky-700">
+                ✨ 精選成果展現
+              </span>
+              <button onclick="openPublishModal()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 via-purple-600 to-pink-600 hover:brightness-110 active:scale-95 text-white text-xs font-bold shadow-md shadow-purple-500/20 transition flex items-center gap-1.5">
+                <span>➕</span> 發表新作品
+              </button>
+            </div>
+          </div>
+
+          <!-- Showcase Cards Grid (共 5 首精選作品，依指定順序排列) -->
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="showcaseGrid">
+            
+            <!-- Showcase Card 1: 【單元一：基礎成果展現】《貓蟲島夥伴1》 -->
+            <div class="glass-panel p-5 rounded-2xl border border-sky-200 space-y-4 soft-card-shadow flex flex-col justify-between" id="card-song1">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800">單元一 · 基礎成果展現</span>
+                    <h4 id="title-song1" class="text-base font-bold text-slate-900 mt-1.5">《貓蟲島夥伴1》</h4>
+                    <p id="author-song1" class="text-xs text-slate-600">應用技術：Advanced 客製化模式 + 歌詞結構 + City Pop 風格</p>
+                  </div>
+                  <button onclick="likeSong(this)" class="flex items-center gap-1 text-xs text-pink-600 hover:scale-110 transition bg-pink-50 px-2.5 py-1 rounded-full border border-pink-200 shrink-0">
+                    <span>❤️</span> <span class="like-count font-mono font-bold">32</span>
+                  </button>
+                </div>
+
+                <!-- Google Drive 原生音訊播放器 -->
+                <div id="audioBox-song1" class="w-full h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner">
+                  <iframe src="https://drive.google.com/file/d/1FqUy86olWB15RtXFAAkSyILqbz8YsLS6/preview" class="w-full h-full border-0" allow="autoplay"></iframe>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-slate-700 font-mono bg-slate-100 p-2.5 rounded-lg flex items-center justify-between gap-2">
+                <span class="truncate">Prompt: City Pop, 80s Rhodes, funky bass, female voice</span>
+                <button onclick="copySnippet('City Pop, 80s Rhodes, funky bass, female voice')" class="text-sky-700 hover:text-purple-700 font-bold shrink-0 underline">複製</button>
+              </div>
+            </div>
+
+            <!-- Showcase Card 2: 【單元二：中階成果展現】《佳佳老師歡迎大家》 -->
+            <div class="glass-panel p-5 rounded-2xl border border-purple-200 space-y-4 soft-card-shadow flex flex-col justify-between" id="card-song2">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">單元二 · 中階成果展現</span>
+                    <h4 id="title-song2" class="text-base font-bold text-slate-900 mt-1.5">《佳佳老師歡迎大家》</h4>
+                    <p id="author-song2" class="text-xs text-slate-600">應用技術：錄音加伴奏</p>
+                  </div>
+                  <button onclick="likeSong(this)" class="flex items-center gap-1 text-xs text-pink-600 hover:scale-110 transition bg-pink-50 px-2.5 py-1 rounded-full border border-pink-200 shrink-0">
+                    <span>❤️</span> <span class="like-count font-mono font-bold">48</span>
+                  </button>
+                </div>
+
+                <!-- Google Drive 原生音訊播放器 -->
+                <div id="audioBox-song2" class="w-full h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner">
+                  <iframe src="https://drive.google.com/file/d/1MES7mZs2Ne8_37pH-4Wo8k5XMXt8LpJ7/preview" class="w-full h-full border-0" allow="autoplay"></iframe>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-slate-700 font-mono bg-slate-100 p-2.5 rounded-lg flex items-center justify-between gap-2">
+                <span class="truncate">Prompt: Audio Record, Instrument stem, pop band</span>
+                <button onclick="copySnippet('Audio Record, Instrument stem, pop band')" class="text-sky-700 hover:text-purple-700 font-bold shrink-0 underline">複製</button>
+              </div>
+            </div>
+
+            <!-- Showcase Card 3: 【單元三：進階成果展現】《貓蟲島夥伴2》 -->
+            <div class="glass-panel p-5 rounded-2xl border border-pink-200 space-y-4 soft-card-shadow flex flex-col justify-between" id="card-song3">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-pink-100 text-pink-800">單元三 · 進階成果展現</span>
+                    <h4 id="title-song3" class="text-base font-bold text-slate-900 mt-1.5">《貓蟲島夥伴2》</h4>
+                    <p id="author-song3" class="text-xs text-slate-600">應用技術：Add vocal 加人聲 ／ 單元二extend之前的原版 (City Pop 風格)</p>
+                  </div>
+                  <button onclick="likeSong(this)" class="flex items-center gap-1 text-xs text-pink-600 hover:scale-110 transition bg-pink-50 px-2.5 py-1 rounded-full border border-pink-200 shrink-0">
+                    <span>❤️</span> <span class="like-count font-mono font-bold">56</span>
+                  </button>
+                </div>
+
+                <!-- Google Drive 原生音訊播放器 -->
+                <div id="audioBox-song3" class="w-full h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner">
+                  <iframe src="https://drive.google.com/file/d/19smu5JLcubv7pDD_X-ATpEYG8Er5c5mX/preview" class="w-full h-full border-0" allow="autoplay"></iframe>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-slate-700 font-mono bg-slate-100 p-2.5 rounded-lg flex items-center justify-between gap-2">
+                <span class="truncate">Prompt: Add vocal, voice, spoken words, sweet melody</span>
+                <button onclick="copySnippet('Add vocal, voice, spoken words, sweet melody')" class="text-sky-700 hover:text-purple-700 font-bold shrink-0 underline">複製</button>
+              </div>
+            </div>
+
+            <!-- Showcase Card 4: 【單元二：中階成果展現】《貓蟲島夥伴3》 -->
+            <div class="glass-panel p-5 rounded-2xl border border-purple-200 space-y-4 soft-card-shadow flex flex-col justify-between" id="card-song4">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">單元二 · 中階成果展現</span>
+                    <h4 id="title-song4" class="text-base font-bold text-slate-900 mt-1.5">《貓蟲島夥伴3》</h4>
+                    <p id="author-song4" class="text-xs text-slate-600">應用技術：Extend 延展 (中段 City Pop變成 Lo-fi Hip Hop, warm piano)</p>
+                  </div>
+                  <button onclick="likeSong(this)" class="flex items-center gap-1 text-xs text-pink-600 hover:scale-110 transition bg-pink-50 px-2.5 py-1 rounded-full border border-pink-200 shrink-0">
+                    <span>❤️</span> <span class="like-count font-mono font-bold">45</span>
+                  </button>
+                </div>
+
+                <!-- Google Drive 原生音訊播放器 -->
+                <div id="audioBox-song4" class="w-full h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner">
+                  <iframe src="https://drive.google.com/file/d/1SJ_-FGs8ZGfijXoXYtpFHGZdzLcvpQdm/preview" class="w-full h-full border-0" allow="autoplay"></iframe>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-slate-700 font-mono bg-slate-100 p-2.5 rounded-lg flex items-center justify-between gap-2">
+                <span class="truncate">Prompt: Lo-fi hip hop, warm piano, vinyl crackle</span>
+                <button onclick="copySnippet('Lo-fi hip hop, warm piano, vinyl crackle')" class="text-sky-700 hover:text-purple-700 font-bold shrink-0 underline">複製</button>
+              </div>
+            </div>
+
+            <!-- Showcase Card 5: 【單元二：中階成果展現】《貓蟲島夥伴4》 -->
+            <div class="glass-panel p-5 rounded-2xl border border-purple-200 space-y-4 soft-card-shadow flex flex-col justify-between" id="card-song5">
+              <div class="space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-purple-100 text-purple-800">單元二 · 中階成果展現</span>
+                    <h4 id="title-song5" class="text-base font-bold text-slate-900 mt-1.5">《貓蟲島夥伴4》</h4>
+                    <p id="author-song5" class="text-xs text-slate-600">應用技術：Cover 風格轉變 (整首變成 gazz)</p>
+                  </div>
+                  <button onclick="likeSong(this)" class="flex items-center gap-1 text-xs text-pink-600 hover:scale-110 transition bg-pink-50 px-2.5 py-1 rounded-full border border-pink-200 shrink-0">
+                    <span>❤️</span> <span class="like-count font-mono font-bold">64</span>
+                  </button>
+                </div>
+
+                <!-- Google Drive 原生音訊播放器 -->
+                <div id="audioBox-song5" class="w-full h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner">
+                  <iframe src="https://drive.google.com/file/d/1FSerHX2F7M1FVdeSbQuYzI9rsHrnxoJ_/preview" class="w-full h-full border-0" allow="autoplay"></iframe>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-slate-700 font-mono bg-slate-100 p-2.5 rounded-lg flex items-center justify-between gap-2">
+                <span class="truncate">Prompt: Jazz style cover, warm acoustic bass, swing drum groove</span>
+                <button onclick="copySnippet('Jazz style cover, warm acoustic bass, swing drum groove')" class="text-sky-700 hover:text-purple-700 font-bold shrink-0 underline">複製</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Publish New Work Modal -->
+  <div id="publishModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+    <div class="bg-white w-full max-w-lg rounded-2xl border border-slate-200 p-6 space-y-5 shadow-2xl relative">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+          <span>🎵</span> 發表新作品至學員展示牆
+        </h3>
+        <button onclick="closePublishModal()" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 hover:text-slate-900 flex items-center justify-center text-sm transition">
+          ✕
+        </button>
+      </div>
+
+      <div class="space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1.5">所屬單元階段</label>
+          <select id="pubUnitStage" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-slate-800 focus:outline-none focus:border-sky-500">
+            <option value="unit1">單元一 · 基礎成果展現（簡單/Advanced模式、歌詞與風格）</option>
+            <option value="unit2">單元二 · 中階成果展現（Extend、Cover 翻唱、加伴奏）</option>
+            <option value="unit3">單元三 · 進階成果展現（Add Vocal、Playlist 歌單、Publish 發布）</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1.5">作品曲名 <span class="text-pink-600">*</span></label>
+            <input type="text" id="pubSongTitle" placeholder="例如：《星際漫遊 Starry Drift》" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-sky-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1.5">創作者 / 應用技術說明</label>
+            <input type="text" id="pubAuthorDesc" placeholder="例如：王同學 · Custom 模式 + 合成器流行" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-sky-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-semibold text-slate-700 mb-1.5">使用的 Style Prompt 提示詞</label>
+          <input type="text" id="pubPrompt" placeholder="例如：Synthwave, retro 80s, melodic synth, female vocals" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-slate-800 font-mono focus:outline-none focus:border-sky-500">
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+          <div class="font-semibold text-sky-700 flex items-center gap-1.5">
+            <span>📂</span> 方式一：從電腦上傳音檔或影片檔（MP3 / WAV / MP4）
+          </div>
+          <input type="file" id="pubMediaFile" accept="audio/*,video/mp4,video/webm" class="w-full text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-sky-100 file:text-sky-800 hover:file:bg-sky-200 cursor-pointer">
+          
+          <div class="border-t border-slate-200 pt-3">
+            <div class="font-semibold text-purple-700 flex items-center gap-1.5 mb-1.5">
+              <span>🔗</span> 方式二：或貼上 Suno 歌曲分享連結 / YouTube / 雲端硬碟網址
+            </div>
+            <input type="text" id="pubMediaUrl" placeholder="https://suno.com/song/... 或雲端硬碟連結" class="w-full bg-white border border-slate-200 rounded-xl px-3 py-2 text-slate-800 focus:outline-none focus:border-purple-500">
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-3 pt-2 border-t border-slate-200">
+        <button onclick="closePublishModal()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          取消
+        </button>
+        <button onclick="submitNewWork()" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-purple-600 hover:brightness-110 text-white text-xs font-bold shadow-md shadow-purple-500/20 transition">
+          確認發表作品
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastNotification" class="fixed bottom-6 right-6 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none px-4 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-sky-600 text-white text-xs font-bold shadow-xl flex items-center gap-2">
+    <span id="toastIcon">✨</span>
+    <span id="toastMessage">已成功複製到剪貼簿！</span>
+  </div>
+
+  <!-- Footer (全站僅保留此單一頁尾，避免重複) -->
+  <footer class="bg-white border-t border-slate-200 py-8 mt-16 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 space-y-2">
+      <p class="font-bold text-slate-700">Suno AI 音樂實驗室 · 數位媒體內容與線上探索平台</p>
+      <p>課程企劃與製作：佳佳老師 · 依據教學系統設計 (ISD) 原則規劃 · 專為 Google Sites 整合與自主學習設計</p>
+      <p class="text-slate-400 text-[11px] pt-1">© 2026 佳佳老師製作 · Creative EdTech Studio. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 【後台影音連結設定區 (BACKEND_MEDIA_CONFIG)】
+    // =========================================================================
+    const BACKEND_MEDIA_CONFIG = {
+      // 1. 三大單元示範影片網址（直接綁定您提供的 Google 雲端硬碟影片）
+      unitVideos: {
+        1: "https://drive.google.com/file/d/13xqNaeJo-q8YXD0WEUr773U1cwCexZgL/view?usp=sharing", // 單元一影片連結
+        2: "https://drive.google.com/file/d/1vZFdVMbR9CEEmDkcJYLaGQvHUedWWU9H/view?usp=sharing", // 單元二影片連結
+        3: "https://drive.google.com/file/d/1IxVXm-LCiF7Iqu--atrTc1ArTpAn4sHJ/view?usp=sharing"  // 單元三影片連結
+      },
+
+      // 2. 首頁與學員創作展示牆音檔（共 5 首作品，依指定順序完整配置）
+      showcaseMedia: {
+        hero: {
+          title: "《佳佳老師歡迎大家》",
+          audioUrl: "https://drive.google.com/file/d/1MES7mZs2Ne8_37pH-4Wo8k5XMXt8LpJ7/view?usp=sharing"
+        },
+        song1: {
+          title: "《貓蟲島夥伴1》",
+          author: "應用技術：Advanced 客製化模式 + 歌詞結構 + City Pop 風格",
+          audioUrl: "https://drive.google.com/file/d/1FqUy86olWB15RtXFAAkSyILqbz8YsLS6/view?usp=sharing"
+        },
+        song2: {
+          title: "《佳佳老師歡迎大家》",
+          author: "應用技術：錄音加伴奏",
+          audioUrl: "https://drive.google.com/file/d/1MES7mZs2Ne8_37pH-4Wo8k5XMXt8LpJ7/view?usp=sharing"
+        },
+        song3: {
+          title: "《貓蟲島夥伴2》",
+          author: "應用技術：Add vocal 加人聲 ／ 單元二extend之前的原版 (City Pop 風格)",
+          audioUrl: "https://drive.google.com/file/d/19smu5JLcubv7pDD_X-ATpEYG8Er5c5mX/view?usp=sharing"
+        },
+        song4: {
+          title: "《貓蟲島夥伴3》",
+          author: "應用技術：Extend 延展 (中段 City Pop變成 Lo-fi Hip Hop, warm piano)",
+          audioUrl: "https://drive.google.com/file/d/1SJ_-FGs8ZGfijXoXYtpFHGZdzLcvpQdm/view?usp=sharing"
+        },
+        song5: {
+          title: "《貓蟲島夥伴4》",
+          author: "應用技術：Cover 風格轉變 (整首變成 gazz)",
+          audioUrl: "https://drive.google.com/file/d/1FSerHX2F7M1FVdeSbQuYzI9rsHrnxoJ_/view?usp=sharing"
+        }
+      }
+    };
+
+    // 三大單元的標題與重點標籤
+    const UNIT_METADATA = {
+      1: {
+        badge: "單元一示範影片",
+        title: "Suno 環境介紹、簡單/Advanced 客製化模式、歌詞與風格實戰",
+        heading: "【單元一示範影片】基礎環境、簡單/Advanced 客製化模式、歌詞與風格設定",
+        desc: "本單元示範如何登入 Suno AI 環境、切換 Simple 簡單模式與 Advanced 客製化模式（💡 影片中老師口誤稱作 Custom 模式，實際介面點選 Advanced 即可）、撰寫結構化歌詞與風格提示詞，並完成基礎成果展現。",
+        chapters: [
+          "✦ Suno 環境與介面導覽",
+          "✦ 簡單模式 (Simple Mode)",
+          "✦ Advanced 模式 (影片口誤 Custom)",
+          "✦ 基礎成果展現與匯出"
+        ]
+      },
+      2: {
+        badge: "單元二示範影片",
+        title: "Extend 延續歌曲、Cover 翻唱、Audio Influence 與錄音加伴奏",
+        heading: "【單元二示範影片】Extend 延續、Cover 翻唱、Audio Influence 與加伴奏",
+        desc: "本單元示範 Edit 裡的 Extend 延續歌曲、Remix 裡的 Cover 翻唱、Audio Influence 75% 參數調整，以及 Audio 錄音至少 6 秒搭配 full song 與 Instrument stem 加伴奏。",
+        chapters: [
+          "✦ Edit 裡的 Extend 延續歌曲",
+          "✦ Remix 裡的 Cover 翻唱與 75% 權重",
+          "✦ Audio 錄音與 Instrument stem 加伴奏",
+          "✦ 中階成果展現與銜接"
+        ]
+      },
+      3: {
+        badge: "單元三示範影片",
+        title: "Add Vocal 哼唱加人聲、收錄 Playlist 歌單與一鍵 Publish 發布",
+        heading: "【單元三示範影片】Add Vocal 加人聲、Playlist 歌單與 Publish 發布",
+        desc: "本單元示範在 Audio 錄製哼唱旋律，點選 full song 與 voice (可加 spoken words) 配唱主唱，並建立 Playlist 歌單收錄歌曲，最後一鍵 Publish 公開發布與社群分享。",
+        chapters: [
+          "✦ Audio 錄製旋律與 voice / spoken words",
+          "✦ 歌詞填入與 AI 和弦主唱配唱",
+          "✦ Library 建立 Playlist 歌單與收錄",
+          "✦ Publish 公開發布與 Share 連結分享"
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 1. 100% 相容 Google Sites Iframe 的剪貼簿複製功能
+    // =========================================================================
+    function fallbackCopyTextToClipboard(text) {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.top = "-9999px";
+      textArea.style.left = "-9999px";
+      textArea.style.opacity = "0";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      textArea.setSelectionRange(0, 99999);
+      let successful = false;
+      try {
+        successful = document.execCommand('copy');
+      } catch (err) {
+        successful = false;
+      }
+      document.body.removeChild(textArea);
+      return successful;
+    }
+
+    function copySnippet(text) {
+      const ok = fallbackCopyTextToClipboard(text);
+      const preview = text.length > 28 ? text.substring(0, 28) + '...' : text;
+      if (ok) {
+        showToast(`✅ 已成功複製：「${preview}」`);
+      } else if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => {
+          showToast(`✅ 已成功複製：「${preview}」`);
+        }).catch(() => {
+          showToast(`📋 已選取文字：${preview}`);
+        });
+      } else {
+        showToast(`✅ 已複製：「${preview}」`);
+      }
+    }
+
+    function copyLyricsTemplate() {
+      const codeEl = document.getElementById('lyricsTemplateCode');
+      if (!codeEl) return;
+      const text = codeEl.innerText;
+      const ok = fallbackCopyTextToClipboard(text);
+      if (ok) {
+        showToast("✅ 已成功複製「流行歌歌詞結構完整範本」！");
+      } else {
+        copySnippet(text);
+      }
+    }
+
+    function copyGeneratedPrompt() {
+      const promptEl = document.getElementById('generatedPromptText');
+      if (!promptEl) return;
+      copySnippet(promptEl.innerText);
+    }
+
+    // =========================================================================
+    // 2. 頂部五大分頁切換與第三頁三大單元切換邏輯
+    // =========================================================================
+    function switchPage(pageKey) {
+      const pages = document.querySelectorAll('.page-content');
+      pages.forEach(p => {
+        p.classList.add('hidden');
+        p.classList.remove('block');
+      });
+
+      const target = document.getElementById('page-' + pageKey);
+      if (target) {
+        target.classList.remove('hidden');
+        target.classList.add('block');
+      }
+
+      const navButtons = document.querySelectorAll('#desktopNav .nav-btn');
+      navButtons.forEach(btn => {
+        if (btn.getAttribute('data-tab') === pageKey) {
+          btn.className = 'nav-btn px-4 py-2 rounded-full text-sm font-semibold transition-all duration-200 bg-gradient-to-r from-purple-600 to-sky-600 text-white shadow-sm whitespace-nowrap';
+        } else {
+          btn.className = 'nav-btn px-4 py-2 rounded-full text-sm font-semibold text-slate-600 hover:text-slate-900 transition-all duration-200 hover:bg-white whitespace-nowrap';
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleMobileNav() {
+      const menu = document.getElementById('mobileNavMenu');
+      if (menu) {
+        menu.classList.toggle('hidden');
+      }
+    }
+
+    let currentUnitNumber = 1;
+    function switchUnit(unitNum) {
+      currentUnitNumber = unitNum;
+
+      [1, 2, 3].forEach(n => {
+        const btn = document.getElementById('unitTab-' + n);
+        const content = document.getElementById('unit-content-' + n);
+        if (btn) {
+          if (n === unitNum) {
+            btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all bg-gradient-to-r from-sky-600 to-purple-600 text-white shadow-sm';
+          } else {
+            btn.className = 'px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 hover:bg-white';
+          }
+        }
+        if (content) {
+          if (n === unitNum) {
+            content.classList.remove('hidden');
+            content.classList.add('block');
+          } else {
+            content.classList.add('hidden');
+            content.classList.remove('block');
+          }
+        }
+      });
+
+      const meta = UNIT_METADATA[unitNum];
+      if (meta) {
+        document.getElementById('videoUnitBadge').innerText = meta.badge;
+        document.getElementById('videoUnitTitle').innerText = meta.title;
+        document.getElementById('fallbackVideoHeading').innerText = meta.heading;
+        document.getElementById('fallbackVideoDesc').innerText = meta.desc;
+
+        const chaptersContainer = document.getElementById('fallbackVideoChapters');
+        const colors = [
+          'border-sky-200 text-sky-700',
+          'border-purple-200 text-purple-700',
+          'border-pink-200 text-pink-700',
+          'border-emerald-200 text-emerald-700'
+        ];
+        chaptersContainer.innerHTML = meta.chapters.map((ch, idx) =>
+          `<span class="px-3 py-1.5 rounded-full bg-white border ${colors[idx % colors.length]} font-semibold shadow-sm">${ch}</span>`
+        ).join('');
+      }
+
+      const configuredUrl = (BACKEND_MEDIA_CONFIG.unitVideos[unitNum] || "").trim();
+      loadUnitVideoByUrl(configuredUrl);
+    }
+
+    function convertToEmbedUrl(url) {
+      if (!url) return "";
+      const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+      if (ytMatch && ytMatch[1]) {
+        return `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`;
+      }
+      const driveMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+      if (driveMatch && driveMatch[1]) {
+        return `https://drive.google.com/file/d/${driveMatch[1]}/preview`;
+      }
+      return url;
+    }
+
+    function loadUnitVideoByUrl(url) {
+      const html5Video = document.getElementById('realHtml5Video');
+      const iframeVideo = document.getElementById('realIframeVideo');
+      const fallbackCanvas = document.getElementById('videoFallbackCanvas');
+
+      html5Video.pause();
+      html5Video.removeAttribute('src');
+      html5Video.classList.add('hidden');
+      iframeVideo.src = "";
+      iframeVideo.classList.add('hidden');
+
+      if (!url) {
+        fallbackCanvas.classList.remove('hidden');
+        return;
+      }
+
+      fallbackCanvas.classList.add('hidden');
+
+      if (url.match(/\.(mp4|webm|ogg)(\?.*)?$/i)) {
+        html5Video.src = url;
+        html5Video.classList.remove('hidden');
+      } else {
+        iframeVideo.src = convertToEmbedUrl(url);
+        iframeVideo.classList.remove('hidden');
+      }
+    }
+
+    // 全螢幕觀看控制器（純平台網頁內全螢幕，絕不跳轉至雲端）
+    function toggleVideoFullscreen() {
+      const elem = document.getElementById('videoPlayerWrapper');
+      if (!elem) return;
+
+      const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+      const isClassFs = elem.classList.contains('is-page-fullscreen');
+
+      if (isNativeFs || isClassFs) {
+        exitFullscreenMode(elem);
+      } else {
+        enterFullscreenMode(elem);
+      }
+    }
+
+    function enterFullscreenMode(elem) {
+      const btnTop = document.getElementById('btnVideoFsTop');
+      const btnFloat = document.getElementById('btnVideoFsFloat');
+
+      const applyInPageFullscreen = () => {
+        elem.classList.add('is-page-fullscreen');
+        document.body.classList.add('video-fullscreen-active');
+        document.body.style.overflow = 'hidden';
+        const exitIcon = `<svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg><span>退出全螢幕</span>`;
+        if (btnTop) btnTop.innerHTML = exitIcon;
+        if (btnFloat) btnFloat.innerHTML = `<svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg><span>✕ 退出全螢幕</span>`;
+      };
+
+      // 優先使用原生 Fullscreen API；若被 iframe 沙盒擋下則直接套用網頁內滿版全螢幕，絕不跳轉外部
+      if (elem.requestFullscreen) {
+        elem.requestFullscreen().then(() => {
+          document.body.classList.add('video-fullscreen-active');
+          const exitIcon = `<svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg><span>退出全螢幕</span>`;
+          if (btnTop) btnTop.innerHTML = exitIcon;
+          if (btnFloat) btnFloat.innerHTML = `<svg class="w-4 h-4 text-rose-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg><span>✕ 退出全螢幕</span>`;
+        }).catch(() => {
+          applyInPageFullscreen();
+        });
+      } else if (elem.webkitRequestFullscreen) {
+        try {
+          elem.webkitRequestFullscreen();
+        } catch (e) {
+          applyInPageFullscreen();
+        }
+      } else {
+        applyInPageFullscreen();
+      }
+    }
+
+    function exitFullscreenMode(elem) {
+      const btnTop = document.getElementById('btnVideoFsTop');
+      const btnFloat = document.getElementById('btnVideoFsFloat');
+
+      elem.classList.remove('is-page-fullscreen');
+      document.body.classList.remove('video-fullscreen-active');
+      document.body.style.overflow = '';
+
+      const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+      if (isNativeFs) {
+        if (document.exitFullscreen) document.exitFullscreen().catch(() => {});
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+      }
+
+      const enterIcon = `<svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg><span>全螢幕觀看</span>`;
+      if (btnTop) btnTop.innerHTML = enterIcon;
+      if (btnFloat) btnFloat.innerHTML = `<svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg><span>全螢幕</span>`;
+    }
+
+    // 支援 ESC 鍵退出網頁內全螢幕
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        const elem = document.getElementById('videoPlayerWrapper');
+        if (elem && elem.classList.contains('is-page-fullscreen')) {
+          exitFullscreenMode(elem);
+        }
+      }
+    });
+
+    // 監聽原生全螢幕狀態變更以同步按鈕文字
+    document.addEventListener('fullscreenchange', () => {
+      const isNativeFs = document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement;
+      const elem = document.getElementById('videoPlayerWrapper');
+      if (!isNativeFs && elem && !elem.classList.contains('is-page-fullscreen')) {
+        exitFullscreenMode(elem);
+      }
+    });
+
+    function openCurrentVideoNewTab() {
+      const configuredUrl = (BACKEND_MEDIA_CONFIG.unitVideos[currentUnitNumber] || "").trim();
+      if (configuredUrl) {
+        window.open(configuredUrl, '_blank');
+      } else {
+        showToast("⚠️ 目前單元尚未設定影片連結");
+      }
+    }
+
+    // =========================================================================
+    // 3. 後台雲端音訊直接載入設定
+    // =========================================================================
+    function initShowcaseFromBackendConfig() {
+      // 確保首頁示範曲載入 Google 雲端硬碟原生音訊
+      const heroCfg = BACKEND_MEDIA_CONFIG.showcaseMedia.hero;
+      const heroAudioBox = document.getElementById('heroAudioBox');
+      if (heroAudioBox && heroCfg && heroCfg.audioUrl) {
+        const embedUrl = convertToEmbedUrl(heroCfg.audioUrl);
+        heroAudioBox.innerHTML = `<iframe src="${embedUrl}" class="w-full h-full border-0" allow="autoplay"></iframe>`;
+      }
+
+      // 確保展示牆 5 首成果載入 Google 雲端硬碟原生音訊
+      ['song1', 'song2', 'song3', 'song4', 'song5'].forEach(songId => {
+        const cfg = BACKEND_MEDIA_CONFIG.showcaseMedia[songId];
+        if (!cfg) return;
+
+        if (cfg.title) {
+          const titleEl = document.getElementById('title-' + songId);
+          if (titleEl) titleEl.innerText = cfg.title;
+        }
+        if (cfg.author) {
+          const authorEl = document.getElementById('author-' + songId);
+          if (authorEl) authorEl.innerText = cfg.author;
+        }
+
+        const audioBox = document.getElementById('audioBox-' + songId);
+        if (audioBox && cfg.audioUrl) {
+          const embedUrl = convertToEmbedUrl(cfg.audioUrl);
+          audioBox.innerHTML = `<iframe src="${embedUrl}" class="w-full h-full border-0" allow="autoplay"></iframe>`;
+        }
+      });
+    }
+
+    // =========================================================================
+    // 4. 靈感輪盤、隨堂測驗與點讚互動邏輯
+    // =========================================================================
+    function updateGeneratedPrompt() {
+      const genre = document.getElementById('genGenre').value;
+      const inst = document.getElementById('genInstrument').value;
+      const vocal = document.getElementById('genVocal').value;
+      const mood = document.getElementById('genMood').value;
+
+      const combined = `${genre}, ${inst}, ${vocal}, ${mood}`;
+      document.getElementById('generatedPromptText').innerText = combined;
+    }
+
+    function randomizePromptGenerator() {
+      const g = document.getElementById('genGenre');
+      const i = document.getElementById('genInstrument');
+      const v = document.getElementById('genVocal');
+      const m = document.getElementById('genMood');
+
+      g.selectedIndex = Math.floor(Math.random() * g.options.length);
+      i.selectedIndex = Math.floor(Math.random() * i.options.length);
+      v.selectedIndex = Math.floor(Math.random() * v.options.length);
+      m.selectedIndex = Math.floor(Math.random() * m.options.length);
+
+      updateGeneratedPrompt();
+      showToast("🎲 已為你隨機抽取新靈感組合！");
+    }
+
+    function submitQuiz() {
+      const q1 = document.querySelector('input[name="q1"]:checked');
+      const q2 = document.querySelector('input[name="q2"]:checked');
+      const q3 = document.querySelector('input[name="q3"]:checked');
+
+      if (!q1 || !q2 || !q3) {
+        showToast("⚠️ 請先回答完所有題目再交卷！");
+        return;
+      }
+
+      let score = 0;
+      if (q1.value === 'B') score += 33;
+      if (q2.value === 'A') score += 33;
+      if (q3.value === 'A') score += 34;
+
+      const resultBox = document.getElementById('quizResultMsg');
+      const badge = document.getElementById('quizScoreBadge');
+
+      resultBox.classList.remove('hidden');
+      if (score === 100) {
+        resultBox.className = 'p-4 rounded-xl text-xs leading-relaxed bg-emerald-50 border border-emerald-300 text-emerald-900';
+        resultBox.innerHTML = `<strong>🎉 滿分過關 (100分)！</strong><br>太厲害了！你已完全掌握單元一 Advanced 模式（影片口誤之 Custom）、單元二 Extend 與 Cover 翻唱加伴奏，以及單元三 Add Vocal 人聲配唱、Playlist 歌單收錄與 Publish 發布！`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 text-emerald-800 border border-emerald-300';
+        badge.innerText = '得分: 100 / 100 (通過)';
+      } else {
+        resultBox.className = 'p-4 rounded-xl text-xs leading-relaxed bg-amber-50 border border-amber-300 text-amber-900';
+        resultBox.innerHTML = `<strong>獲得 ${score} 分！</strong><br>正確答案提示：Q1 為 B (Advanced 客製化模式，影片口誤為 Custom)，Q2 為 A (Cover 翻唱 + Audio Influence)，Q3 為 A (Audio 錄音 full song 與 voice + Playlist 歌單 + Publish 發布)。點選「重設題目」可再次挑戰！`;
+        badge.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-amber-100 text-amber-800 border border-amber-300';
+        badge.innerText = `得分: ${score} / 100`;
+      }
+      showToast("📝 測驗成績已結算！");
+    }
+
+    function resetQuiz() {
+      document.querySelectorAll('#quizForm input[type="radio"]').forEach(r => r.checked = false);
+      document.getElementById('quizResultMsg').classList.add('hidden');
+      const badge = document.getElementById('quizScoreBadge');
+      badge.className = 'px-3 py-1 rounded-full text-xs font-mono font-bold bg-slate-100 border border-slate-200 text-slate-600';
+      badge.innerText = '尚未交卷';
+      showToast("已重設隨堂測驗題目");
+    }
+
+    function likeSong(btn) {
+      const countEl = btn.querySelector('.like-count');
+      let count = parseInt(countEl.innerText, 10);
+      countEl.innerText = count + 1;
+      showToast("❤️ 已為這首成果作品點讚！");
+    }
+
+    // =========================================================================
+    // 5. 發表新作品彈窗與動態新增展示牆卡片邏輯
+    // =========================================================================
+    function openPublishModal() {
+      const modal = document.getElementById('publishModal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closePublishModal() {
+      const modal = document.getElementById('publishModal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function escapeHtmlStr(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    function submitNewWork() {
+      const unitStage = document.getElementById('pubUnitStage').value;
+      const rawTitle = document.getElementById('pubSongTitle').value.trim();
+      const rawAuthor = document.getElementById('pubAuthorDesc').value.trim() || "學員原創作品 · Suno AI 實作";
+      const rawPrompt = document.getElementById('pubPrompt').value.trim() || "Custom Mode, Pop, Melodic Arrangement";
+      const fileInput = document.getElementById('pubMediaFile');
+      const rawUrl = document.getElementById('pubMediaUrl').value.trim();
+
+      if (!rawTitle) {
+        showToast("⚠️ 請輸入作品曲名！");
+        return;
+      }
+
+      const trackId = 'custom_' + Date.now();
+      let mediaEmbedHtml = "";
+
+      if (fileInput && fileInput.files && fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const objectUrl = URL.createObjectURL(file);
+        if (file.type.startsWith('video/')) {
+          mediaEmbedHtml = `<div class="aspect-video rounded-xl overflow-hidden bg-slate-900 border border-slate-200"><video src="${objectUrl}" controls class="w-full h-full object-contain bg-slate-900"></video></div>`;
+        } else {
+          mediaEmbedHtml = `<div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200"><audio src="${objectUrl}" controls class="w-full"></audio></div>`;
+        }
+      } else if (rawUrl) {
+        const embedUrl = convertToEmbedUrl(rawUrl);
+        mediaEmbedHtml = `<div class="w-full h-36 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 shadow-inner"><iframe src="${embedUrl}" class="w-full h-full border-0" allow="autoplay"></iframe></div>`;
+      } else {
+        mediaEmbedHtml = `<div class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">（作品未附音訊檔案，可複製下方 Prompt 體驗）</div>`;
+      }
+
+      const stageStyles = {
+        unit1: {
+          badgeText: "單元一 · 基礎成果展現",
+          badgeClass: "bg-sky-100 text-sky-800",
+          borderClass: "border-sky-200"
+        },
+        unit2: {
+          badgeText: "單元二 · 中階成果展現",
+          badgeClass: "bg-purple-100 text-purple-800",
+          borderClass: "border-purple-200"
+        },
+        unit3: {
+          badgeText: "單元三 · 進階成果展現",
+          badgeClass: "bg-pink-100 text-pink-800",
+          borderClass: "border-pink-200"
+        }
+      };
+
+      const st = stageStyles[unitStage] || stageStyles.unit1;
+      const safeTitle = escapeHtmlStr(rawTitle.startsWith('《') ? rawTitle : `《${rawTitle}》`);
+      const safeAuthor = escapeHtmlStr(rawAuthor);
+      const safePrompt = escapeHtmlStr(rawPrompt);
+
+      const cardDiv = document.createElement('div');
+      cardDiv.id = `card-${trackId}`;
+      cardDiv.className = `glass-panel p-5 rounded-2xl border ${st.borderClass} space-y-4 soft-card-shadow flex flex-col justify-between`;
+      cardDiv.innerHTML = `
+        <div class="space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <span class="px-2 py-0.5 rounded text-[10px] font-bold ${st.badgeClass}">${st.badgeText}</span>
+              <h4 id="title-${trackId}" class="text-base font-bold text-slate-900 mt-1.5">${safeTitle}</h4>
+              <p id="author-${trackId}" class="text-xs text-slate-600">${safeAuthor}</p>
+            </div>
+            <button onclick="likeSong(this)" class="flex items-center gap-1 text-xs text-pink-600 hover:scale-110 transition bg-pink-50 px-2.5 py-1 rounded-full border border-pink-200 shrink-0">
+              <span>❤️</span> <span class="like-count font-mono font-bold">1</span>
+            </button>
+          </div>
+          ${mediaEmbedHtml}
+        </div>
+        <div class="text-[11px] text-slate-700 font-mono bg-slate-100 p-2.5 rounded-lg flex items-center justify-between gap-2">
+          <span class="truncate">Prompt: ${safePrompt}</span>
+          <button onclick="copySnippet('${safePrompt.replace(/'/g, "\\'")}')" class="text-sky-700 hover:text-purple-700 font-bold shrink-0 underline">複製</button>
+        </div>
+      `;
+
+      const grid = document.getElementById('showcaseGrid');
+      if (grid) {
+        grid.prepend(cardDiv);
+      }
+
+      document.getElementById('pubSongTitle').value = "";
+      document.getElementById('pubAuthorDesc').value = "";
+      document.getElementById('pubPrompt').value = "";
+      document.getElementById('pubMediaUrl').value = "";
+      if (fileInput) fileInput.value = "";
+
+      closePublishModal();
+      showToast(`🎉 已成功發表新作品：${rawTitle}！`);
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toastNotification');
+      const text = document.getElementById('toastMessage');
+      text.innerText = msg;
+
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('translate-y-24', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 3000);
+    }
+
+    window.switchPage = switchPage;
+    window.toggleMobileNav = toggleMobileNav;
+    window.switchUnit = switchUnit;
+    window.toggleVideoFullscreen = toggleVideoFullscreen;
+    window.openCurrentVideoNewTab = openCurrentVideoNewTab;
+    window.copySnippet = copySnippet;
+    window.copyLyricsTemplate = copyLyricsTemplate;
+    window.copyGeneratedPrompt = copyGeneratedPrompt;
+    window.updateGeneratedPrompt = updateGeneratedPrompt;
+    window.randomizePromptGenerator = randomizePromptGenerator;
+    window.submitQuiz = submitQuiz;
+    window.resetQuiz = resetQuiz;
+    window.likeSong = likeSong;
+    window.openPublishModal = openPublishModal;
+    window.closePublishModal = closePublishModal;
+    window.submitNewWork = submitNewWork;
+
+    window.addEventListener('DOMContentLoaded', () => {
+      switchUnit(1);
+      initShowcaseFromBackendConfig();
+    });
+  </script>
+</body>
+</html>

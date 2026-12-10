@@ -1,0 +1,4322 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🚨 北極雪橇極光防盜鎖｜聖誕節解謎抽獎活動</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --red-dark: #8e111d;
+      --red-main: #c81d25;
+      --red-bright: #e63946;
+      --green-deep: #0b241b;
+      --green-forest: #143d2c;
+      --green-mid: #1f5c41;
+      --green-light: #2d7d59;
+      --gold-dark: #b6831e;
+      --gold-main: #f4c430;
+      --gold-bright: #ffe07d;
+      --cream: #fffaf0;
+      --cream-soft: #fdf2dc;
+      --text-dark: #2a1810;
+      --shadow-deep: 0 24px 60px rgba(4, 18, 12, 0.55);
+      --radius-lg: 28px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow-x: hidden;
+      font-family: "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Heiti TC", sans-serif;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% 0%, rgba(45, 212, 160, 0.22), transparent 65%),
+        radial-gradient(ellipse 65% 40% at 85% 12%, rgba(244, 196, 48, 0.14), transparent 60%),
+        radial-gradient(ellipse 75% 50% at 15% 10%, rgba(72, 187, 155, 0.16), transparent 60%),
+        linear-gradient(165deg, #071913 0%, #0f3224 45%, #174632 78%, #102a1f 100%);
+      color: var(--cream);
+      transition: background 0.9s ease;
+    }
+
+    /* Phase 2: <= 5 minutes (Amber / Orange Tension) */
+    body.phase-warn5 {
+      background:
+        radial-gradient(ellipse 85% 50% at 50% 0%, rgba(255, 166, 0, 0.34), transparent 68%),
+        radial-gradient(ellipse 65% 45% at 85% 15%, rgba(255, 94, 58, 0.24), transparent 60%),
+        linear-gradient(165deg, #1f1407 0%, #3b2109 45%, #2b180b 78%, #1a0f07 100%);
+    }
+
+    /* Phase 3: <= 3 minutes (Critical Crimson Emergency) */
+    body.phase-warn3 {
+      background:
+        radial-gradient(ellipse 85% 55% at 50% 0%, rgba(255, 36, 56, 0.42), transparent 68%),
+        radial-gradient(ellipse 75% 45% at 20% 80%, rgba(210, 18, 36, 0.32), transparent 60%),
+        linear-gradient(165deg, #210408 0%, #450710 46%, #2c050a 80%, #140205 100%);
+    }
+
+    /* Phase 4: Exploded Aftermath */
+    body.phase-exploded {
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 40%, rgba(255, 90, 20, 0.25), transparent 65%),
+        linear-gradient(180deg, #0d0505 0%, #1c0806 55%, #090303 100%);
+    }
+
+    /* Screen Shake during Explosion */
+    body.exploding-shake .stage,
+    body.exploding-shake .fairy-lights,
+    body.exploding-shake .snow-ground {
+      animation: megaShake 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+    @keyframes megaShake {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      10% { transform: translate(-18px, -12px) rotate(-1.8deg); }
+      20% { transform: translate(16px, 14px) rotate(1.6deg); }
+      30% { transform: translate(-16px, 10px) rotate(-1.4deg); }
+      40% { transform: translate(14px, -14px) rotate(1.3deg); }
+      50% { transform: translate(-12px, 12px) rotate(-1deg); }
+      60% { transform: translate(10px, -8px) rotate(0.8deg); }
+      75% { transform: translate(-6px, 6px) rotate(-0.5deg); }
+      88% { transform: translate(4px, -4px) rotate(0.3deg); }
+    }
+
+    /* Tension Vignette & Hazard Edges */
+    .danger-vignette {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    body.phase-warn5 .danger-vignette {
+      opacity: 1;
+      box-shadow: inset 0 0 110px 26px rgba(255, 145, 0, 0.45);
+      animation: warn5Pulse 2.2s ease-in-out infinite;
+    }
+    body.phase-warn3 .danger-vignette {
+      opacity: 1;
+      box-shadow: inset 0 0 140px 44px rgba(255, 24, 48, 0.72);
+      animation: warn3Siren 0.95s ease-in-out infinite;
+    }
+    body.phase-exploded .danger-vignette {
+      opacity: 1;
+      box-shadow: inset 0 0 160px 55px rgba(255, 68, 0, 0.45);
+      animation: none;
+    }
+    @keyframes warn5Pulse {
+      0%, 100% { opacity: 0.55; }
+      50% { opacity: 1; }
+    }
+    @keyframes warn3Siren {
+      0%, 100% { opacity: 0.45; box-shadow: inset 0 0 120px 32px rgba(255, 24, 48, 0.58); }
+      50% { opacity: 1; box-shadow: inset 0 0 170px 60px rgba(255, 36, 56, 0.88); }
+    }
+
+    /* Emergency Hazard Bars for <= 3 minutes */
+    .hazard-strip {
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 12px;
+      z-index: 25;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.5s ease;
+      background: repeating-linear-gradient(
+        -45deg,
+        #ff1e38,
+        #ff1e38 18px,
+        #ffd000 18px,
+        #ffd000 36px
+      );
+      background-size: 51px 100%;
+    }
+    .hazard-strip.top { top: 0; }
+    .hazard-strip.bottom { bottom: 0; }
+    body.phase-warn3 .hazard-strip {
+      opacity: 0.95;
+      animation: hazardScroll 0.8s linear infinite;
+    }
+    @keyframes hazardScroll {
+      0% { background-position: 0 0; }
+      100% { background-position: 51px 0; }
+    }
+
+    /* White-Hot Explosion Flash */
+    .explosion-flash {
+      position: fixed;
+      inset: 0;
+      z-index: 65;
+      background: radial-gradient(circle, #ffffff 0%, #fff3b0 40%, #ff5400 80%, #9d0208 100%);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .explosion-flash.blast {
+      animation: flashBoom 1.15s ease-out forwards;
+    }
+    @keyframes flashBoom {
+      0% { opacity: 0; }
+      10% { opacity: 1; }
+      35% { opacity: 0.92; }
+      100% { opacity: 0; }
+    }
+
+    /* Milestone Alert Banner */
+    .phase-alert-banner {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translate(-50%, -140%);
+      z-index: 55;
+      padding: 14px 28px;
+      border-radius: 999px;
+      font-size: clamp(1rem, 2.2vw, 1.28rem);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      max-width: 92vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+    .phase-alert-banner.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+    .phase-alert-banner.warn5 {
+      background: linear-gradient(135deg, #ff9f1c, #e85d04);
+      color: #fffdf7;
+      border: 3px solid #ffe07d;
+    }
+    .phase-alert-banner.warn3 {
+      background: linear-gradient(135deg, #ff1e38, #9d0208);
+      color: #fffdf7;
+      border: 3px solid #ffd000;
+      animation: bannerFlash 0.6s ease-in-out infinite alternate;
+    }
+    @keyframes bannerFlash {
+      0% { box-shadow: 0 0 18px rgba(255, 30, 56, 0.7); }
+      100% { box-shadow: 0 0 42px rgba(255, 208, 0, 0.95); }
+    }
+
+    /* Animated Aurora Ribbons */
+    .aurora {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .aurora::before,
+    .aurora::after {
+      content: "";
+      position: absolute;
+      width: 140%;
+      height: 55%;
+      top: -20%;
+      left: -20%;
+      background: radial-gradient(ellipse at 30% 50%, rgba(74, 240, 188, 0.16), transparent 55%),
+                  radial-gradient(ellipse at 70% 40%, rgba(255, 214, 102, 0.12), transparent 50%);
+      filter: blur(45px);
+      animation: auroraDrift 14s ease-in-out infinite alternate;
+    }
+    .aurora::after {
+      top: -10%;
+      background: radial-gradient(ellipse at 65% 45%, rgba(64, 224, 208, 0.14), transparent 52%),
+                  radial-gradient(ellipse at 25% 55%, rgba(230, 57, 70, 0.11), transparent 50%);
+      animation-duration: 18s;
+      animation-direction: alternate-reverse;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translateX(-4%) translateY(0%) rotate(-2deg) scale(1); }
+      100% { transform: translateX(4%) translateY(5%) rotate(2deg) scale(1.06); }
+    }
+
+    /* Fullscreen Snow, Confetti & Explosion Canvases */
+    #snow-canvas,
+    #confetti-canvas,
+    #explosion-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snow-canvas { z-index: 1; }
+    #confetti-canvas { z-index: 40; }
+    #explosion-canvas { z-index: 62; }
+
+    /* Festive Top Fairy Lights */
+    .fairy-lights {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 44px;
+      z-index: 5;
+      pointer-events: none;
+      display: flex;
+      justify-content: space-around;
+      align-items: flex-start;
+      padding: 0 12px;
+      overflow: hidden;
+    }
+    .fairy-lights::before {
+      content: "";
+      position: absolute;
+      top: 6px;
+      left: -2%;
+      right: -2%;
+      height: 14px;
+      border-bottom: 2.5px solid rgba(255, 224, 125, 0.45);
+      border-radius: 50%;
+    }
+    .bulb {
+      position: relative;
+      top: 12px;
+      width: 13px;
+      height: 18px;
+      border-radius: 50% 50% 55% 55%;
+      animation: twinkle 2.4s ease-in-out infinite;
+    }
+    .bulb::before {
+      content: "";
+      position: absolute;
+      top: -5px;
+      left: 3px;
+      width: 7px;
+      height: 6px;
+      background: #2f5742;
+      border-radius: 2px;
+    }
+    .bulb.gold { background: #ffe07d; box-shadow: 0 0 14px 4px rgba(255, 224, 125, 0.75); }
+    .bulb.red { background: #ff5a67; box-shadow: 0 0 14px 4px rgba(255, 90, 103, 0.75); animation-delay: 0.6s; }
+    .bulb.green { background: #5ef2a8; box-shadow: 0 0 14px 4px rgba(94, 242, 168, 0.7); animation-delay: 1.2s; }
+    .bulb.cream { background: #fff4d2; box-shadow: 0 0 14px 4px rgba(255, 244, 210, 0.75); animation-delay: 1.8s; }
+
+    /* Fairy lights turn into flashing red/gold emergency sirens at <= 3 mins */
+    body.phase-warn3 .bulb {
+      background: #ff2438 !important;
+      box-shadow: 0 0 18px 6px rgba(255, 36, 56, 0.9) !important;
+      animation: sirenBlink 0.55s ease-in-out infinite !important;
+    }
+    body.phase-warn3 .bulb:nth-child(even) {
+      background: #ffd000 !important;
+      box-shadow: 0 0 18px 6px rgba(255, 208, 0, 0.9) !important;
+      animation-delay: 0.27s !important;
+    }
+    @keyframes sirenBlink {
+      0%, 100% { opacity: 1; transform: scale(1.15); }
+      50% { opacity: 0.2; transform: scale(0.82); }
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.9); }
+    }
+
+    /* Top-right Utility Controls */
+    .top-controls {
+      position: fixed;
+      top: 18px;
+      right: 18px;
+      z-index: 75;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .util-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(255, 224, 125, 0.4);
+      background: rgba(11, 36, 27, 0.75);
+      backdrop-filter: blur(10px);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .util-btn:hover {
+      background: rgba(25, 72, 52, 0.92);
+      border-color: var(--gold-main);
+      transform: translateY(-1px);
+    }
+    .util-btn:active { transform: scale(0.96); }
+    .util-btn.bgm-waiting {
+      border-color: var(--gold-bright);
+      background: rgba(184, 20, 32, 0.88);
+      animation: bgmInvite 1.8s ease-in-out infinite;
+    }
+    @keyframes bgmInvite {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 224, 125, 0.55); }
+      50% { box-shadow: 0 0 18px 3px rgba(255, 224, 125, 0.85); }
+    }
+
+    /* Snow Hills Silhouette at Bottom */
+    .snow-ground {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 110px;
+      z-index: 2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .snow-ground svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Main Stage Container */
+    .stage {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 56px 20px 28px;
+    }
+
+    /* ========================
+       PERSISTENT COUNTDOWN HUD
+       ======================== */
+    .countdown-hud {
+      width: 100%;
+      max-width: 680px;
+      border-radius: 22px;
+      padding: 12px 22px 13px;
+      background: linear-gradient(135deg, rgba(11, 36, 27, 0.92), rgba(20, 61, 44, 0.92));
+      border: 3px solid var(--gold-main);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), 0 0 22px rgba(244, 196, 48, 0.2);
+      backdrop-filter: blur(10px);
+      transition: all 0.45s ease;
+    }
+    .countdown-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 9px;
+    }
+    .countdown-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+    }
+    .countdown-icon {
+      font-size: 1.75rem;
+      line-height: 1;
+    }
+    .countdown-label-main {
+      font-size: 1.05rem;
+      font-weight: 900;
+      color: var(--gold-bright);
+      letter-spacing: 0.04em;
+    }
+    .countdown-label-sub {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: rgba(255, 250, 240, 0.84);
+      margin-top: 1px;
+    }
+    .countdown-digits {
+      font-size: clamp(2rem, 4.4vw, 2.75rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      color: #fffdf7;
+      padding: 6px 16px;
+      border-radius: 14px;
+      background: rgba(0, 0, 0, 0.34);
+      border: 2px solid rgba(255, 224, 125, 0.45);
+      text-shadow: 0 2px 10px rgba(244, 196, 48, 0.45);
+      transition: transform 0.16s ease, color 0.3s ease, background 0.3s ease;
+    }
+    .countdown-digits.tick-pop {
+      transform: scale(1.09);
+    }
+    .countdown-bar-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .countdown-bar-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #43e97b 0%, #f4c430 100%);
+      transition: width 0.35s linear, background 0.45s ease;
+    }
+
+    /* HUD <= 5 minutes (Amber Warning) */
+    body.phase-warn5 .countdown-hud {
+      background: linear-gradient(135deg, rgba(84, 38, 6, 0.95), rgba(145, 58, 8, 0.94));
+      border-color: #ffba08;
+      box-shadow: 0 12px 34px rgba(255, 136, 0, 0.42), 0 0 0 4px rgba(255, 186, 8, 0.25);
+      animation: hudWarn5Glow 1.6s ease-in-out infinite;
+    }
+    @keyframes hudWarn5Glow {
+      0%, 100% { box-shadow: 0 12px 30px rgba(255, 136, 0, 0.35), 0 0 0 3px rgba(255, 186, 8, 0.22); }
+      50% { box-shadow: 0 14px 40px rgba(255, 136, 0, 0.72), 0 0 0 6px rgba(255, 186, 8, 0.42); }
+    }
+    body.phase-warn5 .countdown-label-main {
+      color: #ffe07d;
+    }
+    body.phase-warn5 .countdown-digits {
+      color: #ffe07d;
+      background: rgba(52, 18, 0, 0.65);
+      border-color: #ffba08;
+      text-shadow: 0 0 16px rgba(255, 186, 8, 0.8);
+    }
+    body.phase-warn5 .countdown-bar-fill {
+      background: repeating-linear-gradient(
+        -45deg,
+        #ffba08,
+        #ffba08 12px,
+        #f48c06 12px,
+        #f48c06 24px
+      );
+      background-size: 34px 100%;
+      animation: barSlide 0.9s linear infinite;
+    }
+    @keyframes barSlide {
+      0% { background-position: 0 0; }
+      100% { background-position: 34px 0; }
+    }
+
+    /* HUD <= 3 minutes (Critical Red Siren) */
+    body.phase-warn3 .countdown-hud {
+      background: linear-gradient(135deg, rgba(128, 7, 18, 0.97), rgba(186, 12, 28, 0.96));
+      border-color: #ffd000;
+      transform: scale(1.03);
+      box-shadow: 0 14px 44px rgba(255, 24, 48, 0.72), 0 0 0 5px rgba(255, 36, 56, 0.45);
+      animation: hudWarn3Alarm 0.85s ease-in-out infinite;
+    }
+    @keyframes hudWarn3Alarm {
+      0%, 100% { box-shadow: 0 12px 36px rgba(255, 24, 48, 0.55), 0 0 0 4px rgba(255, 208, 0, 0.3); }
+      50% { box-shadow: 0 16px 52px rgba(255, 24, 48, 0.95), 0 0 0 8px rgba(255, 36, 56, 0.65); }
+    }
+    body.phase-warn3 .countdown-icon {
+      animation: sirenSpin 0.7s ease-in-out infinite alternate;
+    }
+    @keyframes sirenSpin {
+      0% { transform: scale(1) rotate(-14deg); }
+      100% { transform: scale(1.22) rotate(14deg); }
+    }
+    body.phase-warn3 .countdown-label-main {
+      color: #ffd000;
+    }
+    body.phase-warn3 .countdown-digits {
+      color: #ffffff;
+      background: #660708;
+      border-color: #ffd000;
+      text-shadow: 0 0 22px rgba(255, 208, 0, 0.95);
+    }
+    body.phase-warn3 .countdown-bar-fill {
+      background: repeating-linear-gradient(
+        -45deg,
+        #ff1e38,
+        #ff1e38 12px,
+        #ffd000 12px,
+        #ffd000 24px
+      );
+      background-size: 34px 100%;
+      animation: barSlide 0.45s linear infinite;
+    }
+
+    /* Final 10 seconds overload tremor */
+    body.phase-final10 .countdown-hud,
+    body.phase-final10 .festive-card {
+      animation: overloadTremor 0.22s linear infinite;
+    }
+    @keyframes overloadTremor {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-2px, 1px); }
+      50% { transform: translate(2px, -1px); }
+      75% { transform: translate(-1px, -1px); }
+      100% { transform: translate(1px, 1px); }
+    }
+
+    /* Card Border Reaction for <= 5m and <= 3m */
+    body.phase-warn5 .festive-card {
+      border-color: #ff9f1c;
+      box-shadow:
+        var(--shadow-deep),
+        0 0 0 6px rgba(232, 93, 4, 0.92),
+        0 0 42px rgba(255, 159, 28, 0.45);
+    }
+    body.phase-warn3 .festive-card {
+      border-color: #ffd000;
+      box-shadow:
+        var(--shadow-deep),
+        0 0 0 7px rgba(255, 24, 48, 0.96),
+        0 0 58px rgba(255, 24, 48, 0.72);
+    }
+
+    /* Screen Switching */
+    .screen {
+      width: 100%;
+      max-width: 620px;
+      display: none;
+      animation: screenIn 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .screen.active {
+      display: block;
+    }
+    #screen-lottery.screen {
+      max-width: 760px;
+    }
+    @keyframes screenIn {
+      0% { opacity: 0; transform: translateY(24px) scale(0.96); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Festive Card Frame */
+    .festive-card {
+      position: relative;
+      background: linear-gradient(165deg, rgba(255, 250, 240, 0.98) 0%, rgba(253, 242, 220, 0.97) 100%);
+      color: var(--text-dark);
+      border-radius: var(--radius-lg);
+      padding: 34px 36px 32px;
+      border: 4px solid var(--gold-main);
+      box-shadow:
+        var(--shadow-deep),
+        0 0 0 6px rgba(200, 29, 37, 0.88),
+        0 0 38px rgba(244, 196, 48, 0.28);
+      text-align: center;
+      overflow: hidden;
+    }
+
+    /* Candy-cane top accent ribbon */
+    .festive-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background: repeating-linear-gradient(
+        -45deg,
+        var(--red-main),
+        var(--red-main) 14px,
+        #fffaf0 14px,
+        #fffaf0 24px,
+        var(--green-mid) 24px,
+        var(--green-mid) 38px,
+        #fffaf0 38px,
+        #fffaf0 48px
+      );
+    }
+
+    /* Corner Holly Decorations */
+    .corner-decor {
+      position: absolute;
+      font-size: 1.8rem;
+      line-height: 1;
+      opacity: 0.9;
+      pointer-events: none;
+    }
+    .corner-decor.tl { top: 18px; left: 18px; }
+    .corner-decor.tr { top: 18px; right: 18px; transform: scaleX(-1); }
+
+    /* Badge & Titles */
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, var(--green-forest), var(--green-mid));
+      color: var(--gold-bright);
+      font-size: 0.92rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      border: 1.5px solid var(--gold-main);
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(20, 61, 44, 0.25);
+    }
+    .status-pill .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #ff5964;
+      box-shadow: 0 0 0 0 rgba(255, 89, 100, 0.7);
+      animation: pulseRed 1.5s infinite;
+    }
+    .status-pill.unlocked .pulse-dot {
+      background: #4ef09d;
+      box-shadow: 0 0 0 0 rgba(78, 240, 157, 0.7);
+      animation: pulseGreen 1.5s infinite;
+    }
+    @keyframes pulseRed {
+      0% { box-shadow: 0 0 0 0 rgba(255, 89, 100, 0.75); }
+      70% { box-shadow: 0 0 0 9px rgba(255, 89, 100, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(255, 89, 100, 0); }
+    }
+    @keyframes pulseGreen {
+      0% { box-shadow: 0 0 0 0 rgba(78, 240, 157, 0.75); }
+      70% { box-shadow: 0 0 0 9px rgba(78, 240, 157, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(78, 240, 157, 0); }
+    }
+
+    h1.main-title {
+      font-size: clamp(1.7rem, 3.8vw, 2.35rem);
+      font-weight: 900;
+      color: var(--red-dark);
+      line-height: 1.25;
+      margin-bottom: 8px;
+      text-shadow: 0 2px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    p.subtitle {
+      font-size: clamp(1rem, 2.1vw, 1.15rem);
+      font-weight: 700;
+      color: var(--green-forest);
+      margin-bottom: 22px;
+    }
+
+    /* ========================
+       SCREEN 1: PASSWORD LOCK
+       ======================== */
+    .pin-panel {
+      background: linear-gradient(180deg, #103224 0%, #0b241b 100%);
+      border-radius: var(--radius-md);
+      padding: 20px 20px 18px;
+      border: 2.5px solid var(--gold-main);
+      box-shadow: inset 0 4px 16px rgba(0, 0, 0, 0.45), 0 8px 20px rgba(16, 50, 36, 0.22);
+      margin-bottom: 18px;
+    }
+
+    .pin-input-wrap {
+      position: relative;
+      max-width: 320px;
+      margin: 0 auto 12px;
+    }
+
+    #pin-input {
+      width: 100%;
+      height: 68px;
+      border-radius: 16px;
+      border: 3px solid rgba(244, 196, 48, 0.75);
+      background: rgba(255, 250, 240, 0.96);
+      color: var(--red-dark);
+      font-size: 2.5rem;
+      font-weight: 900;
+      letter-spacing: 0.55em;
+      text-indent: 0.55em;
+      text-align: center;
+      outline: none;
+      caret-color: var(--red-main);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.14), 0 0 0 0 rgba(244, 196, 48, 0.4);
+      transition: border-color 0.2s, box-shadow 0.2s, transform 0.15s;
+      user-select: text;
+    }
+    #pin-input::placeholder {
+      color: rgba(142, 17, 29, 0.22);
+      letter-spacing: 0.55em;
+    }
+    #pin-input:focus {
+      border-color: var(--gold-bright);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.12), 0 0 0 5px rgba(244, 196, 48, 0.35);
+    }
+
+    .pin-dots-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 6px;
+    }
+    .pin-led {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: rgba(255, 250, 240, 0.2);
+      border: 1.5px solid rgba(244, 196, 48, 0.45);
+      transition: all 0.18s ease;
+    }
+    .pin-led.filled {
+      background: var(--gold-bright);
+      border-color: #fff;
+      box-shadow: 0 0 12px var(--gold-main);
+      transform: scale(1.18);
+    }
+    .pin-led.error {
+      background: #ff4d5a;
+      border-color: #ffd6d9;
+      box-shadow: 0 0 12px #ff4d5a;
+    }
+
+    .pin-privacy-hint {
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: rgba(255, 240, 195, 0.82);
+      font-weight: 500;
+    }
+
+    .error-banner {
+      min-height: 44px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--red-dark);
+      background: transparent;
+      border: 2px solid transparent;
+      transition: all 0.22s ease;
+    }
+    .error-banner.visible {
+      background: #ffe3e6;
+      border-color: #e63946;
+      box-shadow: 0 4px 12px rgba(230, 57, 70, 0.18);
+      animation: shakeX 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-10px); }
+      36% { transform: translateX(9px); }
+      54% { transform: translateX(-7px); }
+      72% { transform: translateX(6px); }
+      88% { transform: translateX(-3px); }
+    }
+    .shake {
+      animation: shakeX 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+    }
+
+    /* Numeric Keypad */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      max-width: 360px;
+      margin: 0 auto 18px;
+    }
+    .key-btn {
+      height: 62px;
+      border-radius: 16px;
+      border: 2px solid rgba(182, 131, 30, 0.5);
+      background: linear-gradient(180deg, #ffffff 0%, #f9ebd0 100%);
+      color: var(--green-deep);
+      font-family: inherit;
+      font-size: 1.65rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #c9a45c, 0 8px 14px rgba(42, 24, 16, 0.12);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .key-btn:hover {
+      background: linear-gradient(180deg, #fffdf7 0%, #ffe9b8 100%);
+      border-color: var(--gold-main);
+    }
+    .key-btn:active,
+    .key-btn.pressed {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #c9a45c, 0 3px 6px rgba(42, 24, 16, 0.12);
+    }
+    .key-btn.action-key {
+      font-size: 1.05rem;
+      font-weight: 700;
+      background: linear-gradient(180deg, #f3e6cf 0%, #e4cfa9 100%);
+      color: var(--red-dark);
+    }
+
+    .submit-btn {
+      width: 100%;
+      max-width: 360px;
+      height: 62px;
+      border: none;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #e02935 0%, #b81420 100%);
+      color: #fffdf7;
+      font-family: inherit;
+      font-size: 1.28rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: 2.5px solid var(--gold-bright);
+      box-shadow: 0 6px 0 #7a0c15, 0 12px 24px rgba(184, 20, 32, 0.35);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .submit-btn:hover {
+      filter: brightness(1.07);
+    }
+    .submit-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #7a0c15, 0 6px 12px rgba(184, 20, 32, 0.3);
+    }
+
+    .keyboard-tip {
+      margin-top: 12px;
+      font-size: 0.88rem;
+      color: #6b5344;
+      font-weight: 700;
+    }
+
+    /* ========================
+       SCREEN 2: SUCCESS & LOTTERY
+       ======================== */
+    .sleigh-banner {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 10px;
+      font-size: 2.2rem;
+      animation: sleighFloat 2.8s ease-in-out infinite;
+    }
+    @keyframes sleighFloat {
+      0%, 100% { transform: translateY(0) rotate(-2deg); }
+      50% { transform: translateY(-8px) rotate(2deg); }
+    }
+
+    .lottery-title {
+      font-size: clamp(1.75rem, 3.8vw, 2.5rem);
+      font-weight: 900;
+      color: var(--red-dark);
+      line-height: 1.3;
+      margin-bottom: 10px;
+    }
+    .lottery-sub {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--green-forest);
+      margin-bottom: 24px;
+    }
+
+    /* Interactive Gift Box Stage */
+    .lottery-stage {
+      min-height: 310px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 26px;
+      position: relative;
+    }
+
+    .gift-trigger {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      width: 100%;
+      max-width: 480px;
+      padding: 30px 26px 28px;
+      border-radius: 26px;
+      border: 3px solid var(--gold-main);
+      background:
+        radial-gradient(circle at 50% 35%, rgba(255, 224, 125, 0.32), transparent 62%),
+        linear-gradient(160deg, #174c35 0%, #0f3524 100%);
+      color: var(--cream);
+      font-family: inherit;
+      cursor: pointer;
+      box-shadow:
+        0 14px 30px rgba(11, 36, 27, 0.35),
+        inset 0 0 24px rgba(244, 196, 48, 0.16);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease;
+    }
+    .gift-trigger:hover:not(:disabled) {
+      transform: translateY(-5px) scale(1.02);
+      box-shadow:
+        0 20px 38px rgba(11, 36, 27, 0.42),
+        0 0 32px rgba(244, 196, 48, 0.42);
+    }
+    .gift-trigger:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+    .gift-trigger:disabled {
+      cursor: default;
+    }
+
+    /* Illustrated CSS Gift Box */
+    .gift-visual {
+      position: relative;
+      width: 148px;
+      height: 142px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      animation: giftIdleBounce 2.4s ease-in-out infinite;
+    }
+    @keyframes giftIdleBounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.03); }
+    }
+
+    .gift-glow {
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 224, 125, 0.55) 0%, rgba(255, 224, 125, 0) 70%);
+      animation: glowPulse 2s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes glowPulse {
+      0%, 100% { opacity: 0.65; transform: translate(-50%, -50%) scale(0.95); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.12); }
+    }
+
+    .gift-box-body {
+      position: relative;
+      width: 118px;
+      height: 92px;
+      border-radius: 10px 10px 14px 14px;
+      background: linear-gradient(180deg, #e02935 0%, #b3121e 100%);
+      border: 3px solid #ffd56b;
+      box-shadow: 0 12px 22px rgba(0, 0, 0, 0.35);
+      overflow: hidden;
+    }
+    .gift-box-body::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 24px;
+      background: linear-gradient(90deg, #e0a925, #ffe285, #e0a925);
+    }
+    .gift-box-body::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 42%;
+      height: 20px;
+      background: linear-gradient(180deg, #ffe285, #e0a925);
+    }
+
+    .gift-box-lid {
+      position: absolute;
+      top: 22px;
+      width: 132px;
+      height: 32px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #f23846 0%, #c81d25 100%);
+      border: 3px solid #ffd56b;
+      z-index: 3;
+      box-shadow: 0 6px 10px rgba(0, 0, 0, 0.25);
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .gift-box-lid::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 26px;
+      background: linear-gradient(90deg, #e0a925, #ffe285, #e0a925);
+    }
+
+    .gift-bow {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 72px;
+      height: 30px;
+      z-index: 4;
+    }
+    .gift-bow::before,
+    .gift-bow::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      width: 34px;
+      height: 24px;
+      border: 5px solid #ffe07d;
+      border-radius: 50% 50% 10% 50%;
+      background: rgba(244, 196, 48, 0.35);
+    }
+    .gift-bow::before { left: 2px; transform: rotate(-18deg); }
+    .gift-bow::after { right: 2px; border-radius: 50% 50% 50% 10%; transform: rotate(18deg); }
+
+    /* Opening Shake + Spin + Pop Animation */
+    .gift-trigger.opening .gift-visual {
+      animation: giftUnboxShake 1.15s cubic-bezier(0.36, 0.07, 0.19, 0.97) forwards;
+    }
+    .gift-trigger.opening .gift-box-lid {
+      animation: lidPop 1.15s ease-in-out forwards;
+    }
+    @keyframes giftUnboxShake {
+      0% { transform: scale(1) rotate(0deg); }
+      12% { transform: scale(1.06) rotate(-10deg); }
+      24% { transform: scale(1.08) rotate(11deg); }
+      36% { transform: scale(1.1) rotate(-13deg); }
+      48% { transform: scale(1.12) rotate(14deg); }
+      62% { transform: scale(1.16) rotate(-16deg) translateY(-6px); }
+      78% { transform: scale(1.22) rotate(360deg) translateY(-14px); }
+      100% { transform: scale(1.3) rotate(360deg) translateY(-18px); opacity: 0; }
+    }
+    @keyframes lidPop {
+      0%, 65% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(-54px) rotate(-28deg); opacity: 0; }
+    }
+
+    .gift-cta-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ffe285 0%, #f4b925 100%);
+      color: var(--red-dark);
+      font-size: clamp(1.1rem, 2.5vw, 1.35rem);
+      font-weight: 900;
+      box-shadow: 0 5px 0 #b88111, 0 8px 18px rgba(0, 0, 0, 0.25);
+    }
+
+    .gift-sub-hint {
+      font-size: 0.94rem;
+      color: rgba(255, 245, 214, 0.88);
+      font-weight: 700;
+    }
+
+    /* Prize Result Card */
+    .prize-card {
+      display: none;
+      width: 100%;
+      max-width: 560px;
+      padding: 32px 28px 28px;
+      border-radius: 26px;
+      position: relative;
+      overflow: hidden;
+      border: 4px solid var(--gold-main);
+      box-shadow: 0 18px 40px rgba(15, 45, 32, 0.28), 0 0 36px rgba(244, 196, 48, 0.4);
+      animation: prizeReveal 0.65s cubic-bezier(0.18, 0.89, 0.32, 1.24) forwards;
+    }
+    .prize-card.visible {
+      display: block;
+    }
+    @keyframes prizeReveal {
+      0% { opacity: 0; transform: scale(0.55) rotate(-4deg); }
+      65% { opacity: 1; transform: scale(1.04) rotate(1deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+
+    /* Prize Tier Themes */
+    .prize-card.tier-grand {
+      background: linear-gradient(155deg, #fff5cc 0%, #ffe07d 42%, #ffca45 100%);
+      border-color: #c81d25;
+      color: #5c1015;
+    }
+    .prize-card.tier-candy {
+      background: linear-gradient(155deg, #fff1f2 0%, #ffd6db 55%, #ffc2cb 100%);
+      border-color: #c81d25;
+      color: #6b111c;
+    }
+    .prize-card.tier-sticker {
+      background: linear-gradient(155deg, #edfbf3 0%, #c9f2dc 55%, #b2ebd0 100%);
+      border-color: #1f5c41;
+      color: #0e3826;
+    }
+    .prize-card.tier-card {
+      background: linear-gradient(155deg, #fffaf0 0%, #fce8c2 55%, #f7da9f 100%);
+      border-color: #d4961a;
+      color: #4a2c0f;
+    }
+
+    .prize-shine {
+      position: absolute;
+      top: -50%;
+      left: -60%;
+      width: 55%;
+      height: 200%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: rotate(22deg);
+      animation: shimmerSweep 2.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+    @keyframes shimmerSweep {
+      0% { left: -60%; }
+      55%, 100% { left: 135%; }
+    }
+
+    .prize-badge {
+      display: inline-block;
+      padding: 5px 16px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1.5px solid currentColor;
+      font-size: 0.92rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      margin-bottom: 12px;
+    }
+
+    .prize-emoji-big {
+      font-size: 4.5rem;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.16));
+      animation: prizeIconPop 1.8s ease-in-out infinite;
+    }
+    @keyframes prizeIconPop {
+      0%, 100% { transform: scale(1) rotate(0deg); }
+      50% { transform: scale(1.1) rotate(5deg); }
+    }
+
+    .prize-name {
+      font-size: clamp(1.85rem, 4.2vw, 2.55rem);
+      font-weight: 900;
+      line-height: 1.25;
+      margin-bottom: 10px;
+    }
+
+    .prize-desc {
+      font-size: 1.06rem;
+      font-weight: 700;
+      opacity: 0.9;
+      line-height: 1.5;
+    }
+
+    /* Empty Pool Notice */
+    .empty-pool-box {
+      display: none;
+      width: 100%;
+      max-width: 520px;
+      padding: 28px 24px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, #164430, #0d2b1e);
+      border: 3px solid var(--gold-main);
+      color: var(--cream);
+    }
+    .empty-pool-box.visible {
+      display: block;
+    }
+    .empty-pool-box h3 {
+      font-size: 1.4rem;
+      color: var(--gold-bright);
+      margin-bottom: 8px;
+    }
+    .empty-pool-box p {
+      font-size: 1rem;
+      margin-bottom: 18px;
+      color: #e9f5ee;
+    }
+    .refill-btn {
+      padding: 12px 24px;
+      border-radius: 14px;
+      border: 2px solid #fff3c4;
+      background: linear-gradient(180deg, #ffe07d, #eab123);
+      color: var(--red-dark);
+      font-family: inherit;
+      font-size: 1.08rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #a9770e;
+    }
+    .refill-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 2px 0 #a9770e;
+    }
+
+    /* Next Agent Reset Button */
+    .next-agent-btn {
+      width: 100%;
+      max-width: 460px;
+      min-height: 62px;
+      padding: 14px 24px;
+      border-radius: 18px;
+      border: 2.5px solid var(--gold-main);
+      background: linear-gradient(180deg, #1f6446 0%, #13402d 100%);
+      color: #fffdf7;
+      font-family: inherit;
+      font-size: clamp(1.08rem, 2.3vw, 1.25rem);
+      font-weight: 900;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #0a251a, 0 12px 22px rgba(11, 36, 27, 0.32);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, filter 0.15s ease;
+    }
+    .next-agent-btn:hover {
+      filter: brightness(1.1);
+    }
+    .next-agent-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #0a251a, 0 6px 12px rgba(11, 36, 27, 0.25);
+    }
+
+    /* ========================
+       EXPLOSION LOCKOUT OVERLAY
+       ======================== */
+    .explosion-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(255, 72, 0, 0.32) 0%, rgba(35, 8, 6, 0.92) 55%, rgba(10, 3, 3, 0.97) 100%);
+      backdrop-filter: blur(5px);
+    }
+    .explosion-overlay.active {
+      display: flex;
+      animation: overlayFadeIn 0.55s ease forwards;
+    }
+    @keyframes overlayFadeIn {
+      0% { opacity: 0; }
+      100% { opacity: 1; }
+    }
+    .explosion-card {
+      position: relative;
+      width: 100%;
+      max-width: 680px;
+      padding: 42px 34px 36px;
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 102, 0, 0.25), transparent 60%),
+        linear-gradient(165deg, #240a08 0%, #140504 100%);
+      border: 4px solid #ff4d00;
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.8),
+        0 0 0 6px rgba(255, 30, 56, 0.45),
+        0 0 65px rgba(255, 77, 0, 0.5);
+      text-align: center;
+      color: #fff6ed;
+      overflow: hidden;
+      animation: blastCardIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes blastCardIn {
+      0% { opacity: 0; transform: scale(1.28) rotate(-2deg); }
+      60% { opacity: 1; transform: scale(0.96) rotate(1deg); }
+      100% { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .explosion-cracks {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+    }
+    .explosion-emoji {
+      font-size: 5.5rem;
+      line-height: 1;
+      margin-bottom: 12px;
+      filter: drop-shadow(0 0 28px rgba(255, 120, 0, 0.9));
+      animation: boomPulse 1.6s ease-in-out infinite;
+    }
+    @keyframes boomPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.12); }
+    }
+    .explosion-title {
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
+      font-weight: 900;
+      color: #ffd000;
+      text-shadow: 0 4px 20px rgba(255, 68, 0, 0.95);
+      margin-bottom: 12px;
+      letter-spacing: 0.04em;
+    }
+    .explosion-desc {
+      font-size: clamp(1.08rem, 2.3vw, 1.32rem);
+      font-weight: 700;
+      color: #ffd8c2;
+      line-height: 1.55;
+      margin-bottom: 22px;
+    }
+    .explosion-lock-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 22px;
+      border-radius: 999px;
+      background: rgba(255, 30, 56, 0.25);
+      border: 2px solid #ff3b4e;
+      color: #ffccd2;
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 26px;
+    }
+    .explosion-teacher-reset {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 14px;
+      border: 1.5px solid rgba(255, 224, 125, 0.45);
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffe8a3;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+    .explosion-teacher-reset:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-1px);
+    }
+
+    /* ========================
+       TEACHER ADMIN MODAL
+       ======================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 18, 12, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 80;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-section-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: var(--green-forest);
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .timer-duration-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1.5px solid #ead8b8;
+      flex-wrap: wrap;
+    }
+    .timer-duration-label {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+    .timer-duration-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .timer-unit {
+      font-size: 0.88rem;
+      font-weight: 800;
+      color: #6b5344;
+    }
+    .timer-apply-btn {
+      padding: 6px 12px;
+      border-radius: 9px;
+      border: none;
+      background: var(--red-main);
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .timer-apply-btn:hover { filter: brightness(1.08); }
+    .timer-apply-btn:active { transform: scale(0.96); }
+    .music-settings-box {
+      padding: 10px 12px;
+      margin-bottom: 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1.5px solid #ead8b8;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .music-vol-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--text-dark);
+    }
+    .music-vol-row input[type="range"] {
+      flex: 1;
+      accent-color: var(--green-forest);
+      cursor: pointer;
+    }
+    .music-url-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .music-url-label {
+      width: 66px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #6b5344;
+      flex-shrink: 0;
+    }
+    .music-url-input {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 8px;
+      border-radius: 8px;
+      border: 1.5px solid #e0cba6;
+      background: #fffdf9;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      user-select: text;
+    }
+    .music-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+    }
+    .music-engine-status {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--green-forest);
+    }
+    .timer-control-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .timer-test-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin-bottom: 16px;
+      padding-bottom: 14px;
+      border-bottom: 2px dashed rgba(182, 131, 30, 0.3);
+    }
+    .t-ctrl-btn {
+      padding: 9px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #d4bc91;
+      background: #fff;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .t-ctrl-btn:hover { background: #fdf0d5; }
+    .t-ctrl-btn:active { transform: scale(0.97); }
+    .t-ctrl-btn.primary {
+      background: var(--green-forest);
+      color: var(--gold-bright);
+      border-color: var(--green-mid);
+    }
+    .t-ctrl-btn.warn {
+      background: #fff3d6;
+      border-color: #f48c06;
+      color: #9c4a00;
+      font-size: 0.8rem;
+    }
+    .t-ctrl-btn.danger {
+      background: #ffe3e6;
+      border-color: #e63946;
+      color: #9d0208;
+      font-size: 0.8rem;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 580px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--cream);
+      color: var(--text-dark);
+      border-radius: 22px;
+      border: 3px solid var(--gold-main);
+      box-shadow: var(--shadow-deep);
+      padding: 22px 24px;
+      text-align: left;
+    }
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 2px dashed rgba(182, 131, 30, 0.35);
+    }
+    .modal-header h2 {
+      font-size: 1.22rem;
+      color: var(--red-dark);
+    }
+    .modal-close {
+      background: #f2e4c9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      font-weight: 900;
+      color: var(--text-dark);
+      cursor: pointer;
+    }
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .mode-btn {
+      flex: 1;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 2px solid #d9c39b;
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: #5c4636;
+      cursor: pointer;
+    }
+    .mode-btn.active {
+      border-color: var(--green-mid);
+      background: #e5f7ee;
+      color: var(--green-forest);
+    }
+    .pool-edit-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #7c634d;
+      padding: 0 6px 6px;
+    }
+    .pool-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .pool-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1.5px solid #ead8b8;
+    }
+    .prize-name-input {
+      flex: 1;
+      min-width: 0;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #e0cba6;
+      background: #fffdf9;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 700;
+      outline: none;
+      user-select: text;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .prize-name-input:focus {
+      border-color: var(--green-mid);
+      box-shadow: 0 0 0 3px rgba(31, 92, 65, 0.15);
+    }
+    .qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #f8efde;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1.5px solid #e2cda8;
+      flex-shrink: 0;
+    }
+    .qty-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: var(--green-forest);
+      color: var(--gold-bright);
+      font-family: inherit;
+      font-size: 1.05rem;
+      font-weight: 900;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .qty-btn:hover { background: var(--green-mid); }
+    .qty-btn:active { transform: scale(0.93); }
+    .qty-input {
+      width: 44px;
+      height: 28px;
+      border: 1px solid #d9c39b;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 0.94rem;
+      font-weight: 900;
+      text-align: center;
+      outline: none;
+      user-select: text;
+      -moz-appearance: textfield;
+    }
+    .qty-input::-webkit-inner-spin-button,
+    .qty-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .delete-prize-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1.5px solid #f2c4c8;
+      background: #fff3f4;
+      color: var(--red-main);
+      font-size: 0.95rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+    .delete-prize-btn:hover {
+      background: #ffd9dd;
+    }
+    .add-prize-btn {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 2px dashed var(--green-mid);
+      background: #edf9f3;
+      color: var(--green-forest);
+      font-family: inherit;
+      font-size: 0.92rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: background 0.15s ease;
+    }
+    .add-prize-btn:hover {
+      background: #daf3e6;
+    }
+    .pool-summary-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: #f5ead4;
+      color: #5c4128;
+      font-size: 0.86rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+    .pool-empty-hint {
+      text-align: center;
+      padding: 14px;
+      color: #8c5a3c;
+      font-size: 0.9rem;
+      font-weight: 700;
+      background: #fff8eb;
+      border-radius: 10px;
+      border: 1.5px dashed #dec397;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .modal-action-btn {
+      flex: 1;
+      min-width: 120px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-reset-pool {
+      background: var(--green-forest);
+      color: var(--gold-bright);
+    }
+    .btn-restore-defaults {
+      background: #f8dedf;
+      color: var(--red-dark);
+      border: 1.5px solid #e8b3b7;
+    }
+    .btn-close-modal {
+      background: #e6d8be;
+      color: var(--text-dark);
+    }
+
+    @media (max-height: 860px) {
+      .stage {
+        padding: 40px 16px 16px;
+        gap: 10px;
+      }
+      .countdown-hud {
+        padding: 9px 18px 10px;
+        border-radius: 18px;
+      }
+      .countdown-top {
+        margin-bottom: 6px;
+      }
+      .countdown-digits {
+        font-size: clamp(1.65rem, 3.6vw, 2.2rem);
+        padding: 4px 12px;
+      }
+      .countdown-label-main {
+        font-size: 0.95rem;
+      }
+      .countdown-label-sub {
+        font-size: 0.78rem;
+      }
+      .countdown-bar-track {
+        height: 8px;
+      }
+      .festive-card {
+        padding: 18px 26px 16px;
+      }
+      .status-pill {
+        padding: 4px 14px;
+        font-size: 0.84rem;
+        margin-bottom: 8px;
+      }
+      h1.main-title {
+        font-size: clamp(1.5rem, 3.2vw, 2rem);
+        margin-bottom: 4px;
+      }
+      p.subtitle {
+        font-size: 0.98rem;
+        margin-bottom: 12px;
+      }
+      .pin-panel {
+        padding: 13px 16px 12px;
+        margin-bottom: 8px;
+      }
+      .pin-input-wrap {
+        margin-bottom: 8px;
+      }
+      #pin-input {
+        height: 54px;
+        font-size: 2.1rem;
+      }
+      .pin-privacy-hint {
+        margin-top: 5px;
+        font-size: 0.78rem;
+      }
+      .error-banner {
+        min-height: 36px;
+        margin-bottom: 8px;
+        padding: 5px 12px;
+        font-size: 0.94rem;
+      }
+      .keypad {
+        gap: 9px;
+        margin-bottom: 12px;
+      }
+      .key-btn {
+        height: 48px;
+        font-size: 1.4rem;
+        border-radius: 13px;
+      }
+      .submit-btn {
+        height: 50px;
+        font-size: 1.12rem;
+      }
+      .keyboard-tip {
+        margin-top: 8px;
+        font-size: 0.82rem;
+      }
+      .sleigh-banner {
+        font-size: 1.8rem;
+        margin-bottom: 4px;
+      }
+      .lottery-title {
+        font-size: clamp(1.5rem, 3.2vw, 2.15rem);
+        margin-bottom: 6px;
+      }
+      .lottery-sub {
+        font-size: 0.98rem;
+        margin-bottom: 14px;
+      }
+      .lottery-stage {
+        min-height: 255px;
+        margin-bottom: 16px;
+      }
+      .gift-trigger {
+        padding: 20px 22px 18px;
+        gap: 14px;
+      }
+      .gift-visual {
+        zoom: 0.88;
+      }
+      .prize-card {
+        padding: 22px 22px 20px;
+      }
+      .prize-emoji-big {
+        font-size: 3.6rem;
+      }
+      .next-agent-btn {
+        min-height: 52px;
+        padding: 10px 20px;
+      }
+    }
+
+    @media (max-width: 540px) {
+      .festive-card {
+        padding: 28px 18px 24px;
+      }
+      .key-btn {
+        height: 54px;
+        font-size: 1.45rem;
+      }
+      .top-controls {
+        top: 12px;
+        right: 12px;
+      }
+      .util-btn {
+        padding: 6px 11px;
+        font-size: 0.82rem;
+      }
+    }
+
+    .maker-watermark {
+      position: fixed;
+      right: 14px;
+      bottom: 12px;
+      z-index: 45;
+      pointer-events: none;
+      user-select: none;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: rgba(255, 250, 240, 0.78);
+      background: rgba(7, 25, 19, 0.48);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 224, 125, 0.26);
+      border-radius: 999px;
+      padding: 4px 11px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <!-- Aurora Background -->
+  <div class="aurora" aria-hidden="true"></div>
+
+  <!-- Tension Vignette, Emergency Hazard Bars & Explosion Flash -->
+  <div class="danger-vignette" aria-hidden="true"></div>
+  <div class="hazard-strip top" aria-hidden="true"></div>
+  <div class="hazard-strip bottom" aria-hidden="true"></div>
+  <div class="explosion-flash" id="explosion-flash" aria-hidden="true"></div>
+
+  <!-- Milestone Alert Banner (5 min / 3 min) -->
+  <div class="phase-alert-banner" id="phase-alert-banner" role="alert" aria-live="assertive"></div>
+
+  <!-- Snowfall, Confetti & Explosion Canvases -->
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <canvas id="explosion-canvas" aria-hidden="true"></canvas>
+
+  <!-- Twinkling Christmas Lights -->
+  <div class="fairy-lights" aria-hidden="true" id="fairy-lights"></div>
+
+  <!-- Top-Right Teacher / Music Controls -->
+  <div class="top-controls">
+    <button type="button" class="util-btn bgm-waiting" id="bgm-toggle" aria-label="切換背景音樂">
+      <span id="bgm-icon">🎵</span>
+      <span id="bgm-text">開啟背景音樂</span>
+    </button>
+    <button type="button" class="util-btn" id="teacher-btn" aria-label="獎池設定">
+      <span>🎁</span>
+      <span id="pool-badge">剩餘 5/5</span>
+    </button>
+  </div>
+
+  <!-- Hidden YouTube Background Music Player Host -->
+  <div id="yt-bgm-host" style="position:fixed;width:1px;height:1px;opacity:0.001;pointer-events:none;bottom:0;left:0;overflow:hidden;" aria-hidden="true"></div>
+
+  <!-- Snow Hills Silhouette -->
+  <div class="snow-ground" aria-hidden="true">
+    <svg viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path d="M0,78 C240,18 440,108 740,56 C1040,4 1240,86 1440,48 L1440,120 L0,120 Z" fill="rgba(255,250,240,0.16)" />
+      <path d="M0,96 C300,48 560,115 920,76 C1180,48 1340,95 1440,82 L1440,120 L0,120 Z" fill="rgba(255,250,240,0.28)" />
+    </svg>
+  </div>
+
+  <!-- Main Stage -->
+  <main class="stage">
+    <!-- ==================== PERSISTENT 20-MIN COUNTDOWN HUD ==================== -->
+    <div id="countdown-hud" class="countdown-hud" role="timer" aria-live="off">
+      <div class="countdown-top">
+        <div class="countdown-meta">
+          <span class="countdown-icon" id="countdown-icon" aria-hidden="true">⏳</span>
+          <div>
+            <div class="countdown-label-main" id="countdown-label-main">雪橇救援限時倒數</div>
+            <div class="countdown-label-sub" id="countdown-label-sub">極光護盾穩定中・抽獎期間倒數持續進行</div>
+          </div>
+        </div>
+        <div class="countdown-digits" id="countdown-digits">20:00</div>
+      </div>
+      <div class="countdown-bar-track" aria-hidden="true">
+        <div class="countdown-bar-fill" id="countdown-bar-fill"></div>
+      </div>
+    </div>
+
+    <!-- ==================== SCREEN 1: PASSWORD LOCK ==================== -->
+    <section id="screen-lock" class="screen active" aria-labelledby="lock-title">
+      <div class="festive-card" id="lock-card">
+        <span class="corner-decor tl" aria-hidden="true">🎄</span>
+        <span class="corner-decor tr" aria-hidden="true">🎄</span>
+
+        <div class="status-pill">
+          <span class="pulse-dot"></span>
+          <span>北極特務解鎖任務・安全鎖定中</span>
+        </div>
+
+        <h1 id="lock-title" class="main-title">🚨 北極雪橇極光防盜鎖</h1>
+        <p class="subtitle">請輸入 4 位數救援密碼以啟動雪橇引擎</p>
+
+        <div class="pin-panel" id="pin-panel">
+          <div class="pin-input-wrap">
+            <input
+              type="password"
+              id="pin-input"
+              inputmode="numeric"
+              maxlength="4"
+              autocomplete="off"
+              autocorrect="off"
+              spellcheck="false"
+              placeholder="••••"
+              aria-label="4位數救援密碼輸入框"
+            />
+          </div>
+          <div class="pin-dots-indicator" aria-hidden="true">
+            <span class="pin-led" data-slot="0"></span>
+            <span class="pin-led" data-slot="1"></span>
+            <span class="pin-led" data-slot="2"></span>
+            <span class="pin-led" data-slot="3"></span>
+          </div>
+          <div class="pin-privacy-hint">🔒 已開啟防偷看密碼遮罩模式</div>
+        </div>
+
+        <div id="error-banner" class="error-banner" role="alert" aria-live="polite"></div>
+
+        <div class="keypad" role="group" aria-label="數字鍵盤">
+          <button type="button" class="key-btn" data-key="1">1</button>
+          <button type="button" class="key-btn" data-key="2">2</button>
+          <button type="button" class="key-btn" data-key="3">3</button>
+          <button type="button" class="key-btn" data-key="4">4</button>
+          <button type="button" class="key-btn" data-key="5">5</button>
+          <button type="button" class="key-btn" data-key="6">6</button>
+          <button type="button" class="key-btn" data-key="7">7</button>
+          <button type="button" class="key-btn" data-key="8">8</button>
+          <button type="button" class="key-btn" data-key="9">9</button>
+          <button type="button" class="key-btn action-key" data-action="clear">清除</button>
+          <button type="button" class="key-btn" data-key="0">0</button>
+          <button type="button" class="key-btn action-key" data-action="backspace">⌫ 退格</button>
+        </div>
+
+        <button type="button" id="submit-pin-btn" class="submit-btn">
+          🔓 啟動雪橇引擎（Enter）
+        </button>
+
+        <div class="keyboard-tip">⌨️ 可直接按電腦數字鍵輸入，並按 Enter 送出</div>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 2: SUCCESS & LOTTERY ==================== -->
+    <section id="screen-lottery" class="screen" aria-labelledby="lottery-title">
+      <div class="festive-card">
+        <span class="corner-decor tl" aria-hidden="true">⭐</span>
+        <span class="corner-decor tr" aria-hidden="true">⭐</span>
+
+        <div class="status-pill unlocked">
+          <span class="pulse-dot"></span>
+          <span>密碼驗證通過・雪橇引擎全速運轉</span>
+        </div>
+
+        <div class="sleigh-banner" aria-hidden="true">🦌🛷✨🎅</div>
+        <h1 id="lottery-title" class="lottery-title">🎉 救援成功！北極雪橇已順利起飛！</h1>
+        <p class="lottery-sub" id="lottery-sub">太棒了小特務！快來開啟你的專屬聖誕幸運禮物盒吧！</p>
+
+        <div class="lottery-stage">
+          <!-- Interactive Gift Box Button -->
+          <button type="button" id="gift-box-btn" class="gift-trigger">
+            <div class="gift-visual" aria-hidden="true">
+              <div class="gift-glow"></div>
+              <div class="gift-bow"></div>
+              <div class="gift-box-lid"></div>
+              <div class="gift-box-body"></div>
+            </div>
+            <span class="gift-cta-label">🎁 點擊開啟聖誕幸運禮物盒</span>
+            <span class="gift-sub-hint">點一下禮物盒，看看聖誕老人準備了什麼驚喜！</span>
+          </button>
+
+          <!-- Empty Pool Fallback (Limited Mode) -->
+          <div id="empty-pool-box" class="empty-pool-box">
+            <h3>🎅 本輪聖誕獎項已全數抽出！</h3>
+            <p id="empty-pool-desc">目前限量獎池皆已領取完畢，老師可以一鍵補滿獎池，或從右上角控制面板新增禮物數量。</p>
+            <button type="button" id="quick-refill-btn" class="refill-btn">✨ 補滿新一輪獎池並抽獎</button>
+          </div>
+
+          <!-- Large Prize Result Card -->
+          <div id="prize-card" class="prize-card" role="status" aria-live="polite">
+            <div class="prize-shine" aria-hidden="true"></div>
+            <div class="prize-badge" id="prize-badge">🎄 恭喜特務獲得</div>
+            <div class="prize-emoji-big" id="prize-emoji">🌟</div>
+            <div class="prize-name" id="prize-name">🌟 聖誕特級大獎</div>
+            <div class="prize-desc" id="prize-desc">請向老師領取你的聖誕驚喜獎勵！</div>
+          </div>
+        </div>
+
+        <button type="button" id="next-agent-btn" class="next-agent-btn">
+          🔄 下一位特務（重新鎖定雪橇）
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Full-Screen Explosion / Time's Up Lockout Overlay -->
+  <div id="explosion-overlay" class="explosion-overlay" role="dialog" aria-modal="true" aria-labelledby="explosion-title">
+    <div class="explosion-card">
+      <svg class="explosion-cracks" viewBox="0 0 600 400" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M300,200 L180,95 L90,120 L15,35 M300,200 L420,105 L530,60 L590,15 M300,200 L465,245 L580,320 M300,200 L215,310 L110,385 M300,200 L315,70 L280,5" stroke="#ff7b00" stroke-width="2.5" fill="none" />
+      </svg>
+      <div class="explosion-emoji" aria-hidden="true">💥</div>
+      <h2 id="explosion-title" class="explosion-title">BOOM！時間到！</h2>
+      <p class="explosion-desc" id="explosion-desc">
+        20 分鐘限時已歸零，北極雪橇防盜系統已自毀引爆！<br />
+        本次聖誕解謎抽獎活動正式結束！
+      </p>
+      <div class="explosion-lock-pill">🔒 抽獎通道已關閉・無法再解鎖或開啟禮物盒</div>
+      <div>
+        <button type="button" id="explosion-reset-btn" class="explosion-teacher-reset">
+          ⚙️ 老師重新啟動（重設 20:00 倒數）
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher Admin Modal -->
+  <div id="teacher-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title">⚙️ 老師活動控制面板</h2>
+        <button type="button" class="modal-close" id="modal-close" aria-label="關閉">✕</button>
+      </div>
+
+      <div class="modal-section-title" id="timer-section-title">⏱️ 限時倒數控制（目前設定 20 分鐘）</div>
+      <div class="timer-duration-row">
+        <span class="timer-duration-label">限時總時長</span>
+        <div class="timer-duration-controls">
+          <div class="qty-stepper">
+            <button type="button" class="qty-btn" id="timer-min-minus" aria-label="減少1分鐘">−</button>
+            <input type="number" id="timer-minutes-input" class="qty-input" min="1" max="120" value="20" aria-label="限時分鐘數" />
+            <button type="button" class="qty-btn" id="timer-min-plus" aria-label="增加1分鐘">+</button>
+          </div>
+          <span class="timer-unit">分鐘</span>
+          <button type="button" class="timer-apply-btn" id="timer-apply-btn">✅ 套用並重設</button>
+        </div>
+      </div>
+      <div class="timer-control-grid">
+        <button type="button" class="t-ctrl-btn primary" id="timer-toggle-btn">⏸️ 暫停倒數</button>
+        <button type="button" class="t-ctrl-btn" id="timer-reset-btn">🔄 重設 20:00 並復原</button>
+      </div>
+      <div class="timer-test-grid">
+        <button type="button" class="t-ctrl-btn warn" id="test-5m-btn">⚠️ 試看 5分警戒</button>
+        <button type="button" class="t-ctrl-btn danger" id="test-3m-btn">🚨 試看 3分危急</button>
+        <button type="button" class="t-ctrl-btn danger" id="test-boom-btn">💥 試看 5秒爆炸</button>
+      </div>
+
+      <div class="modal-section-title">🎵 背景音樂設定（支援 YouTube 連結＋離線備援配樂）</div>
+      <div class="music-settings-box">
+        <div class="music-vol-row">
+          <span>🔊 音樂音量</span>
+          <input type="range" id="bgm-volume-slider" min="0" max="100" value="55" />
+          <span id="bgm-volume-val">55%</span>
+        </div>
+        <div class="music-url-row">
+          <span class="music-url-label">輕快背景</span>
+          <input type="text" class="music-url-input" id="yt-url-normal" placeholder="貼上 YouTube 網址或影片 ID" />
+        </div>
+        <div class="music-url-row">
+          <span class="music-url-label">緊張倒數</span>
+          <input type="text" class="music-url-input" id="yt-url-tense" placeholder="貼上 YouTube 網址或影片 ID" />
+        </div>
+        <div class="music-url-row">
+          <span class="music-url-label">抽獎配樂</span>
+          <input type="text" class="music-url-input" id="yt-url-lottery" placeholder="貼上 YouTube 網址或影片 ID" />
+        </div>
+        <div class="music-footer-row">
+          <span class="music-engine-status" id="music-engine-status">🎵 音樂準備中</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="t-ctrl-btn" id="music-restore-btn" style="padding:5px 9px;font-size:0.78rem;">恢復預設</button>
+            <button type="button" class="timer-apply-btn" id="music-apply-btn" style="padding:5px 11px;font-size:0.8rem;">✅ 套用配樂</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-section-title">🎁 禮物名稱與數量設定（即時生效）</div>
+      <div class="mode-switch">
+        <button type="button" class="mode-btn" id="mode-limited">📦 限量名額模式（依剩餘數量）</button>
+        <button type="button" class="mode-btn" id="mode-weighted">♾️ 無限加權模式（依權重輪抽）</button>
+      </div>
+
+      <div class="pool-edit-header">
+        <span>禮物名稱（可直接點擊修改）</span>
+        <span id="pool-qty-col-label">目前剩餘數量</span>
+      </div>
+
+      <ul class="pool-list" id="pool-list"></ul>
+
+      <button type="button" class="add-prize-btn" id="add-prize-btn">➕ 新增一個禮物項目</button>
+
+      <div class="pool-summary-bar" id="pool-summary-bar">
+        <span id="pool-summary-left">目前獎池合計</span>
+        <span id="pool-summary-right">剩餘 5 / 總計 5 個</span>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="modal-action-btn btn-reset-pool" id="reset-pool-btn">🔄 補滿目前名額</button>
+        <button type="button" class="modal-action-btn btn-restore-defaults" id="restore-defaults-btn">↩️ 恢復預設獎項</button>
+        <button type="button" class="modal-action-btn btn-close-modal" id="close-modal-btn">完成關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /* =====================================================
+         1. CONFIG & PRIZE POOL STATE
+         ===================================================== */
+      const CORRECT_PIN = "3469";
+      const STORAGE_KEY = "christmas_sleigh_lottery_v3";
+      const V2_STORAGE_KEY = "christmas_sleigh_lottery_v2";
+      const LEGACY_STORAGE_KEY = "christmas_sleigh_lottery_v1";
+      const TIMER_STORAGE_KEY = "christmas_sleigh_timer_v1";
+      const MUSIC_STORAGE_KEY = "christmas_sleigh_music_v1";
+      const DEFAULT_DURATION_MIN = 20;
+      const TOTAL_TIME_MS = DEFAULT_DURATION_MIN * 60 * 1000; // Default 20 minutes
+      const MIN_DURATION_MIN = 1;
+      const MAX_DURATION_MIN = 120;
+      const WARN5_MS = 5 * 60 * 1000;       // 5 minutes (fixed)
+      const WARN3_MS = 3 * 60 * 1000;       // 3 minutes (fixed)
+
+      const TIER_CYCLE = ["tier-grand", "tier-candy", "tier-sticker", "tier-card"];
+
+      const DEFAULT_PRIZES = [
+        {
+          id: "grand",
+          label: "聖誕特級大獎",
+          icon: "🌟",
+          total: 1,
+          remaining: 1,
+          tierClass: "tier-grand",
+          badge: "🏆 超級幸運特務！",
+          desc: "哇！抽中全場最閃耀的聖誕特級大獎，快舉手歡呼領獎吧！"
+        },
+        {
+          id: "candy",
+          label: "馴鹿能量糖果包",
+          icon: "🍬",
+          total: 1,
+          remaining: 1,
+          tierClass: "tier-candy",
+          badge: "⚡ 能量滿滿補給！",
+          desc: "獲得紅鼻子魯道夫最愛的能量糖果包，補充甜蜜戰鬥力！"
+        },
+        {
+          id: "sticker",
+          label: "聖誕限定貼紙組",
+          icon: "✨",
+          total: 1,
+          remaining: 1,
+          tierClass: "tier-sticker",
+          badge: "🎨 節慶典藏好禮！",
+          desc: "獲得超可愛的聖誕限定貼紙組，把北極的魔法貼在筆記本上吧！"
+        },
+        {
+          id: "blessing",
+          label: "聖誕老人特別祝福卡",
+          icon: "🎄",
+          total: 2,
+          remaining: 2,
+          tierClass: "tier-card",
+          badge: "💌 來自北極的祝福！",
+          desc: "聖誕老人親手寫下滿滿好運與祝福，祝你聖誕快樂、天天開心！"
+        }
+      ];
+
+      const DEFAULT_ICON_BY_ID = {
+        grand: "🌟",
+        candy: "🍬",
+        sticker: "✨",
+        blessing: "🎄"
+      };
+
+      const LEGACY_EMOJI_LABEL_MAP = {
+        "🌟 聖誕特級大獎": "聖誕特級大獎",
+        "🍬 馴鹿能量糖果包": "馴鹿能量糖果包",
+        "✨ 聖誕限定貼紙組": "聖誕限定貼紙組",
+        "🎄 聖誕老人特別祝福卡": "聖誕老人特別祝福卡",
+        "🎁 聖誕驚喜小禮": "聖誕驚喜小禮"
+      };
+
+      function cloneDefaultPrizes() {
+        return DEFAULT_PRIZES.map(p => ({ ...p }));
+      }
+
+      function extractPrizeEmoji(label, fallbackIcon = "🎁") {
+        const trimmed = (label || "").trim();
+        if (trimmed) {
+          try {
+            const match = trimmed.match(/\p{Extended_Pictographic}/u);
+            if (match) return match[0];
+          } catch (_) {}
+        }
+        return fallbackIcon || "🎁";
+      }
+
+      let state = loadState();
+      let timerState = loadTimerState();
+      let soundEnabled = true;
+      let isOpeningGift = false;
+      let hasDrawnThisTurn = false;
+      let currentScreen = "lock";
+      let unboxTimeoutId = null;
+      let currentTimerPhase = "normal"; // normal | warn5 | warn3 | exploded
+      let lastRenderedWholeSec = null;
+      let alertBannerTimeoutId = null;
+
+      function loadTimerState() {
+        const now = Date.now();
+        try {
+          const raw = localStorage.getItem(TIMER_STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            if (p && typeof p.remainingMs === "number") {
+              const durationMs = typeof p.durationMs === "number" && p.durationMs >= MIN_DURATION_MIN * 60 * 1000
+                ? Math.min(MAX_DURATION_MIN * 60 * 1000, p.durationMs)
+                : TOTAL_TIME_MS;
+              let rem = p.remainingMs;
+              if (p.running && typeof p.lastTickAt === "number") {
+                rem = Math.max(0, rem - Math.max(0, now - p.lastTickAt));
+              }
+              return {
+                durationMs,
+                remainingMs: Math.min(Math.max(durationMs, rem), Math.max(0, rem)),
+                running: rem > 0 ? Boolean(p.running) : false,
+                lastTickAt: now,
+                exploded: rem <= 0 || Boolean(p.exploded)
+              };
+            }
+          }
+        } catch (_) {}
+        return {
+          durationMs: TOTAL_TIME_MS,
+          remainingMs: TOTAL_TIME_MS,
+          running: true,
+          lastTickAt: now,
+          exploded: false
+        };
+      }
+
+      function saveTimerState() {
+        try {
+          localStorage.setItem(TIMER_STORAGE_KEY, JSON.stringify(timerState));
+        } catch (_) {}
+      }
+
+      function normalizePrize(p, idx, stripLegacyDefaults = false) {
+        const total = Math.max(0, Math.min(999, Math.floor(Number(p.total) || 0)));
+        const rawRem = p.remaining === undefined || p.remaining === null ? total : Number(p.remaining);
+        const remaining = Math.max(0, Math.min(999, Math.floor(Number.isFinite(rawRem) ? rawRem : total)));
+        const id = typeof p.id === "string" && p.id ? p.id : `prize_${Date.now()}_${idx}`;
+        let label = typeof p.label === "string" ? p.label : "聖誕驚喜小禮";
+        if (stripLegacyDefaults && LEGACY_EMOJI_LABEL_MAP[label.trim()]) {
+          label = LEGACY_EMOJI_LABEL_MAP[label.trim()];
+        }
+        return {
+          id,
+          label,
+          icon: typeof p.icon === "string" && p.icon ? p.icon : (DEFAULT_ICON_BY_ID[id] || "🎁"),
+          total: Math.max(total, remaining),
+          remaining,
+          tierClass: TIER_CYCLE.includes(p.tierClass) ? p.tierClass : TIER_CYCLE[idx % TIER_CYCLE.length],
+          badge: typeof p.badge === "string" && p.badge ? p.badge : "🎄 恭喜特務獲得！",
+          desc: typeof p.desc === "string" && p.desc ? p.desc : "恭喜抽中這份專屬聖誕好禮，快向老師領獎吧！"
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.prizes)) {
+              return {
+                mode: parsed.mode === "weighted" ? "weighted" : "limited",
+                prizes: parsed.prizes.map((p, idx) => normalizePrize(p, idx, false))
+              };
+            }
+          }
+          // Migrate from v2 (strip leading emojis on untouched default labels)
+          const v2Raw = localStorage.getItem(V2_STORAGE_KEY);
+          if (v2Raw) {
+            const v2 = JSON.parse(v2Raw);
+            if (v2 && Array.isArray(v2.prizes)) {
+              return {
+                mode: v2.mode === "weighted" ? "weighted" : "limited",
+                prizes: v2.prizes.map((p, idx) => normalizePrize(p, idx, true))
+              };
+            }
+          }
+          // Migrate from v1 if present
+          const legacyRaw = localStorage.getItem(LEGACY_STORAGE_KEY);
+          if (legacyRaw) {
+            const legacy = JSON.parse(legacyRaw);
+            if (legacy && legacy.remaining) {
+              return {
+                mode: legacy.mode === "weighted" ? "weighted" : "limited",
+                prizes: DEFAULT_PRIZES.map(p => ({
+                  ...p,
+                  remaining: typeof legacy.remaining[p.id] === "number"
+                    ? Math.max(0, legacy.remaining[p.id])
+                    : p.total
+                }))
+              };
+            }
+          }
+        } catch (_) {}
+        return { mode: "limited", prizes: cloneDefaultPrizes() };
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function getRemainingTotal() {
+        return state.prizes.reduce((sum, p) => sum + Math.max(0, p.remaining || 0), 0);
+      }
+
+      function getConfiguredTotal() {
+        return state.prizes.reduce((sum, p) => sum + Math.max(0, p.total || 0), 0);
+      }
+
+      /* =====================================================
+         2. UPGRADED SFX + YOUTUBE / SYNTH HYBRID BGM ENGINE
+         ===================================================== */
+      const DEFAULT_YT_TRACKS = {
+        normal: "X4T8QbjSuGw",  // 輕快背景音樂
+        tense: "oQFGj0PP9_s",   // 緊張配樂（<= 5 分鐘 & <= 3 分鐘）
+        lottery: "nenybhf3WmU"  // 抽獎配樂（第二畫面抽獎）
+      };
+
+      const TRACK_META = {
+        normal: { icon: "🎵", label: "輕快BGM" },
+        tense: { icon: "🔥", label: "緊張配樂" },
+        lottery: { icon: "🎁", label: "抽獎配樂" }
+      };
+
+      function parseYouTubeId(input) {
+        const raw = (input || "").trim();
+        if (!raw) return "";
+        if (/^[a-zA-Z0-9_-]{11}$/.test(raw)) return raw;
+        const m1 = raw.match(/[?&]v=([a-zA-Z0-9_-]{11})/);
+        if (m1) return m1[1];
+        const m2 = raw.match(/youtu\.be\/([a-zA-Z0-9_-]{11})/);
+        if (m2) return m2[1];
+        const m3 = raw.match(/\/embed\/([a-zA-Z0-9_-]{11})/);
+        if (m3) return m3[1];
+        return "";
+      }
+
+      function loadMusicSettings() {
+        try {
+          const raw = localStorage.getItem(MUSIC_STORAGE_KEY);
+          if (raw) {
+            const p = JSON.parse(raw);
+            return {
+              volume: typeof p.volume === "number" ? Math.max(0, Math.min(100, p.volume)) : 55,
+              tracks: {
+                normal: parseYouTubeId(p.tracks?.normal) || DEFAULT_YT_TRACKS.normal,
+                tense: parseYouTubeId(p.tracks?.tense) || DEFAULT_YT_TRACKS.tense,
+                lottery: parseYouTubeId(p.tracks?.lottery) || DEFAULT_YT_TRACKS.lottery
+              }
+            };
+          }
+        } catch (_) {}
+        return { volume: 55, tracks: { ...DEFAULT_YT_TRACKS } };
+      }
+
+      function saveMusicSettings() {
+        try {
+          localStorage.setItem(MUSIC_STORAGE_KEY, JSON.stringify(musicConfig));
+        } catch (_) {}
+      }
+
+      let musicConfig = loadMusicSettings();
+      let bgmEnabled = true;
+      let bgmUnlocked = false;
+      let activeTrackKey = null; // "normal" | "tense" | "lottery" | null
+      let loadedYtTrackKey = null;
+      let trackResumePositions = { normal: 0, tense: 0, lottery: 0 };
+      let synthResumeSteps = { normal: 0, tense: 0, lottery: 0 };
+      let ytPlayer = null;
+      let ytApiReady = false;
+      let ytFailedTracks = {};
+      let synthBgmIntervalId = null;
+      let synthStep = 0;
+      let audioCtx = null;
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function ensureAudio() {
+        if (!soundEnabled) return null;
+        return ensureAudioContext();
+      }
+
+      function playTone(freq, startOffset, duration, type = "triangle", gainPeak = 0.16, bypassSfxMute = false) {
+        const ctx = bypassSfxMute ? ensureAudioContext() : ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, gainPeak), now + 0.014);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      function playNoiseHit(startOffset, duration, filterFreq = 2600, filterType = "bandpass", gainPeak = 0.14, bypassSfxMute = false) {
+        const ctx = bypassSfxMute ? ensureAudioContext() : ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime + startOffset;
+        const bufLen = Math.max(256, Math.floor(ctx.sampleRate * duration));
+        const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < bufLen; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufLen, 1.5);
+        }
+        const src = ctx.createBufferSource();
+        src.buffer = buf;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = filterType;
+        filter.frequency.setValueAtTime(filterFreq, now);
+
+        const gain = ctx.createGain();
+        gain.gain.setValueAtTime(Math.max(0.0002, gainPeak), now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(ctx.destination);
+        src.start(now);
+      }
+
+      function playKeyClick(pitchOffset = 0) {
+        const base = 660 + pitchOffset * 32;
+        playTone(base, 0, 0.08, "triangle", 0.13);
+        playTone(base * 2, 0, 0.045, "sine", 0.05);
+      }
+
+      function playErrorSound() {
+        // Expressive game-show double buzzer
+        playTone(195, 0.00, 0.16, "sawtooth", 0.13);
+        playTone(184, 0.00, 0.16, "square", 0.07);
+        playTone(155, 0.17, 0.28, "sawtooth", 0.14);
+        playTone(146, 0.17, 0.28, "square", 0.08);
+      }
+
+      function playUnlockFanfare() {
+        // Festive sleigh-bell shimmer + lush holiday fanfare
+        for (let i = 0; i < 6; i++) {
+          playNoiseHit(i * 0.09, 0.07, 6800, "highpass", 0.06);
+        }
+        const notes = [
+          [659.25, 0.00, 0.13],
+          [659.25, 0.14, 0.13],
+          [659.25, 0.28, 0.22],
+          [523.25, 0.50, 0.13],
+          [659.25, 0.63, 0.13],
+          [783.99, 0.76, 0.18],
+          [1046.5, 0.94, 0.52]
+        ];
+        notes.forEach(([f, t, d]) => {
+          playTone(f, t, d, "triangle", 0.19);
+          playTone(f * 1.5, t, d * 0.7, "sine", 0.06);
+          playTone(f * 2, t, d * 0.5, "sine", 0.05);
+        });
+        // Warm victory chord at climax
+        [523.25, 659.25, 783.99].forEach(f => playTone(f, 0.94, 0.55, "sawtooth", 0.055));
+      }
+
+      function playGiftShakeSound() {
+        // Accelerating snare drumroll + magical rising harp glissando
+        let t = 0;
+        let gap = 0.11;
+        while (t < 1.06) {
+          const intensity = 0.06 + (t / 1.1) * 0.14;
+          playNoiseHit(t, 0.065, 1900 + t * 1400, "bandpass", intensity);
+          playTone(180 + t * 90, t, 0.05, "triangle", intensity * 0.5);
+          t += gap;
+          gap = Math.max(0.036, gap * 0.87);
+        }
+        const gliss = [392, 440, 494, 523, 587, 659, 740, 784, 880, 988];
+        gliss.forEach((f, idx) => {
+          playTone(f, idx * 0.105, 0.14, "sine", 0.08);
+        });
+      }
+
+      function playPrizeRevealSound(isGrand) {
+        // Celebratory brass + sparkling chime + cheering shimmer
+        playNoiseHit(0.08, 0.75, 2200, "bandpass", isGrand ? 0.13 : 0.08);
+        if (isGrand) {
+          const brass = [
+            [523.25, 0.00, 0.14],
+            [659.25, 0.09, 0.14],
+            [783.99, 0.18, 0.14],
+            [1046.5, 0.27, 0.25],
+            [987.77, 0.48, 0.12],
+            [1046.5, 0.60, 0.75],
+            [1318.5, 0.60, 0.75],
+            [1567.98, 0.66, 0.65]
+          ];
+          brass.forEach(([f, t, d]) => {
+            playTone(f, t, d, "triangle", 0.2);
+            playTone(f * 0.5, t, d, "sawtooth", 0.06);
+          });
+        } else {
+          const fanfare = [
+            [523.25, 0.00, 0.15],
+            [659.25, 0.10, 0.15],
+            [783.99, 0.20, 0.18],
+            [1046.5, 0.32, 0.55],
+            [1318.5, 0.38, 0.48]
+          ];
+          fanfare.forEach(([f, t, d]) => {
+            playTone(f, t, d, "triangle", 0.18);
+            playTone(f * 0.5, t, d, "sine", 0.07);
+          });
+        }
+      }
+
+      function playResetClick() {
+        playTone(540, 0, 0.08, "triangle", 0.11);
+        playTone(420, 0.08, 0.11, "triangle", 0.1);
+      }
+
+      /* ---------- Polyphonic Web Audio BGM Sequencer (Offline / Fallback) ---------- */
+      const SYNTH_MELODY_NORMAL = [
+        659, 659, 659, 0, 659, 659, 659, 0,
+        659, 784, 523, 587, 659, 0, 0, 0,
+        698, 698, 698, 698, 698, 659, 659, 659,
+        659, 587, 587, 659, 587, 0, 784, 0
+      ];
+      const SYNTH_BASS_NORMAL = [
+        262, 0, 196, 0, 262, 0, 196, 0,
+        262, 0, 196, 0, 262, 294, 330, 0,
+        349, 0, 262, 0, 330, 0, 262, 0,
+        294, 0, 196, 0, 196, 247, 294, 0
+      ];
+
+      const SYNTH_MELODY_TENSE = [
+        440, 0, 440, 523, 494, 0, 440, 0,
+        440, 0, 587, 523, 494, 440, 392, 0
+      ];
+      const SYNTH_BASS_TENSE = [
+        110, 110, 131, 110, 110, 110, 147, 131,
+        110, 110, 165, 147, 131, 123, 110, 98
+      ];
+
+      const SYNTH_MELODY_LOTTERY = [
+        523, 659, 784, 659, 880, 784, 659, 784,
+        1046, 0, 988, 880, 784, 659, 587, 784
+      ];
+      const SYNTH_BASS_LOTTERY = [
+        131, 196, 131, 196, 175, 220, 175, 220,
+        196, 247, 196, 247, 131, 196, 262, 196
+      ];
+
+      function stopSynthBgm() {
+        if (synthBgmIntervalId) {
+          clearInterval(synthBgmIntervalId);
+          synthBgmIntervalId = null;
+        }
+      }
+
+      function startSynthBgm(trackKey) {
+        stopSynthBgm();
+        if (!bgmEnabled || !bgmUnlocked || timerState.exploded || musicConfig.volume <= 0) return;
+
+        synthStep = trackKey === "lottery" ? 0 : (synthResumeSteps[trackKey] || 0);
+        const isCritical = trackKey === "tense" && currentTimerPhase === "warn3";
+        const tempoMs = trackKey === "tense" ? (isCritical ? 145 : 180) : (trackKey === "lottery" ? 165 : 215);
+
+        synthBgmIntervalId = setInterval(() => {
+          if (!bgmEnabled || timerState.exploded || musicConfig.volume <= 0) {
+            stopSynthBgm();
+            return;
+          }
+          const volScale = (musicConfig.volume / 100) * 0.22;
+
+          if (trackKey === "normal") {
+            const idx = synthStep % SYNTH_MELODY_NORMAL.length;
+            const m = SYNTH_MELODY_NORMAL[idx];
+            const b = SYNTH_BASS_NORMAL[idx];
+            if (m) playTone(m, 0, 0.19, "triangle", volScale * 0.85, true);
+            if (b) playTone(b, 0, 0.22, "sine", volScale * 0.7, true);
+            if (idx % 2 === 0) playNoiseHit(0, 0.045, 7200, "highpass", volScale * 0.28, true);
+          } else if (trackKey === "tense") {
+            const idx = synthStep % SYNTH_MELODY_TENSE.length;
+            const m = SYNTH_MELODY_TENSE[idx];
+            const b = SYNTH_BASS_TENSE[idx];
+            if (b) playTone(b, 0, 0.14, "sawtooth", volScale * 0.72, true);
+            if (m) playTone(m, 0, 0.12, "square", volScale * 0.42, true);
+            if (idx % 2 === 0) playTone(isCritical ? 82 : 68, 0, 0.09, "sine", volScale * 1.15, true);
+            if (idx % 2 === 1) playNoiseHit(0, 0.035, 5200, "highpass", volScale * 0.34, true);
+          } else if (trackKey === "lottery") {
+            const idx = synthStep % SYNTH_MELODY_LOTTERY.length;
+            const m = SYNTH_MELODY_LOTTERY[idx];
+            const b = SYNTH_BASS_LOTTERY[idx];
+            if (m) playTone(m, 0, 0.15, "triangle", volScale * 0.8, true);
+            if (b) playTone(b, 0, 0.15, "sawtooth", volScale * 0.42, true);
+            if (idx % 4 === 0) playNoiseHit(0, 0.055, 2400, "bandpass", volScale * 0.35, true);
+          }
+          synthStep++;
+        }, tempoMs);
+      }
+
+      /* ---------- YouTube IFrame API + Auto Track Switcher ---------- */
+      const canUseYouTube = location.protocol === "http:" || location.protocol === "https:";
+
+      function getDesiredTrackKey() {
+        if (timerState.exploded) return null;
+        if (currentScreen === "lottery") return "lottery";
+        if (currentTimerPhase === "warn5" || currentTimerPhase === "warn3") return "tense";
+        return "normal";
+      }
+
+      function updateBgmUI() {
+        const bgmToggleEl = document.getElementById("bgm-toggle");
+        const bgmIconEl = document.getElementById("bgm-icon");
+        const bgmTextEl = document.getElementById("bgm-text");
+        const statusEl = document.getElementById("music-engine-status");
+        if (!bgmToggleEl) return;
+
+        if (!bgmEnabled) {
+          bgmToggleEl.classList.remove("bgm-waiting");
+          bgmIconEl.textContent = "🔇";
+          bgmTextEl.textContent = "音樂暫停";
+        } else if (!bgmUnlocked) {
+          bgmToggleEl.classList.add("bgm-waiting");
+          bgmIconEl.textContent = "🎵";
+          bgmTextEl.textContent = "開啟背景音樂";
+        } else {
+          bgmToggleEl.classList.remove("bgm-waiting");
+          const key = getDesiredTrackKey();
+          if (!key) {
+            bgmIconEl.textContent = "💥";
+            bgmTextEl.textContent = "活動結束";
+          } else {
+            const meta = TRACK_META[key];
+            bgmIconEl.textContent = meta.icon;
+            bgmTextEl.textContent = meta.label;
+          }
+        }
+
+        if (statusEl) {
+          const key = getDesiredTrackKey() || "normal";
+          if (!canUseYouTube) {
+            statusEl.textContent = "🎹 離線模式：使用內建聖誕合成配樂";
+          } else if (ytApiReady && !ytFailedTracks[key]) {
+            statusEl.textContent = "✅ YouTube 背景配樂引擎已連線";
+          } else if (ytFailedTracks[key]) {
+            statusEl.textContent = "🎹 此曲無法嵌入，已自動切換內建配樂";
+          } else {
+            statusEl.textContent = "⏳ 正在載入 YouTube 音樂引擎⋯";
+          }
+        }
+      }
+
+      function saveCurrentTrackProgress() {
+        if (!activeTrackKey || activeTrackKey === "lottery") return;
+        synthResumeSteps[activeTrackKey] = synthStep;
+        if (ytPlayer && loadedYtTrackKey === activeTrackKey && typeof ytPlayer.getCurrentTime === "function") {
+          try {
+            const curSec = ytPlayer.getCurrentTime();
+            if (typeof curSec === "number" && isFinite(curSec) && curSec > 0) {
+              trackResumePositions[activeTrackKey] = curSec;
+            }
+          } catch (_) {}
+        }
+      }
+
+      function stopAllBgm() {
+        saveCurrentTrackProgress();
+        stopSynthBgm();
+        activeTrackKey = null;
+        if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+          try { ytPlayer.pauseVideo(); } catch (_) {}
+        }
+        updateBgmUI();
+      }
+
+      function syncBgmPlayback(forceReload = false) {
+        const desired = getDesiredTrackKey();
+        if (!bgmEnabled || !bgmUnlocked || !desired || timerState.exploded) {
+          stopAllBgm();
+          return;
+        }
+
+        // Remember current playback position before switching to another track
+        if (activeTrackKey && activeTrackKey !== desired) {
+          saveCurrentTrackProgress();
+        }
+
+        const vol = currentTimerPhase === "warn3" && desired === "tense"
+          ? Math.min(100, Math.round(musicConfig.volume * 1.25))
+          : musicConfig.volume;
+
+        const vid = musicConfig.tracks[desired];
+        const useYt = canUseYouTube && ytApiReady && ytPlayer && vid && !ytFailedTracks[desired];
+
+        if (useYt) {
+          stopSynthBgm();
+          try {
+            ytPlayer.setVolume(vol);
+            if (!forceReload && loadedYtTrackKey === desired) {
+              // Same YouTube track is already loaded (e.g., after pause/resume): continue seamlessly!
+              activeTrackKey = desired;
+              if (typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() !== 1) {
+                ytPlayer.playVideo();
+              }
+            } else if (forceReload || activeTrackKey !== desired || loadedYtTrackKey !== desired) {
+              activeTrackKey = desired;
+              loadedYtTrackKey = desired;
+              const startSec = desired === "lottery" ? 0 : Math.floor(trackResumePositions[desired] || 0);
+              ytPlayer.loadVideoById({ videoId: vid, startSeconds: startSec });
+            }
+          } catch (_) {
+            ytFailedTracks[desired] = true;
+            loadedYtTrackKey = null;
+            activeTrackKey = desired;
+            startSynthBgm(desired);
+          }
+        } else {
+          if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+            try { ytPlayer.pauseVideo(); } catch (_) {}
+          }
+          if (forceReload || activeTrackKey !== desired || !synthBgmIntervalId) {
+            activeTrackKey = desired;
+            startSynthBgm(desired);
+          }
+        }
+        updateBgmUI();
+      }
+
+      function unlockAndStartBgm() {
+        ensureAudioContext();
+        if (!bgmUnlocked) {
+          bgmUnlocked = true;
+          if (bgmEnabled) {
+            syncBgmPlayback(true);
+          } else {
+            updateBgmUI();
+          }
+        }
+      }
+
+      function initYouTubeMusicEngine() {
+        if (!canUseYouTube) {
+          updateBgmUI();
+          return;
+        }
+        window.onYouTubeIframeAPIReady = () => {
+          ytPlayer = new YT.Player("yt-bgm-host", {
+            height: "1",
+            width: "1",
+            videoId: musicConfig.tracks.normal,
+            playerVars: {
+              autoplay: 0,
+              controls: 0,
+              disablekb: 1,
+              fs: 0,
+              modestbranding: 1,
+              playsinline: 1,
+              rel: 0
+            },
+            events: {
+              onReady: () => {
+                ytApiReady = true;
+                try { ytPlayer.setVolume(musicConfig.volume); } catch (_) {}
+                updateBgmUI();
+                if (bgmEnabled && bgmUnlocked && !timerState.exploded) {
+                  syncBgmPlayback(true);
+                }
+              },
+              onStateChange: (ev) => {
+                if (ev.data === YT.PlayerState.ENDED && bgmEnabled && !timerState.exploded) {
+                  if (activeTrackKey) trackResumePositions[activeTrackKey] = 0;
+                  try {
+                    ytPlayer.seekTo(0);
+                    ytPlayer.playVideo();
+                  } catch (_) {}
+                }
+              },
+              onError: () => {
+                const failedKey = activeTrackKey || getDesiredTrackKey() || "normal";
+                ytFailedTracks[failedKey] = true;
+                if (bgmEnabled && bgmUnlocked && !timerState.exploded) {
+                  startSynthBgm(failedKey);
+                }
+                updateBgmUI();
+              }
+            }
+          });
+        };
+
+        const scriptTag = document.createElement("script");
+        scriptTag.src = "https://www.youtube.com/iframe_api";
+        scriptTag.async = true;
+        document.head.appendChild(scriptTag);
+      }
+
+      function playWarn5Alert() {
+        // Distinct amber double-warning chime
+        playTone(587.33, 0.00, 0.18, "triangle", 0.19);
+        playTone(440.00, 0.20, 0.22, "triangle", 0.19);
+        playTone(587.33, 0.46, 0.18, "triangle", 0.19);
+        playTone(440.00, 0.66, 0.28, "triangle", 0.19);
+      }
+
+      function playWarn3Siren() {
+        // Urgent high-low emergency siren
+        const siren = [
+          [880, 0.00, 0.18],
+          [622, 0.18, 0.18],
+          [880, 0.36, 0.18],
+          [622, 0.54, 0.18],
+          [987, 0.72, 0.24],
+          [622, 0.96, 0.26]
+        ];
+        siren.forEach(([f, t, d]) => playTone(f, t, d, "sawtooth", 0.14));
+      }
+
+      function playCountdownTick(sec) {
+        const freq = sec <= 3 ? 1120 : 880;
+        playTone(freq, 0, 0.09, "square", 0.09);
+      }
+
+      function playExplosionSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        // 1. Filtered noise blast (boom + roar)
+        const bufferSize = Math.floor(ctx.sampleRate * 1.9);
+        const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+        const data = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.35);
+        }
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuffer;
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(1400, now);
+        filter.frequency.exponentialRampToValueAtTime(95, now + 1.6);
+
+        const noiseGain = ctx.createGain();
+        noiseGain.gain.setValueAtTime(0.65, now);
+        noiseGain.gain.exponentialRampToValueAtTime(0.001, now + 1.85);
+
+        noise.connect(filter);
+        filter.connect(noiseGain);
+        noiseGain.connect(ctx.destination);
+        noise.start(now);
+
+        // 2. Sub-bass shockwave pitch drop
+        const sub = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        sub.type = "sine";
+        sub.frequency.setValueAtTime(140, now);
+        sub.frequency.exponentialRampToValueAtTime(24, now + 1.15);
+        subGain.gain.setValueAtTime(0.55, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 1.3);
+        sub.connect(subGain);
+        subGain.connect(ctx.destination);
+        sub.start(now);
+        sub.stop(now + 1.35);
+
+        // 3. Secondary debris crackles
+        playTone(190, 0.14, 0.16, "sawtooth", 0.14);
+        playTone(120, 0.32, 0.22, "sawtooth", 0.12);
+      }
+
+      /* =====================================================
+         3. FAIRY LIGHTS GENERATOR
+         ===================================================== */
+      const fairyContainer = document.getElementById("fairy-lights");
+      const bulbColors = ["gold", "red", "green", "cream"];
+      function buildFairyLights() {
+        const count = Math.max(12, Math.floor(window.innerWidth / 62));
+        fairyContainer.innerHTML = "";
+        for (let i = 0; i < count; i++) {
+          const b = document.createElement("span");
+          b.className = `bulb ${bulbColors[i % bulbColors.length]}`;
+          b.style.animationDelay = `${(i % 4) * 0.55}s`;
+          fairyContainer.appendChild(b);
+        }
+      }
+      buildFairyLights();
+
+      /* =====================================================
+         4. CANVAS SNOWFALL ANIMATION
+         ===================================================== */
+      const snowCanvas = document.getElementById("snow-canvas");
+      const snowCtx = snowCanvas.getContext("2d");
+      let snowflakes = [];
+
+      function resizeCanvases() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+        explosionCanvas.width = window.innerWidth;
+        explosionCanvas.height = window.innerHeight;
+        buildFairyLights();
+      }
+
+      function initSnow() {
+        const count = Math.min(115, Math.max(55, Math.floor(window.innerWidth / 14)));
+        snowflakes = Array.from({ length: count }, () => ({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: Math.random() * 3.4 + 1.2,
+          speedY: Math.random() * 1.15 + 0.45,
+          swayAmp: Math.random() * 0.8 + 0.25,
+          swayPhase: Math.random() * Math.PI * 2,
+          opacity: Math.random() * 0.65 + 0.28
+        }));
+      }
+
+      function animateSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+
+        let speedMult = 1.0;
+        let windX = 0;
+        if (currentTimerPhase === "warn5") {
+          speedMult = 1.7;
+          windX = 0.5;
+        } else if (currentTimerPhase === "warn3") {
+          speedMult = 2.85;
+          windX = 1.8;
+        } else if (currentTimerPhase === "exploded") {
+          speedMult = 0.55;
+          windX = 0.2;
+        }
+
+        for (const f of snowflakes) {
+          f.y += (currentTimerPhase === "exploded" ? -f.speedY * speedMult : f.speedY * speedMult);
+          f.swayPhase += currentTimerPhase === "warn3" ? 0.032 : 0.012;
+          f.x += Math.sin(f.swayPhase) * f.swayAmp + windX;
+
+          if (currentTimerPhase === "exploded") {
+            if (f.y < -10) {
+              f.y = snowCanvas.height + 10;
+              f.x = Math.random() * snowCanvas.width;
+            }
+          } else if (f.y > snowCanvas.height + 10) {
+            f.y = -10;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 10) f.x = -10;
+          if (f.x < -10) f.x = snowCanvas.width + 10;
+
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          if (currentTimerPhase === "exploded") {
+            snowCtx.fillStyle = `rgba(255, 130, 40, ${f.opacity * 0.85})`;
+          } else if (currentTimerPhase === "warn3") {
+            snowCtx.fillStyle = `rgba(255, 224, 215, ${Math.min(0.95, f.opacity + 0.15)})`;
+          } else {
+            snowCtx.fillStyle = `rgba(255, 252, 244, ${f.opacity})`;
+          }
+          snowCtx.fill();
+        }
+        requestAnimationFrame(animateSnow);
+      }
+
+      /* =====================================================
+         5. CANVAS CONFETTI BURST ANIMATION
+         ===================================================== */
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+      let confettiPieces = [];
+      let confettiRunning = false;
+
+      const CONFETTI_COLORS = ["#e63946", "#f4c430", "#2d9d6a", "#fffaf0", "#ff758f", "#ffe07d"];
+
+      function launchConfetti(count = 130, originYRatio = 0.45) {
+        const w = confettiCanvas.width;
+        const h = confettiCanvas.height;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 11 + 4;
+          confettiPieces.push({
+            x: w * (0.25 + Math.random() * 0.5),
+            y: h * originYRatio,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - Math.random() * 6 - 3,
+            size: Math.random() * 9 + 5,
+            color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+            rotation: Math.random() * 360,
+            rotSpeed: (Math.random() - 0.5) * 14,
+            gravity: 0.24 + Math.random() * 0.08,
+            drag: 0.985,
+            shape: Math.random() > 0.35 ? "rect" : "circle",
+            alpha: 1
+          });
+        }
+        if (!confettiRunning) {
+          confettiRunning = true;
+          requestAnimationFrame(animateConfetti);
+        }
+      }
+
+      function animateConfetti() {
+        confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+        confettiPieces = confettiPieces.filter(p => p.alpha > 0.02 && p.y < confettiCanvas.height + 40);
+
+        for (const p of confettiPieces) {
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotation += p.rotSpeed;
+          if (p.y > confettiCanvas.height * 0.72) {
+            p.alpha -= 0.022;
+          }
+
+          confettiCtx.save();
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate((p.rotation * Math.PI) / 180);
+          confettiCtx.globalAlpha = Math.max(0, p.alpha);
+          confettiCtx.fillStyle = p.color;
+          if (p.shape === "rect") {
+            confettiCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.62);
+          } else {
+            confettiCtx.beginPath();
+            confettiCtx.arc(0, 0, p.size * 0.42, 0, Math.PI * 2);
+            confettiCtx.fill();
+          }
+          confettiCtx.restore();
+        }
+
+        if (confettiPieces.length > 0) {
+          requestAnimationFrame(animateConfetti);
+        } else {
+          confettiRunning = false;
+        }
+      }
+
+      /* =====================================================
+         5B. FULL-SCREEN EXPLOSION CANVAS ENGINE
+         ===================================================== */
+      const explosionCanvas = document.getElementById("explosion-canvas");
+      const explosionCtx = explosionCanvas.getContext("2d");
+      let blastParticles = [];
+      let shockwaves = [];
+      let smokeClouds = [];
+      let explosionAnimating = false;
+
+      function launchExplosionVisuals() {
+        const cx = explosionCanvas.width / 2;
+        const cy = explosionCanvas.height / 2;
+        blastParticles = [];
+        shockwaves = [
+          { x: cx, y: cy, r: 10, maxR: Math.max(cx, cy) * 1.6, color: "#ffffff", lineWidth: 26, alpha: 1, speed: 34 },
+          { x: cx, y: cy, r: 5, maxR: Math.max(cx, cy) * 1.4, color: "#ffd000", lineWidth: 20, alpha: 0.95, speed: 24 },
+          { x: cx, y: cy, r: 5, maxR: Math.max(cx, cy) * 1.25, color: "#ff3800", lineWidth: 16, alpha: 0.9, speed: 16 }
+        ];
+
+        const fireColors = ["#ffffff", "#fff3b0", "#ffd000", "#ff8800", "#ff3b00", "#d00000", "#3a1c1a"];
+        for (let i = 0; i < 230; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 24 + 4;
+          const isDebris = i > 175;
+          blastParticles.push({
+            x: cx + (Math.random() - 0.5) * 40,
+            y: cy + (Math.random() - 0.5) * 40,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (isDebris ? 4 : 0),
+            size: isDebris ? Math.random() * 12 + 5 : Math.random() * 14 + 4,
+            color: isDebris ? (Math.random() > 0.4 ? "#2b1210" : "#ff6d00") : fireColors[Math.floor(Math.random() * 6)],
+            drag: isDebris ? 0.96 : 0.94,
+            gravity: isDebris ? 0.45 : 0.14,
+            alpha: 1,
+            decay: isDebris ? 0.011 : 0.016 + Math.random() * 0.012,
+            isDebris,
+            rot: Math.random() * Math.PI * 2,
+            rotSpeed: (Math.random() - 0.5) * 0.35
+          });
+        }
+
+        smokeClouds = [];
+        for (let i = 0; i < 36; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 7 + 1.5;
+          smokeClouds.push({
+            x: cx + (Math.random() - 0.5) * 70,
+            y: cy + (Math.random() - 0.5) * 70,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            r: Math.random() * 38 + 22,
+            grow: Math.random() * 1.9 + 0.9,
+            alpha: 0.65,
+            decay: 0.008 + Math.random() * 0.005
+          });
+        }
+
+        if (!explosionAnimating) {
+          explosionAnimating = true;
+          requestAnimationFrame(animateExplosion);
+        }
+      }
+
+      function clearExplosionCanvas() {
+        blastParticles = [];
+        shockwaves = [];
+        smokeClouds = [];
+        explosionAnimating = false;
+        explosionCtx.clearRect(0, 0, explosionCanvas.width, explosionCanvas.height);
+      }
+
+      function animateExplosion() {
+        explosionCtx.clearRect(0, 0, explosionCanvas.width, explosionCanvas.height);
+
+        // Smoke clouds
+        smokeClouds = smokeClouds.filter(s => s.alpha > 0.01);
+        for (const s of smokeClouds) {
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.97;
+          s.vy *= 0.97;
+          s.r += s.grow;
+          s.alpha -= s.decay;
+
+          explosionCtx.save();
+          explosionCtx.beginPath();
+          explosionCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          explosionCtx.fillStyle = `rgba(34, 16, 14, ${Math.max(0, s.alpha)})`;
+          explosionCtx.fill();
+          explosionCtx.restore();
+        }
+
+        // Shockwave rings
+        shockwaves = shockwaves.filter(w => w.alpha > 0.02 && w.r < w.maxR);
+        for (const w of shockwaves) {
+          w.r += w.speed;
+          w.speed *= 0.96;
+          w.alpha -= 0.026;
+          w.lineWidth = Math.max(1, w.lineWidth * 0.95);
+
+          explosionCtx.save();
+          explosionCtx.beginPath();
+          explosionCtx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+          explosionCtx.strokeStyle = w.color;
+          explosionCtx.globalAlpha = Math.max(0, w.alpha);
+          explosionCtx.lineWidth = w.lineWidth;
+          explosionCtx.stroke();
+          explosionCtx.restore();
+        }
+
+        // Fire & debris particles
+        blastParticles = blastParticles.filter(p => p.alpha > 0.02);
+        for (const p of blastParticles) {
+          p.vx *= p.drag;
+          p.vy = p.vy * p.drag + p.gravity;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.alpha -= p.decay;
+          p.rot += p.rotSpeed;
+
+          explosionCtx.save();
+          explosionCtx.globalAlpha = Math.max(0, p.alpha);
+          explosionCtx.translate(p.x, p.y);
+          explosionCtx.rotate(p.rot);
+          explosionCtx.fillStyle = p.color;
+          if (p.isDebris) {
+            explosionCtx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          } else {
+            explosionCtx.beginPath();
+            explosionCtx.arc(0, 0, p.size * 0.55, 0, Math.PI * 2);
+            explosionCtx.fill();
+          }
+          explosionCtx.restore();
+        }
+
+        if (blastParticles.length > 0 || shockwaves.length > 0 || smokeClouds.length > 0) {
+          requestAnimationFrame(animateExplosion);
+        } else {
+          explosionAnimating = false;
+        }
+      }
+
+      window.addEventListener("resize", resizeCanvases);
+      resizeCanvases();
+      initSnow();
+      animateSnow();
+
+      /* =====================================================
+         6. DOM ELEMENTS & UI LOGIC
+         ===================================================== */
+      const screenLock = document.getElementById("screen-lock");
+      const screenLottery = document.getElementById("screen-lottery");
+      const pinInput = document.getElementById("pin-input");
+      const pinPanel = document.getElementById("pin-panel");
+      const pinLeds = Array.from(document.querySelectorAll(".pin-led"));
+      const errorBanner = document.getElementById("error-banner");
+      const submitPinBtn = document.getElementById("submit-pin-btn");
+      const keypadBtns = Array.from(document.querySelectorAll(".key-btn"));
+
+      const giftBoxBtn = document.getElementById("gift-box-btn");
+      const emptyPoolBox = document.getElementById("empty-pool-box");
+      const quickRefillBtn = document.getElementById("quick-refill-btn");
+      const prizeCard = document.getElementById("prize-card");
+      const prizeBadge = document.getElementById("prize-badge");
+      const prizeEmoji = document.getElementById("prize-emoji");
+      const prizeName = document.getElementById("prize-name");
+      const prizeDesc = document.getElementById("prize-desc");
+      const lotterySub = document.getElementById("lottery-sub");
+      const nextAgentBtn = document.getElementById("next-agent-btn");
+
+      const bgmToggle = document.getElementById("bgm-toggle");
+      const bgmVolumeSlider = document.getElementById("bgm-volume-slider");
+      const bgmVolumeVal = document.getElementById("bgm-volume-val");
+      const ytUrlNormalInput = document.getElementById("yt-url-normal");
+      const ytUrlTenseInput = document.getElementById("yt-url-tense");
+      const ytUrlLotteryInput = document.getElementById("yt-url-lottery");
+      const musicApplyBtn = document.getElementById("music-apply-btn");
+      const musicRestoreBtn = document.getElementById("music-restore-btn");
+      const teacherBtn = document.getElementById("teacher-btn");
+      const poolBadge = document.getElementById("pool-badge");
+
+      const teacherModal = document.getElementById("teacher-modal");
+      const modalClose = document.getElementById("modal-close");
+      const closeModalBtn = document.getElementById("close-modal-btn");
+      const resetPoolBtn = document.getElementById("reset-pool-btn");
+      const modeLimitedBtn = document.getElementById("mode-limited");
+      const modeWeightedBtn = document.getElementById("mode-weighted");
+      const poolList = document.getElementById("pool-list");
+      const addPrizeBtn = document.getElementById("add-prize-btn");
+      const restoreDefaultsBtn = document.getElementById("restore-defaults-btn");
+      const poolQtyColLabel = document.getElementById("pool-qty-col-label");
+      const poolSummaryLeft = document.getElementById("pool-summary-left");
+      const poolSummaryRight = document.getElementById("pool-summary-right");
+      const emptyPoolDesc = document.getElementById("empty-pool-desc");
+
+      // Countdown & Explosion DOM
+      const countdownIcon = document.getElementById("countdown-icon");
+      const countdownLabelMain = document.getElementById("countdown-label-main");
+      const countdownLabelSub = document.getElementById("countdown-label-sub");
+      const countdownDigits = document.getElementById("countdown-digits");
+      const countdownBarFill = document.getElementById("countdown-bar-fill");
+      const phaseAlertBanner = document.getElementById("phase-alert-banner");
+      const explosionFlash = document.getElementById("explosion-flash");
+      const explosionOverlay = document.getElementById("explosion-overlay");
+      const explosionDesc = document.getElementById("explosion-desc");
+      const explosionResetBtn = document.getElementById("explosion-reset-btn");
+
+      const timerSectionTitle = document.getElementById("timer-section-title");
+      const timerMinMinus = document.getElementById("timer-min-minus");
+      const timerMinutesInput = document.getElementById("timer-minutes-input");
+      const timerMinPlus = document.getElementById("timer-min-plus");
+      const timerApplyBtn = document.getElementById("timer-apply-btn");
+      const timerToggleBtn = document.getElementById("timer-toggle-btn");
+      const timerResetBtn = document.getElementById("timer-reset-btn");
+      const test5mBtn = document.getElementById("test-5m-btn");
+      const test3mBtn = document.getElementById("test-3m-btn");
+      const testBoomBtn = document.getElementById("test-boom-btn");
+
+      /* =====================================================
+         6B. 20-MINUTE COUNTDOWN, 5m/3m PHASES & EXPLOSION
+         ===================================================== */
+      function formatTimeMs(ms) {
+        const totalSec = Math.max(0, Math.ceil(ms / 1000));
+        const mins = Math.floor(totalSec / 60);
+        const secs = totalSec % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function showPhaseBanner(text, variantClass, durationMs = 4600) {
+        if (alertBannerTimeoutId) clearTimeout(alertBannerTimeoutId);
+        phaseAlertBanner.className = `phase-alert-banner ${variantClass}`;
+        phaseAlertBanner.textContent = text;
+        void phaseAlertBanner.offsetWidth;
+        phaseAlertBanner.classList.add("show");
+        alertBannerTimeoutId = setTimeout(() => {
+          phaseAlertBanner.classList.remove("show");
+        }, durationMs);
+      }
+
+      function applyTimerPhase(newPhase, announce = false) {
+        const prevPhase = currentTimerPhase;
+        currentTimerPhase = newPhase;
+
+        document.body.classList.remove("phase-warn5", "phase-warn3", "phase-exploded");
+        if (newPhase === "warn5") {
+          document.body.classList.add("phase-warn5");
+          countdownIcon.textContent = "⚠️";
+          countdownLabelMain.textContent = "警戒模式・剩下不到 5 分鐘！";
+          countdownLabelSub.textContent = "北極雪橇極光護盾減弱中，請加緊解謎搶抽大獎！";
+          if (announce && prevPhase !== "warn5") {
+            playWarn5Alert();
+            showPhaseBanner("⚠️ 注意！剩下最後 5 分鐘！請加快解謎速度！", "warn5", 4800);
+          }
+        } else if (newPhase === "warn3") {
+          document.body.classList.add("phase-warn3");
+          countdownIcon.textContent = "🚨";
+          countdownLabelMain.textContent = "緊急警報！最後 3 分鐘倒數！";
+          countdownLabelSub.textContent = "雪橇引擎即將過載引爆！時間歸零將立即關閉抽獎！";
+          if (announce && prevPhase !== "warn3") {
+            playWarn3Siren();
+            showPhaseBanner("🚨 緊急警報！只剩最後 3 分鐘！引擎過載倒數中！", "warn3", 5200);
+          }
+        } else if (newPhase === "exploded") {
+          document.body.classList.add("phase-exploded");
+          document.body.classList.remove("phase-final10");
+          countdownIcon.textContent = "💥";
+          countdownLabelMain.textContent = "時間到・防盜系統已引爆！";
+          countdownLabelSub.textContent = "本次聖誕解謎抽獎活動已結束";
+        } else {
+          countdownIcon.textContent = "⏳";
+          countdownLabelMain.textContent = "雪橇救援限時倒數";
+          countdownLabelSub.textContent = "極光護盾穩定中・抽獎期間倒數持續進行";
+        }
+
+        if (bgmUnlocked && bgmEnabled) {
+          const speedUpSynth = newPhase === "warn3" && (!canUseYouTube || !ytApiReady || ytFailedTracks.tense);
+          syncBgmPlayback(speedUpSynth);
+        } else {
+          updateBgmUI();
+        }
+      }
+
+      function triggerExplosion(withAnimation = true) {
+        // Immediately cancel any in-flight gift unboxing so no prize can be granted after 00:00
+        if (unboxTimeoutId) {
+          clearTimeout(unboxTimeoutId);
+          unboxTimeoutId = null;
+        }
+        isOpeningGift = false;
+        timerState.exploded = true;
+        timerState.running = false;
+        timerState.remainingMs = 0;
+        saveTimerState();
+
+        pinInput.blur();
+        pinInput.disabled = true;
+        giftBoxBtn.disabled = true;
+        submitPinBtn.disabled = true;
+        stopAllBgm();
+
+        applyTimerPhase("exploded", false);
+        updateTimerControlsUI();
+
+        if (withAnimation) {
+          playExplosionSound();
+          launchExplosionVisuals();
+
+          explosionFlash.classList.remove("blast");
+          void explosionFlash.offsetWidth;
+          explosionFlash.classList.add("blast");
+
+          document.body.classList.remove("exploding-shake");
+          void document.body.offsetWidth;
+          document.body.classList.add("exploding-shake");
+
+          setTimeout(() => {
+            document.body.classList.remove("exploding-shake");
+            if (timerState.exploded) {
+              explosionOverlay.classList.add("active");
+            }
+          }, 480);
+        } else {
+          explosionOverlay.classList.add("active");
+        }
+      }
+
+      function getConfiguredMinutes() {
+        return Math.max(MIN_DURATION_MIN, Math.round((timerState.durationMs || TOTAL_TIME_MS) / 60000));
+      }
+
+      function updateTimerControlsUI() {
+        const mins = getConfiguredMinutes();
+        const formattedDur = `${String(mins).padStart(2, "0")}:00`;
+        timerSectionTitle.textContent = `⏱️ 限時倒數控制（目前設定 ${mins} 分鐘）`;
+        timerResetBtn.textContent = `🔄 重設 ${formattedDur} 並復原`;
+        explosionResetBtn.textContent = `⚙️ 老師重新啟動（重設 ${formattedDur} 倒數）`;
+        explosionDesc.innerHTML = `${mins} 分鐘限時已歸零，北極雪橇防盜系統已自毀引爆！<br />本次聖誕解謎抽獎活動正式結束！`;
+        if (document.activeElement !== timerMinutesInput) {
+          timerMinutesInput.value = mins;
+        }
+
+        if (timerState.exploded) {
+          timerToggleBtn.textContent = "💥 已引爆（請重設）";
+          timerToggleBtn.disabled = true;
+        } else {
+          timerToggleBtn.disabled = false;
+          timerToggleBtn.textContent = timerState.running ? "⏸️ 暫停倒數" : "▶️ 繼續倒數";
+        }
+      }
+
+      function setTimerToMs(ms, startRunning = true) {
+        if (unboxTimeoutId) {
+          clearTimeout(unboxTimeoutId);
+          unboxTimeoutId = null;
+        }
+        clearExplosionCanvas();
+        explosionOverlay.classList.remove("active");
+        explosionFlash.classList.remove("blast");
+        document.body.classList.remove("exploding-shake", "phase-final10");
+
+        pinInput.disabled = false;
+        submitPinBtn.disabled = false;
+        giftBoxBtn.disabled = false;
+
+        const maxAllowedMs = Math.max(timerState.durationMs || TOTAL_TIME_MS, ms);
+        timerState.remainingMs = Math.min(maxAllowedMs, Math.max(0, ms));
+        timerState.running = startRunning;
+        timerState.lastTickAt = Date.now();
+        timerState.exploded = false;
+        lastRenderedWholeSec = null;
+        saveTimerState();
+
+        // Determine immediate phase without playing stale transition sounds
+        const initPhase = timerState.remainingMs <= WARN3_MS
+          ? "warn3"
+          : (timerState.remainingMs <= WARN5_MS ? "warn5" : "normal");
+        applyTimerPhase(initPhase, false);
+        renderTimerDisplay(false);
+        updateTimerControlsUI();
+
+        if (currentScreen === "lock") {
+          setTimeout(() => pinInput.focus(), 60);
+        }
+      }
+
+      function renderTimerDisplay(allowEffects = true) {
+        const remMs = timerState.remainingMs;
+        const wholeSec = Math.max(0, Math.ceil(remMs / 1000));
+        const denomMs = Math.max(1, timerState.durationMs || TOTAL_TIME_MS);
+        const pct = Math.max(0, Math.min(100, (remMs / denomMs) * 100));
+
+        countdownDigits.textContent = formatTimeMs(remMs);
+        countdownBarFill.style.width = `${pct}%`;
+
+        // Phase transitions
+        if (remMs <= 0) {
+          if (!timerState.exploded) {
+            triggerExplosion(true);
+          }
+          return;
+        }
+
+        if (remMs <= WARN3_MS) {
+          if (currentTimerPhase !== "warn3") {
+            applyTimerPhase("warn3", allowEffects);
+          }
+        } else if (remMs <= WARN5_MS) {
+          if (currentTimerPhase !== "warn5") {
+            applyTimerPhase("warn5", allowEffects);
+          }
+        } else if (currentTimerPhase !== "normal") {
+          applyTimerPhase("normal", false);
+        }
+
+        // Final 10 seconds dramatic tremor + per-second tick beep
+        const isFinal10 = wholeSec > 0 && wholeSec <= 10 && timerState.running;
+        document.body.classList.toggle("phase-final10", isFinal10);
+
+        if (wholeSec !== lastRenderedWholeSec) {
+          lastRenderedWholeSec = wholeSec;
+          if (allowEffects && timerState.running) {
+            if (currentTimerPhase === "warn3") {
+              countdownDigits.classList.add("tick-pop");
+              setTimeout(() => countdownDigits.classList.remove("tick-pop"), 170);
+            }
+            if (wholeSec > 0 && wholeSec <= 10) {
+              playCountdownTick(wholeSec);
+            }
+          }
+        }
+      }
+
+      function tickCountdown() {
+        const now = Date.now();
+        if (timerState.running && !timerState.exploded) {
+          const delta = Math.max(0, now - timerState.lastTickAt);
+          timerState.lastTickAt = now;
+          timerState.remainingMs = Math.max(0, timerState.remainingMs - delta);
+          saveTimerState();
+          renderTimerDisplay(true);
+        } else {
+          timerState.lastTickAt = now;
+        }
+      }
+
+      function updatePinDots(isError = false) {
+        const len = pinInput.value.length;
+        pinLeds.forEach((led, idx) => {
+          led.classList.toggle("filled", !isError && idx < len);
+          led.classList.toggle("error", isError);
+        });
+      }
+
+      function clearError() {
+        errorBanner.textContent = "";
+        errorBanner.classList.remove("visible");
+        pinPanel.classList.remove("shake");
+        updatePinDots(false);
+      }
+
+      function showPinError() {
+        playErrorSound();
+        errorBanner.textContent = "❌ 密碼錯誤，請再檢查一下學習單線索喔！";
+        errorBanner.classList.remove("visible");
+        void errorBanner.offsetWidth; // trigger reflow for animation replay
+        errorBanner.classList.add("visible");
+
+        pinPanel.classList.remove("shake");
+        void pinPanel.offsetWidth;
+        pinPanel.classList.add("shake");
+
+        updatePinDots(true);
+        pinInput.value = "";
+        setTimeout(() => {
+          updatePinDots(false);
+          pinInput.focus();
+        }, 420);
+      }
+
+      function appendDigit(digit) {
+        if (timerState.exploded) return;
+        clearError();
+        if (pinInput.value.length >= 4) return;
+        pinInput.value += digit;
+        playKeyClick(Number(digit));
+        updatePinDots(false);
+        pinInput.focus();
+      }
+
+      function handleBackspace() {
+        if (timerState.exploded) return;
+        clearError();
+        if (pinInput.value.length > 0) {
+          pinInput.value = pinInput.value.slice(0, -1);
+          playKeyClick(-2);
+          updatePinDots(false);
+        }
+        pinInput.focus();
+      }
+
+      function handleClearPin() {
+        if (timerState.exploded) return;
+        clearError();
+        pinInput.value = "";
+        playKeyClick(-4);
+        updatePinDots(false);
+        pinInput.focus();
+      }
+
+      function verifyPin() {
+        if (timerState.exploded) return;
+        const entered = pinInput.value.trim();
+        if (entered === CORRECT_PIN) {
+          clearError();
+          playUnlockFanfare();
+          launchConfetti(160, 0.42);
+          switchToLotteryScreen();
+        } else {
+          showPinError();
+        }
+      }
+
+      function switchToLotteryScreen() {
+        currentScreen = "lottery";
+        isOpeningGift = false;
+        hasDrawnThisTurn = false;
+        pinInput.blur();
+
+        screenLock.classList.remove("active");
+        screenLottery.classList.add("active");
+
+        resetLotteryVisuals();
+        syncBgmPlayback();
+      }
+
+      function resetLotteryVisuals() {
+        prizeCard.className = "prize-card";
+        giftBoxBtn.classList.remove("opening");
+        giftBoxBtn.disabled = false;
+        lotterySub.textContent = "太棒了小特務！快來開啟你的專屬聖誕幸運禮物盒吧！";
+
+        const noPrizesAvailable = state.mode === "limited"
+          ? getRemainingTotal() <= 0
+          : getConfiguredTotal() <= 0;
+
+        if (noPrizesAvailable) {
+          giftBoxBtn.style.display = "none";
+          emptyPoolDesc.textContent = state.prizes.length === 0
+            ? "目前獎池尚未設定任何禮物，請老師由右上角控制面板新增禮物項目。"
+            : `目前限量獎池（共設定 ${getConfiguredTotal()} 個獎項）皆已領取完畢，老師可一鍵補滿或隨時新增禮物數量。`;
+          emptyPoolBox.classList.add("visible");
+        } else {
+          emptyPoolBox.classList.remove("visible");
+          giftBoxBtn.style.display = "flex";
+        }
+      }
+
+      function switchToLockScreen() {
+        if (timerState.exploded) return;
+        playResetClick();
+        currentScreen = "lock";
+        isOpeningGift = false;
+        hasDrawnThisTurn = false;
+        if (unboxTimeoutId) {
+          clearTimeout(unboxTimeoutId);
+          unboxTimeoutId = null;
+        }
+
+        // Immediately clear all state for the next student
+        pinInput.value = "";
+        clearError();
+        prizeCard.className = "prize-card";
+        giftBoxBtn.classList.remove("opening");
+        giftBoxBtn.disabled = false;
+
+        screenLottery.classList.remove("active");
+        screenLock.classList.add("active");
+        updatePinDots(false);
+        syncBgmPlayback();
+
+        setTimeout(() => pinInput.focus(), 60);
+      }
+
+      function drawRandomPrize() {
+        const pool = [];
+        if (state.mode === "limited") {
+          state.prizes.forEach(p => {
+            const qty = Math.max(0, p.remaining || 0);
+            for (let i = 0; i < qty; i++) pool.push(p);
+          });
+          if (pool.length === 0) return null;
+          const chosen = pool[Math.floor(Math.random() * pool.length)];
+          chosen.remaining = Math.max(0, chosen.remaining - 1);
+          saveState();
+          updatePoolUI();
+          return chosen;
+        } else {
+          // Weighted random based on each prize's configured total count
+          state.prizes.forEach(p => {
+            const weight = Math.max(0, p.total || 0);
+            for (let i = 0; i < weight; i++) pool.push(p);
+          });
+          if (pool.length === 0) return null;
+          return pool[Math.floor(Math.random() * pool.length)];
+        }
+      }
+
+      function openGiftBox() {
+        if (timerState.exploded || isOpeningGift || hasDrawnThisTurn) return;
+
+        const hasAny = state.mode === "limited" ? getRemainingTotal() > 0 : getConfiguredTotal() > 0;
+        if (!hasAny) {
+          resetLotteryVisuals();
+          return;
+        }
+
+        isOpeningGift = true;
+        giftBoxBtn.disabled = true;
+        giftBoxBtn.classList.add("opening");
+        lotterySub.textContent = "✨ 禮物盒搖晃中⋯⋯幸運大獎即將揭曉！";
+        playGiftShakeSound();
+
+        unboxTimeoutId = setTimeout(() => {
+          unboxTimeoutId = null;
+          if (timerState.exploded) return;
+
+          const prize = drawRandomPrize();
+          isOpeningGift = false;
+
+          if (!prize) {
+            resetLotteryVisuals();
+            return;
+          }
+
+          hasDrawnThisTurn = true;
+          giftBoxBtn.style.display = "none";
+          giftBoxBtn.classList.remove("opening");
+
+          const displayLabel = (prize.label || "").trim() || "聖誕驚喜小禮";
+          prizeBadge.textContent = prize.badge || "🎄 恭喜特務獲得！";
+          prizeEmoji.textContent = extractPrizeEmoji(displayLabel, prize.icon || "🎁");
+          prizeName.textContent = displayLabel;
+          prizeDesc.textContent = prize.desc || "恭喜抽中這份專屬聖誕好禮，快向老師領獎吧！";
+
+          prizeCard.className = `prize-card ${prize.tierClass || "tier-card"} visible`;
+          lotterySub.textContent = "🎊 恭喜獲得專屬聖誕禮物！領完獎記得交給下一位特務喔！";
+
+          const isGrandPrize = prize.id === "grand" || prize.tierClass === "tier-grand";
+          playPrizeRevealSound(isGrandPrize);
+          launchConfetti(isGrandPrize ? 200 : 130, 0.45);
+        }, 1150);
+      }
+
+      /* =====================================================
+         7. TEACHER PANEL & DYNAMIC PRIZE EDITOR
+         ===================================================== */
+      function updatePoolSummaryOnly() {
+        const remTotal = getRemainingTotal();
+        const cfgTotal = getConfiguredTotal();
+
+        if (state.mode === "weighted") {
+          poolBadge.textContent = `無限輪抽 (${state.prizes.length}種)`;
+          poolQtyColLabel.textContent = "抽中權重份數";
+          poolSummaryLeft.textContent = `共 ${state.prizes.length} 種禮物`;
+          poolSummaryRight.textContent = `權重合計 ${cfgTotal} 份`;
+        } else {
+          poolBadge.textContent = `剩餘 ${remTotal}/${cfgTotal}`;
+          poolQtyColLabel.textContent = "目前剩餘數量";
+          poolSummaryLeft.textContent = `共 ${state.prizes.length} 種禮物`;
+          poolSummaryRight.textContent = `剩餘 ${remTotal} / 設定總計 ${cfgTotal} 個`;
+        }
+
+        modeLimitedBtn.classList.toggle("active", state.mode === "limited");
+        modeWeightedBtn.classList.toggle("active", state.mode === "weighted");
+
+        if (currentScreen === "lottery" && !hasDrawnThisTurn && !isOpeningGift) {
+          resetLotteryVisuals();
+        }
+      }
+
+      function updatePoolUI(focusPrizeId = null) {
+        updatePoolSummaryOnly();
+        poolList.innerHTML = "";
+
+        if (state.prizes.length === 0) {
+          const emptyLi = document.createElement("li");
+          emptyLi.className = "pool-empty-hint";
+          emptyLi.textContent = "目前沒有任何禮物，請點擊下方「➕ 新增一個禮物項目」加入禮物！";
+          poolList.appendChild(emptyLi);
+          return;
+        }
+
+        state.prizes.forEach((p, idx) => {
+          const li = document.createElement("li");
+          li.className = "pool-item";
+
+          // Editable prize name input
+          const nameInput = document.createElement("input");
+          nameInput.type = "text";
+          nameInput.className = "prize-name-input";
+          nameInput.value = p.label;
+          nameInput.placeholder = "輸入禮物名稱（可加 Emoji）";
+          nameInput.setAttribute("aria-label", `第 ${idx + 1} 項禮物名稱`);
+          nameInput.addEventListener("input", (e) => {
+            p.label = e.target.value;
+            saveState();
+          });
+
+          // Quantity stepper (- [num] +)
+          const stepper = document.createElement("div");
+          stepper.className = "qty-stepper";
+
+          const minusBtn = document.createElement("button");
+          minusBtn.type = "button";
+          minusBtn.className = "qty-btn";
+          minusBtn.textContent = "−";
+          minusBtn.setAttribute("aria-label", "減少數量");
+
+          const qtyInput = document.createElement("input");
+          qtyInput.type = "number";
+          qtyInput.className = "qty-input";
+          qtyInput.min = "0";
+          qtyInput.max = "999";
+          qtyInput.value = state.mode === "weighted" ? p.total : p.remaining;
+          qtyInput.setAttribute("aria-label", "禮物數量");
+
+          const plusBtn = document.createElement("button");
+          plusBtn.type = "button";
+          plusBtn.className = "qty-btn";
+          plusBtn.textContent = "+";
+          plusBtn.setAttribute("aria-label", "增加數量");
+
+          function applyQtyChange(newVal) {
+            const clamped = Math.max(0, Math.min(999, Math.floor(Number(newVal) || 0)));
+            if (state.mode === "weighted") {
+              p.total = clamped;
+              if (p.remaining > clamped) p.remaining = clamped;
+            } else {
+              const diff = clamped - p.remaining;
+              p.remaining = clamped;
+              p.total = Math.max(clamped, Math.max(0, p.total + diff));
+            }
+            qtyInput.value = clamped;
+            saveState();
+            updatePoolSummaryOnly();
+          }
+
+          minusBtn.addEventListener("click", () => {
+            const cur = state.mode === "weighted" ? p.total : p.remaining;
+            applyQtyChange(cur - 1);
+            playKeyClick(-1);
+          });
+          plusBtn.addEventListener("click", () => {
+            const cur = state.mode === "weighted" ? p.total : p.remaining;
+            applyQtyChange(cur + 1);
+            playKeyClick(2);
+          });
+          qtyInput.addEventListener("input", () => {
+            if (qtyInput.value === "") return;
+            applyQtyChange(qtyInput.value);
+          });
+          qtyInput.addEventListener("blur", () => {
+            applyQtyChange(qtyInput.value);
+          });
+
+          stepper.appendChild(minusBtn);
+          stepper.appendChild(qtyInput);
+          stepper.appendChild(plusBtn);
+
+          // Delete button
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "delete-prize-btn";
+          delBtn.textContent = "🗑️";
+          delBtn.title = "刪除此獎項";
+          delBtn.setAttribute("aria-label", "刪除此獎項");
+          delBtn.addEventListener("click", () => {
+            state.prizes = state.prizes.filter(item => item.id !== p.id);
+            saveState();
+            updatePoolUI();
+            playKeyClick(-3);
+          });
+
+          li.appendChild(nameInput);
+          li.appendChild(stepper);
+          li.appendChild(delBtn);
+          poolList.appendChild(li);
+
+          if (focusPrizeId && p.id === focusPrizeId) {
+            setTimeout(() => {
+              nameInput.focus();
+              nameInput.select();
+            }, 30);
+          }
+        });
+      }
+
+      function addNewPrize() {
+        const newId = `custom_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
+        const tierClass = TIER_CYCLE[state.prizes.length % TIER_CYCLE.length];
+        state.prizes.push({
+          id: newId,
+          label: "聖誕驚喜小禮",
+          icon: "🎁",
+          total: 1,
+          remaining: 1,
+          tierClass,
+          badge: "🎄 恭喜特務獲得！",
+          desc: "恭喜抽中這份專屬聖誕好禮，快向老師領獎吧！"
+        });
+        saveState();
+        updatePoolUI(newId);
+        playKeyClick(4);
+      }
+
+      function refillPool() {
+        state.prizes.forEach(p => {
+          p.remaining = Math.max(0, p.total || 0);
+        });
+        saveState();
+        updatePoolUI();
+      }
+
+      function restoreDefaultPrizes() {
+        state.prizes = cloneDefaultPrizes();
+        saveState();
+        updatePoolUI();
+      }
+
+      /* =====================================================
+         8. EVENT LISTENERS
+         ===================================================== */
+      // Restrict physical input to digits only and keep LED dots synced
+      pinInput.addEventListener("input", () => {
+        const sanitized = pinInput.value.replace(/\D/g, "").slice(0, 4);
+        if (pinInput.value !== sanitized) {
+          pinInput.value = sanitized;
+        }
+        clearError();
+        updatePinDots(false);
+      });
+
+      // Physical keyboard support anywhere on Screen 1
+      document.addEventListener("keydown", (e) => {
+        if (teacherModal.classList.contains("open")) {
+          if (e.key === "Escape") teacherModal.classList.remove("open");
+          return;
+        }
+
+        if (currentScreen !== "lock" || timerState.exploded) return;
+
+        if (e.key === "Enter") {
+          e.preventDefault();
+          verifyPin();
+          return;
+        }
+
+        if (e.key === "Escape") {
+          e.preventDefault();
+          handleClearPin();
+          return;
+        }
+
+        // If user types a digit while focus is outside the input box, handle it cleanly
+        if (document.activeElement !== pinInput) {
+          if (/^[0-9]$/.test(e.key)) {
+            e.preventDefault();
+            appendDigit(e.key);
+          } else if (e.key === "Backspace") {
+            e.preventDefault();
+            handleBackspace();
+          }
+        } else {
+          if (/^[0-9]$/.test(e.key) && pinInput.value.length < 4) {
+            playKeyClick(Number(e.key));
+          } else if (e.key === "Backspace" && pinInput.value.length > 0) {
+            playKeyClick(-2);
+          }
+        }
+      });
+
+      // On-screen keypad buttons
+      keypadBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const digit = btn.dataset.key;
+          const action = btn.dataset.action;
+          if (digit !== undefined) {
+            appendDigit(digit);
+          } else if (action === "clear") {
+            handleClearPin();
+          } else if (action === "backspace") {
+            handleBackspace();
+          }
+        });
+      });
+
+      submitPinBtn.addEventListener("click", verifyPin);
+      giftBoxBtn.addEventListener("click", openGiftBox);
+      nextAgentBtn.addEventListener("click", switchToLockScreen);
+
+      quickRefillBtn.addEventListener("click", () => {
+        refillPool();
+        playKeyClick(5);
+      });
+
+      // Music Controls & First-Gesture Autoplay Unlock
+      function populateMusicModalInputs() {
+        bgmVolumeSlider.value = musicConfig.volume;
+        bgmVolumeVal.textContent = `${musicConfig.volume}%`;
+        ytUrlNormalInput.value = `https://www.youtube.com/watch?v=${musicConfig.tracks.normal}`;
+        ytUrlTenseInput.value = `https://www.youtube.com/watch?v=${musicConfig.tracks.tense}`;
+        ytUrlLotteryInput.value = `https://www.youtube.com/watch?v=${musicConfig.tracks.lottery}`;
+        updateBgmUI();
+      }
+
+      bgmToggle.addEventListener("click", (e) => {
+        e.stopPropagation();
+        ensureAudioContext();
+        if (!bgmUnlocked) {
+          bgmUnlocked = true;
+          bgmEnabled = true;
+          syncBgmPlayback(false);
+        } else {
+          bgmEnabled = !bgmEnabled;
+          if (bgmEnabled) {
+            syncBgmPlayback(false);
+          } else {
+            stopAllBgm();
+          }
+        }
+        playKeyClick(3);
+      });
+
+      // Automatically unlock BGM on first click or keypress anywhere (if teacher hasn't muted it)
+      document.addEventListener("pointerdown", () => {
+        if (!bgmUnlocked && bgmEnabled && !timerState.exploded) {
+          unlockAndStartBgm();
+        }
+      }, { passive: true });
+
+      bgmVolumeSlider.addEventListener("input", () => {
+        musicConfig.volume = Math.max(0, Math.min(100, Number(bgmVolumeSlider.value) || 0));
+        bgmVolumeVal.textContent = `${musicConfig.volume}%`;
+        saveMusicSettings();
+        if (ytPlayer && typeof ytPlayer.setVolume === "function") {
+          try { ytPlayer.setVolume(musicConfig.volume); } catch (_) {}
+        }
+      });
+
+      musicApplyBtn.addEventListener("click", () => {
+        const nId = parseYouTubeId(ytUrlNormalInput.value) || DEFAULT_YT_TRACKS.normal;
+        const tId = parseYouTubeId(ytUrlTenseInput.value) || DEFAULT_YT_TRACKS.tense;
+        const lId = parseYouTubeId(ytUrlLotteryInput.value) || DEFAULT_YT_TRACKS.lottery;
+        musicConfig.tracks = { normal: nId, tense: tId, lottery: lId };
+        ytFailedTracks = {};
+        loadedYtTrackKey = null;
+        trackResumePositions = { normal: 0, tense: 0, lottery: 0 };
+        synthResumeSteps = { normal: 0, tense: 0, lottery: 0 };
+        saveMusicSettings();
+        populateMusicModalInputs();
+        bgmUnlocked = true;
+        if (bgmEnabled) syncBgmPlayback(true);
+        playKeyClick(5);
+      });
+
+      musicRestoreBtn.addEventListener("click", () => {
+        musicConfig.tracks = { ...DEFAULT_YT_TRACKS };
+        musicConfig.volume = 55;
+        ytFailedTracks = {};
+        loadedYtTrackKey = null;
+        trackResumePositions = { normal: 0, tense: 0, lottery: 0 };
+        synthResumeSteps = { normal: 0, tense: 0, lottery: 0 };
+        saveMusicSettings();
+        populateMusicModalInputs();
+        if (bgmEnabled && bgmUnlocked) syncBgmPlayback(true);
+        playKeyClick(4);
+      });
+
+      // Teacher Modal Controls
+      teacherBtn.addEventListener("click", () => {
+        updatePoolUI();
+        updateTimerControlsUI();
+        populateMusicModalInputs();
+        teacherModal.classList.add("open");
+      });
+      modalClose.addEventListener("click", () => teacherModal.classList.remove("open"));
+      closeModalBtn.addEventListener("click", () => teacherModal.classList.remove("open"));
+      teacherModal.addEventListener("click", (e) => {
+        if (e.target === teacherModal) teacherModal.classList.remove("open");
+      });
+
+      // Teacher Timer Controls
+      function applyCustomDuration() {
+        const mins = Math.max(
+          MIN_DURATION_MIN,
+          Math.min(MAX_DURATION_MIN, Math.floor(Number(timerMinutesInput.value) || DEFAULT_DURATION_MIN))
+        );
+        timerMinutesInput.value = mins;
+        timerState.durationMs = mins * 60 * 1000;
+        setTimerToMs(timerState.durationMs, true);
+        playKeyClick(5);
+      }
+
+      timerMinMinus.addEventListener("click", () => {
+        const cur = Math.floor(Number(timerMinutesInput.value) || getConfiguredMinutes());
+        timerMinutesInput.value = Math.max(MIN_DURATION_MIN, cur - 1);
+        playKeyClick(-1);
+      });
+
+      timerMinPlus.addEventListener("click", () => {
+        const cur = Math.floor(Number(timerMinutesInput.value) || getConfiguredMinutes());
+        timerMinutesInput.value = Math.min(MAX_DURATION_MIN, cur + 1);
+        playKeyClick(2);
+      });
+
+      timerMinutesInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          applyCustomDuration();
+        }
+      });
+
+      timerApplyBtn.addEventListener("click", () => {
+        applyCustomDuration();
+        teacherModal.classList.remove("open");
+      });
+
+      timerToggleBtn.addEventListener("click", () => {
+        if (timerState.exploded) return;
+        timerState.running = !timerState.running;
+        timerState.lastTickAt = Date.now();
+        saveTimerState();
+        renderTimerDisplay(false);
+        updateTimerControlsUI();
+        playKeyClick(3);
+      });
+
+      timerResetBtn.addEventListener("click", () => {
+        setTimerToMs(timerState.durationMs || TOTAL_TIME_MS, true);
+        switchToLockScreen();
+        teacherModal.classList.remove("open");
+        playKeyClick(6);
+      });
+
+      explosionResetBtn.addEventListener("click", () => {
+        setTimerToMs(timerState.durationMs || TOTAL_TIME_MS, true);
+        switchToLockScreen();
+        playKeyClick(6);
+      });
+
+      test5mBtn.addEventListener("click", () => {
+        setTimerToMs(WARN5_MS + 2200, true); // 05:02 -> crosses into 05:00 in 2s
+        teacherModal.classList.remove("open");
+      });
+
+      test3mBtn.addEventListener("click", () => {
+        setTimerToMs(WARN3_MS + 2200, true); // 03:02 -> crosses into 03:00 in 2s
+        teacherModal.classList.remove("open");
+      });
+
+      testBoomBtn.addEventListener("click", () => {
+        setTimerToMs(5200, true); // 00:05 -> final countdown tremor + BOOM!
+        teacherModal.classList.remove("open");
+      });
+
+      modeLimitedBtn.addEventListener("click", () => {
+        state.mode = "limited";
+        saveState();
+        updatePoolUI();
+        if (currentScreen === "lottery" && !hasDrawnThisTurn) resetLotteryVisuals();
+      });
+
+      modeWeightedBtn.addEventListener("click", () => {
+        state.mode = "weighted";
+        saveState();
+        updatePoolUI();
+        if (currentScreen === "lottery" && !hasDrawnThisTurn) resetLotteryVisuals();
+      });
+
+      addPrizeBtn.addEventListener("click", addNewPrize);
+
+      resetPoolBtn.addEventListener("click", () => {
+        refillPool();
+        playKeyClick(6);
+      });
+
+      restoreDefaultsBtn.addEventListener("click", () => {
+        restoreDefaultPrizes();
+        playKeyClick(5);
+      });
+
+      // Initial Setup
+      updatePoolUI();
+      updatePinDots(false);
+      updateTimerControlsUI();
+      populateMusicModalInputs();
+      initYouTubeMusicEngine();
+
+      if (timerState.exploded || timerState.remainingMs <= 0) {
+        triggerExplosion(false);
+      } else {
+        const startPhase = timerState.remainingMs <= WARN3_MS
+          ? "warn3"
+          : (timerState.remainingMs <= WARN5_MS ? "warn5" : "normal");
+        applyTimerPhase(startPhase, false);
+        renderTimerDisplay(false);
+      }
+
+      setInterval(tickCountdown, 120);
+
+      window.addEventListener("load", () => {
+        if (!timerState.exploded) {
+          pinInput.focus();
+        }
+      });
+    })();
+  </script>
+  <div class="maker-watermark" aria-hidden="true">made by 佳蓁老師</div>
+</body>
+</html>
