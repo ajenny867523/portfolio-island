@@ -254,6 +254,7 @@ export class IslandWorld {
     this.dirLight.shadow.camera.near = 5;
     this.dirLight.shadow.camera.far = 95;
     this.dirLight.shadow.bias = -0.0005;
+    this.dirLight.shadow.normalBias = 0.045;
     this.scene.add(this.dirLight);
   }
 

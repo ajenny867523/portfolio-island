@@ -253,9 +253,9 @@ export function createChibiCharacter(options: {
   head.position.y = 1.3;
   bodyGroup.add(head);
 
-  // Hair cap
-  const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.22, 0.56), hairMat);
-  hairTop.position.set(0, 1.52, -0.02);
+  // Hair cap (front face sits cleanly at +0.29 > head's +0.26 so bangs NEVER Z-fight with forehead!)
+  const hairTop = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.22, 0.59), hairMat);
+  hairTop.position.set(0, 1.52, -0.005);
   const hairBack = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.42, 0.16), hairMat);
   hairBack.position.set(0, 1.32, -0.23);
   bodyGroup.add(hairTop, hairBack);
@@ -283,7 +283,7 @@ export function createChibiCharacter(options: {
     bodyGroup.add(hatCrown, visor);
   }
 
-  enableShadows(group, true, true);
+  enableShadows(group, true, false);
   return { group, leftLeg, rightLeg, leftArm, rightArm, bodyGroup };
 }
 
@@ -513,7 +513,9 @@ export function createCustomPochaccoRig(
       url,
       (gltf) => {
         const root = gltf.scene;
-        enableShadows(root, true, true);
+        // Cast crisp shadows onto islands & bridges while keeping Pochacco's snow-white curved fur
+        // 100% silky smooth with zero self-shadow acne banding!
+        enableShadows(root, true, false);
 
         // Compute LOCAL-space bounding box BEFORE attaching to positioned scene hierarchy
         // so feet (standing) and bottom/paws (sitting) rest flush on y = 0!
