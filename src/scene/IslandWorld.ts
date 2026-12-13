@@ -511,9 +511,13 @@ export class IslandWorld {
     this.cameraLerpProgress = 0;
     this.cameraLerpSpeed = 2.6;
     this.cameraLerpMaxDuration = 2.4;
-    this.activeFollowOffset.copy(this.greetingOffset);
+    // Slightly pull back on narrow portrait phones so Pochacco & the greeting bubble frame cleanly together!
+    const w = this.container.clientWidth || window.innerWidth;
+    const h = this.container.clientHeight || window.innerHeight;
+    const portraitScale = w / Math.max(1, h) < 0.75 ? 1.25 : 1;
+    this.activeFollowOffset.copy(this.greetingOffset).multiplyScalar(portraitScale);
     this.desiredTarget.set(this.playerPos.x, this.playerPos.y + 0.9, this.playerPos.z);
-    this.desiredOffset.copy(this.greetingOffset);
+    this.desiredOffset.copy(this.activeFollowOffset);
     this.greetingWaveTimer = 4.0;
     this.callbacks.onCameraModeChange('follow');
   }
@@ -1108,9 +1112,13 @@ export class IslandWorld {
       const visible = this.tempVec.z < 1 && this.tempVec.z > -1;
       const rawX = (this.tempVec.x * 0.5 + 0.5) * width;
       const rawY = (-this.tempVec.y * 0.5 + 0.5) * height;
-      const padX = Math.min(150, width * 0.28);
+      // Keep the entire bubble (up to 290px wide, ~185px tall growing upward from anchor) cleanly inside viewport!
+      const isPhone = width < 640;
+      const padX = Math.min(width * 0.5, isPhone ? 156 : 165);
+      const minY = isPhone ? 265 : 225;
+      const maxY = height - (isPhone ? 195 : 175);
       const x = Math.max(padX, Math.min(width - padX, rawX));
-      const y = Math.max(108, Math.min(height - 170, rawY));
+      const y = Math.max(minY, Math.min(maxY, rawY));
       this.callbacks.onUpdatePlayerAnchor({ x, y, visible });
     }
   }

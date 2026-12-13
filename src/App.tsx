@@ -137,12 +137,16 @@ export const App: React.FC = () => {
     window.addEventListener('keydown', onFirstGesture, { passive: true });
     window.addEventListener('wheel', onFirstGesture, { passive: true });
     window.addEventListener('touchstart', onFirstGesture, { passive: true });
+    window.addEventListener('touchend', onFirstGesture, { passive: true });
+    window.addEventListener('click', onFirstGesture, { passive: true });
     return () => {
       unsub();
       window.removeEventListener('pointerdown', onFirstGesture);
       window.removeEventListener('keydown', onFirstGesture);
       window.removeEventListener('wheel', onFirstGesture);
       window.removeEventListener('touchstart', onFirstGesture);
+      window.removeEventListener('touchend', onFirstGesture);
+      window.removeEventListener('click', onFirstGesture);
     };
   }, []);
 
