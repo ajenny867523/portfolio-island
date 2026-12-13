@@ -638,18 +638,18 @@ export function createLandmark(
   const darkMat = flatMat(0x2d3542, 0.55, 0.25);
 
   if (style === 'hub') {
-    // Two cozy market/expo pavilions with striped roofs + central fountain emblem (matching the reference central island!)
+    // Two cozy market/expo pavilions framing a wide central boulevard straight to the North bridge!
     const makePavilion = (colorHex: number, posX: number, posZ: number, rotY: number) => {
       const p = new THREE.Group();
-      const base = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.82, 1.3), creamMat);
+      const base = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.82, 1.18), creamMat);
       base.position.y = 0.41;
-      const counter = new THREE.Mesh(new THREE.BoxGeometry(1.78, 0.14, 1.38), woodMat);
+      const counter = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.14, 1.26), woodMat);
       counter.position.y = 0.85;
       p.add(base, counter);
 
       // 4 corner posts
-      for (const sx of [-0.72, 0.72]) {
-        for (const sz of [-0.52, 0.52]) {
+      for (const sx of [-0.64, 0.64]) {
+        for (const sz of [-0.47, 0.47]) {
           const post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 1.0, 6), woodMat);
           post.position.set(sx, 1.35, sz);
           p.add(post);
@@ -657,10 +657,10 @@ export function createLandmark(
       }
 
       // Striped pyramid/gable roof
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(1.38, 0.78, 4), flatMat(colorHex, 0.78));
-      roof.position.y = 2.18;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(1.26, 0.76, 4), flatMat(colorHex, 0.78));
+      roof.position.y = 2.16;
       roof.rotation.y = Math.PI / 4;
-      const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(1.94, 0.16, 1.56), creamMat);
+      const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.16, 1.42), creamMat);
       roofTrim.position.y = 1.82;
       p.add(roof, roofTrim);
 
@@ -671,7 +671,7 @@ export function createLandmark(
         emissiveIntensity: 0.25,
       });
       const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), lanternMat);
-      lantern.position.set(0, 1.55, 0.52);
+      lantern.position.set(0, 1.55, 0.48);
       p.add(lantern);
       nightLights.push({
         bulbMaterial: lanternMat,
@@ -685,10 +685,10 @@ export function createLandmark(
       return p;
     };
 
-    g.add(makePavilion(0xe36255, -1.35, -0.75, 0.22));
-    g.add(makePavilion(0x3b9b90, 1.35, -0.75, -0.22));
+    g.add(makePavilion(0xe36255, -2.15, -0.85, 0.28));
+    g.add(makePavilion(0x3b9b90, 2.15, -0.85, -0.28));
 
-    // Central compass stone plaza medallion
+    // Central compass stone plaza medallion (flat & walkable!)
     const medallion = new THREE.Mesh(
       new THREE.CylinderGeometry(1.25, 1.32, 0.08, 6),
       flatMat(0xefe5d0, 0.9)
@@ -701,7 +701,7 @@ export function createLandmark(
     innerStar.position.set(0, 0.055, 1.05);
     g.add(medallion, innerStar);
 
-    // Floating golden crown crystal gently bobbing above center
+    // Floating golden crown crystal pillar placed neatly on the SW plaza flank so the North boulevard stays wide open!
     const gemMat = new THREE.MeshStandardMaterial({
       color: 0xffd166,
       emissive: 0xffb703,
@@ -711,9 +711,9 @@ export function createLandmark(
       flatShading: true,
     });
     const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.36, 0), gemMat);
-    gem.position.set(0, 2.55, -1.65);
+    gem.position.set(-2.35, 2.55, 1.65);
     const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.38, 1.7, 6), creamMat);
-    pillar.position.set(0, 0.85, -1.65);
+    pillar.position.set(-2.35, 0.85, 1.65);
     g.add(pillar, gem);
 
     animatedItems.push({
@@ -842,11 +842,11 @@ export function createLandmark(
     treeGroup.position.set(0, 0, -1.0);
     g.add(treeGroup);
 
-    // 3 cute wrapped Christmas gift boxes at the base
+    // 3 cute wrapped Christmas gift boxes tucked neatly around the tree base
     const giftSpecs: [number, number, number, number, number][] = [
-      [-1.05, 0.28, 0.05, 0xe11d48, 0xfde047],
-      [1.0, 0.24, 0.12, 0x2563eb, 0xffffff],
-      [0.18, 0.22, 0.38, 0x10b981, 0xf43f5e],
+      [-0.95, 0.26, -0.25, 0xe11d48, 0xfde047],
+      [0.92, 0.24, -0.2, 0x2563eb, 0xffffff],
+      [0.14, 0.22, -0.02, 0x10b981, 0xf43f5e],
     ];
     for (const [gx, gy, gz, boxCol, ribCol] of giftSpecs) {
       const gift = new THREE.Group();
@@ -914,11 +914,11 @@ export function createLandmark(
       nightLightIntensity: 0,
     });
 
-    // 3 Recycling Bins (資源回收藍 / 廚餘綠 / 一般垃圾灰)
+    // 3 Recycling Bins tucked neatly around the Earth plinth
     const bins: [number, number, number][] = [
-      [-1.15, 0.05, 0x2563eb],
-      [1.15, 0.05, 0x16a34a],
-      [0.0, 0.38, 0x64748b],
+      [-0.98, -0.24, 0x2563eb],
+      [0.98, -0.24, 0x16a34a],
+      [0.0, 0.02, 0x64748b],
     ];
     for (const [bx, bz, col] of bins) {
       const bin = new THREE.Group();
@@ -956,14 +956,14 @@ export function createLandmark(
       g.add(blk);
     }
 
-    // Open Storybook desk in front of blocks
-    const bookBase = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.14, 1.05), flatMat(0x2563eb, 0.7));
-    bookBase.position.set(0.05, 0.12, 0.05);
-    const leftPage = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.94), creamMat);
-    leftPage.position.set(-0.34, 0.22, 0.05);
+    // Open Storybook desk neatly in front of blocks
+    const bookBase = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.14, 0.95), flatMat(0x2563eb, 0.7));
+    bookBase.position.set(0.05, 0.12, -0.18);
+    const leftPage = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.86), creamMat);
+    leftPage.position.set(-0.33, 0.22, -0.18);
     leftPage.rotation.z = 0.14;
-    const rightPage = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.12, 0.94), creamMat);
-    rightPage.position.set(0.44, 0.22, 0.05);
+    const rightPage = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.12, 0.86), creamMat);
+    rightPage.position.set(0.43, 0.22, -0.18);
     rightPage.rotation.z = -0.14;
     g.add(bookBase, leftPage, rightPage);
 
@@ -1418,16 +1418,22 @@ export function createHexIsland(
     group.add(stone);
   }
 
-  // 4. Perimeter Trees (placed on the sides/back of the island so they never block bridge entrances!)
+  // 4. Perimeter Trees (placed on the sides/back of the island and automatically kept clear of bridges!)
   const treeCount = node.isHub ? 5 : 4;
   const treePreference = node.work.treeStyle || 'mixed';
   for (let t = 0; t < treeCount; t++) {
     // Cluster trees along the outer-back arc relative to facingAngle
     const spread = Math.PI * 1.25;
     const baseAngle = node.facingAngle + Math.PI - spread / 2 + (t / Math.max(1, treeCount - 1)) * spread;
-    const dist = r * (0.64 + rand() * 0.14);
+    const dist = r * (0.72 + rand() * 0.1);
     const tx = Math.sin(baseAngle) * dist;
     const tz = Math.cos(baseAngle) * dist;
+
+    // Skip any tree too close to a connected bridge entrance so paths stay spacious!
+    const worldTx = node.x + tx;
+    const worldTz = node.z + tz;
+    const nearBridge = node.bridgeAnchors.some((b) => Math.hypot(worldTx - b.x, worldTz - b.z) < 1.9);
+    if (nearBridge) continue;
 
     let style: 'pine' | 'round' | 'sakura';
     if (treePreference === 'mixed') {
@@ -1458,13 +1464,12 @@ export function createHexIsland(
     group.add(flower);
   }
 
-  // 6. Vintage Streetlamp (glows warmly in Night Mode!)
-  const lampAngle = node.facingAngle + 0.85;
+  // 6. Vintage Streetlamp (positioned cleanly on bridge-free flank from layout single-source-of-truth!)
   const lamp = createStreetLamp(nightLights, true);
-  lamp.position.set(Math.sin(lampAngle) * (r * 0.68), ISLAND_TOP_Y, Math.cos(lampAngle) * (r * 0.68));
+  lamp.position.set(node.lampX - node.x, ISLAND_TOP_Y, node.lampZ - node.z);
   group.add(lamp);
 
-  // 7. Friendly Island Guide NPC standing near the landmark (waving gently!)
+  // 7. Friendly Island Guide NPC standing neatly on the bridge-free side flank beside the landmark!
   const npcShirtColors = [0xf59e0b, 0x8b5cf6, 0x10b981, 0x3b82f6, 0xf43f5e, 0x06b6d4, 0xea580c];
   const npc = createChibiCharacter({
     shirtColor: npcShirtColors[node.index % npcShirtColors.length],
@@ -1472,13 +1477,8 @@ export function createHexIsland(
     hairColor: node.index % 2 === 0 ? 0x3b2f2f : 0x5c4033,
     hasBackpack: false,
   });
-  const npcAngle = node.facingAngle - 0.68;
-  npc.group.position.set(
-    Math.sin(npcAngle) * (r * 0.44),
-    ISLAND_TOP_Y,
-    Math.cos(npcAngle) * (r * 0.44)
-  );
-  npc.group.rotation.y = node.facingAngle;
+  npc.group.position.set(node.npcX - node.x, ISLAND_TOP_Y, node.npcZ - node.z);
+  npc.group.rotation.y = node.npcFacing;
   npc.group.scale.setScalar(0.86);
   group.add(npc.group);
 

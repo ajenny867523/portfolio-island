@@ -16,6 +16,8 @@ import {
   computePathToIsland,
   findNearestIslandIndex,
   ISLAND_TOP_Y,
+  resolveObstacleCollision,
+  resolveSmoothWalkStep,
   sampleWalkableSurface,
   Waypoint,
 } from './layout';
@@ -30,12 +32,22 @@ export interface LabelProjection {
   visible: boolean;
 }
 
+export interface PlayerScreenAnchor {
+  x: number;
+  y: number;
+  visible: boolean;
+}
+
 export interface IslandWorldCallbacks {
   onActiveIslandChange: (index: number) => void;
   onCameraModeChange: (mode: CameraMode) => void;
   onIslandClick: (index: number, isAlreadyHere: boolean) => void;
   onArriveIsland: (index: number) => void;
   onUpdateLabels: (projections: LabelProjection[]) => void;
+  onUpdatePlayerAnchor?: (anchor: PlayerScreenAnchor) => void;
+  onUserSceneInteraction?: () => void;
+  onPlayerClick?: () => void;
+  onIdleInviteChange?: (inviting: boolean) => void;
 }
 
 export class IslandWorld {
@@ -127,6 +139,8 @@ export class IslandWorld {
   private isSittingPose = true;
   private poseBounceTimer = 0;
   private poseBounceDir: 'sit' | 'stand' = 'sit';
+  private greetingWaveTimer = 0;
+  private isIdleInviting = false;
   private waypoints: Waypoint[] = [];
   private walkTargetIslandIndex: number | null = null;
   private currentIslandIndex = 0;
@@ -138,7 +152,11 @@ export class IslandWorld {
   private desiredOffset = new THREE.Vector3(0, 32, 36);
   private isTransitioningCamera = false;
   private cameraLerpProgress = 0;
+  private cameraLerpSpeed = 4.2;
+  private cameraLerpMaxDuration = 1.5;
   private followOffset = new THREE.Vector3(9.5, 11.5, 11.5);
+  private greetingOffset = new THREE.Vector3(2.8, 4.6, 8.0);
+  private activeFollowOffset = new THREE.Vector3(9.5, 11.5, 11.5);
   private overviewOffset = new THREE.Vector3(0, 32, 36);
   private overviewTarget = new THREE.Vector3(0, 0.8, 3.2);
 
@@ -370,6 +388,9 @@ export class IslandWorld {
     const key = e.key.toLowerCase();
     if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(key)) {
       this.keys.add(key);
+      this.greetingWaveTimer = 0;
+      this.activeFollowOffset.copy(this.followOffset);
+      this.callbacks.onUserSceneInteraction?.();
       // Cancel auto-walk immediately for responsive manual exploration
       if (this.waypoints.length > 0) {
         this.waypoints = [];
@@ -387,18 +408,37 @@ export class IslandWorld {
 
   private handlePointerDown = (e: PointerEvent) => {
     this.pointerDownPos = { x: e.clientX, y: e.clientY };
+    // Cancel camera glide immediately when the user takes manual orbit/zoom control
+    this.isTransitioningCamera = false;
+    this.callbacks.onUserSceneInteraction?.();
   };
+
+  private getActivePlayerHitTarget(): THREE.Object3D {
+    if (this.isSittingPose && this.player.sitPose?.loaded) {
+      return this.player.sitPose.container;
+    }
+    if (this.player.standPose?.loaded) {
+      return this.player.standPose.container;
+    }
+    return this.player.group;
+  }
 
   private handlePointerMove = (e: PointerEvent) => {
     const rect = this.renderer.domElement.getBoundingClientRect();
     this.pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     this.raycaster.setFromCamera(this.pointer, this.camera);
+    const playerHits = this.raycaster.intersectObject(this.getActivePlayerHitTarget(), true);
+    if (playerHits.length > 0) {
+      this.renderer.domElement.style.cursor = 'pointer';
+      return;
+    }
     const hits = this.raycaster.intersectObjects(this.islandHitTargets, false);
     this.renderer.domElement.style.cursor = hits.length > 0 ? 'pointer' : 'grab';
   };
 
   private handlePointerUp = (e: PointerEvent) => {
+    if (this.modalOpen) return;
     const moveDist = Math.hypot(
       e.clientX - this.pointerDownPos.x,
       e.clientY - this.pointerDownPos.y
@@ -411,6 +451,15 @@ export class IslandWorld {
     this.pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
 
     this.raycaster.setFromCamera(this.pointer, this.camera);
+
+    // Clicking directly on 帕恰恰 opens Jenny's friendly contact bubble!
+    const playerHits = this.raycaster.intersectObject(this.getActivePlayerHitTarget(), true);
+    if (playerHits.length > 0) {
+      this.triggerContactWave();
+      this.callbacks.onPlayerClick?.();
+      return;
+    }
+
     const hits = this.raycaster.intersectObjects(this.islandHitTargets, false);
     if (hits.length > 0) {
       const idx = hits[0].object.userData.islandIndex as number;
@@ -434,22 +483,70 @@ export class IslandWorld {
     this.targetMood = mood;
   }
 
-  public setCameraMode(mode: CameraMode) {
+  public setCameraMode(mode: CameraMode, cinematic = false) {
     this.cameraMode = mode;
     this.isTransitioningCamera = true;
     this.cameraLerpProgress = 0;
+    this.cameraLerpSpeed = cinematic ? 2.4 : 4.2;
+    this.cameraLerpMaxDuration = cinematic ? 2.4 : 1.5;
     if (mode === 'overview') {
+      this.greetingWaveTimer = 0;
       this.desiredTarget.copy(this.overviewTarget);
       this.desiredOffset.copy(this.overviewOffset);
     } else {
-      this.desiredTarget.set(this.playerPos.x, this.playerPos.y + 0.8, this.playerPos.z);
+      this.activeFollowOffset.copy(this.followOffset);
+      this.desiredTarget.set(this.playerPos.x, this.playerPos.y + 0.85, this.playerPos.z);
       this.desiredOffset.copy(this.followOffset);
     }
     this.callbacks.onCameraModeChange(mode);
   }
 
+  /**
+   * Cinematic opening close-up: glides smoothly from full-archipelago overview right into
+   * a cozy front-facing close-up of Pochacco (Jenny) and plays a cheerful welcome wave!
+   */
+  public focusGreetingPochacco() {
+    this.cameraMode = 'follow';
+    this.isTransitioningCamera = true;
+    this.cameraLerpProgress = 0;
+    this.cameraLerpSpeed = 2.6;
+    this.cameraLerpMaxDuration = 2.4;
+    this.activeFollowOffset.copy(this.greetingOffset);
+    this.desiredTarget.set(this.playerPos.x, this.playerPos.y + 0.9, this.playerPos.z);
+    this.desiredOffset.copy(this.greetingOffset);
+    this.greetingWaveTimer = 4.0;
+    this.callbacks.onCameraModeChange('follow');
+  }
+
+  /** Play a cheerful wave & face the camera when a visitor clicks directly on 帕恰恰! */
+  public triggerContactWave() {
+    this.greetingWaveTimer = 2.4;
+    if (this.isIdleInviting) {
+      this.isIdleInviting = false;
+      this.callbacks.onIdleInviteChange?.(false);
+    }
+    // If clicked from panoramic overview, smoothly glide closer so the contact bubble is crisp and cozy!
+    if (this.cameraMode === 'overview') {
+      this.cameraMode = 'follow';
+      this.isTransitioningCamera = true;
+      this.cameraLerpProgress = 0;
+      this.cameraLerpSpeed = 3.2;
+      this.cameraLerpMaxDuration = 1.8;
+      this.activeFollowOffset.copy(this.greetingOffset);
+      this.desiredTarget.set(this.playerPos.x, this.playerPos.y + 0.9, this.playerPos.z);
+      this.desiredOffset.copy(this.greetingOffset);
+      this.callbacks.onCameraModeChange('follow');
+    }
+  }
+
+  public isWalking(): boolean {
+    return this.waypoints.length > 0 || this.keys.size > 0;
+  }
+
   public walkToIsland(targetIndex: number) {
     if (targetIndex < 0 || targetIndex >= this.layout.nodes.length) return;
+    this.greetingWaveTimer = 0;
+    this.activeFollowOffset.copy(this.followOffset);
     const path = computePathToIsland(
       this.layout,
       this.playerPos.x,
@@ -465,6 +562,12 @@ export class IslandWorld {
     // Smoothly zoom in to follow character on their cozy bridge stroll!
     if (this.cameraMode === 'overview') {
       this.setCameraMode('follow');
+    } else {
+      // Ease gently back to normal exploration follow distance if coming out of close-up greeting
+      this.isTransitioningCamera = true;
+      this.cameraLerpProgress = 0;
+      this.cameraLerpSpeed = 3.2;
+      this.cameraLerpMaxDuration = 1.4;
     }
   }
 
@@ -565,34 +668,41 @@ export class IslandWorld {
       const candX = this.playerPos.x + stepX;
       const candZ = this.playerPos.z + stepZ;
 
-      // Try full step, then axis-sliding along edges so walking near hex rims & bridge rails feels silky
-      let sample = sampleWalkableSurface(this.layout, candX, candZ);
-      let nextX = candX;
-      let nextZ = candZ;
-      if (!sample.walkable) {
-        const slideX = sampleWalkableSurface(this.layout, candX, this.playerPos.z);
-        const slideZ = sampleWalkableSurface(this.layout, this.playerPos.x, candZ);
-        if (slideX.walkable) {
-          sample = slideX;
-          nextX = candX;
-          nextZ = this.playerPos.z;
-        } else if (slideZ.walkable) {
-          sample = slideZ;
-          nextX = this.playerPos.x;
-          nextZ = candZ;
+      // Smoothly project movement along bridge tangents, slanted hex rims, and circular obstacles
+      // so sliding along wooden railings or island edges glides like butter with ZERO jitter!
+      const best = resolveSmoothWalkStep(
+        this.layout,
+        this.playerPos.x,
+        this.playerPos.z,
+        candX,
+        candZ
+      );
+
+      if (best.sample.walkable) {
+        const movedDx = best.x - this.playerPos.x;
+        const movedDz = best.z - this.playerPos.z;
+        const movedDist = Math.hypot(movedDx, movedDz);
+
+        this.playerPos.x = best.x;
+        this.playerPos.z = best.z;
+        this.playerPos.y = THREE.MathUtils.lerp(
+          this.playerPos.y,
+          best.sample.y,
+          Math.min(1, dt * 16)
+        );
+        // Only steer yaw from actual slide displacement when genuinely advancing (prevents micro-shuddering!)
+        if (movedDist > 0.012) {
+          moveAngle = Math.atan2(movedDx, movedDz);
+          isMoving = true;
+        } else {
+          // Blocked straight head-on: stay calmly facing input direction without jittering
+          moveAngle = Math.atan2(moveDir.x, moveDir.z);
+          isMoving = false;
         }
-      }
 
-      if (sample.walkable) {
-        this.playerPos.x = nextX;
-        this.playerPos.z = nextZ;
-        this.playerPos.y = THREE.MathUtils.lerp(this.playerPos.y, sample.y, Math.min(1, dt * 16));
-        moveAngle = Math.atan2(moveDir.x, moveDir.z);
-        isMoving = true;
-
-        if (sample.islandIndex !== null && sample.islandIndex !== this.currentIslandIndex) {
-          this.currentIslandIndex = sample.islandIndex;
-          this.callbacks.onActiveIslandChange(sample.islandIndex);
+        if (best.sample.islandIndex !== null && best.sample.islandIndex !== this.currentIslandIndex) {
+          this.currentIslandIndex = best.sample.islandIndex;
+          this.callbacks.onActiveIslandChange(best.sample.islandIndex);
         }
       }
     } else if (this.waypoints.length > 0) {
@@ -622,10 +732,22 @@ export class IslandWorld {
         }
       } else {
         const ratio = step / horizDist;
-        this.playerPos.x += dx * ratio;
-        this.playerPos.z += dz * ratio;
+        let nextX = this.playerPos.x + dx * ratio;
+        let nextZ = this.playerPos.z + dz * ratio;
+        // On island decks (not mid-bridge), keep auto-walk gliding outside any obstacle edge
+        if (wp.islandIndex !== null && Math.abs(this.playerPos.y - ISLAND_TOP_Y) < 0.25) {
+          const pushed = resolveObstacleCollision(this.layout, nextX, nextZ);
+          if (sampleWalkableSurface(this.layout, pushed.x, pushed.z).walkable) {
+            nextX = pushed.x;
+            nextZ = pushed.z;
+          }
+        }
+        const actualDx = nextX - this.playerPos.x;
+        const actualDz = nextZ - this.playerPos.z;
+        this.playerPos.x = nextX;
+        this.playerPos.z = nextZ;
         this.playerPos.y = THREE.MathUtils.lerp(this.playerPos.y, wp.y, Math.min(1, dt * 12));
-        moveAngle = Math.atan2(dx, dz);
+        moveAngle = Math.hypot(actualDx, actualDz) > 0.001 ? Math.atan2(actualDx, actualDz) : Math.atan2(dx, dz);
         isMoving = true;
       }
 
@@ -639,6 +761,12 @@ export class IslandWorld {
       ) {
         this.currentIslandIndex = nearest;
         this.callbacks.onActiveIslandChange(nearest);
+      }
+    } else {
+      // Even when idle/stopped, continuously settle Y onto the exact ground/bridge surface so Pochacco NEVER floats!
+      const ground = sampleWalkableSurface(this.layout, this.playerPos.x, this.playerPos.z);
+      if (ground.walkable) {
+        this.playerPos.y = THREE.MathUtils.lerp(this.playerPos.y, ground.y, Math.min(1, dt * 18));
       }
     }
 
@@ -657,6 +785,10 @@ export class IslandWorld {
     const sitPose = this.player.sitPose;
 
     if (isMoving) {
+      if (this.isIdleInviting) {
+        this.isIdleInviting = false;
+        this.callbacks.onIdleInviteChange?.(false);
+      }
       let diff = moveAngle - this.playerYaw;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
@@ -682,6 +814,8 @@ export class IslandWorld {
       this.player.rightLeg.rotation.x = -swing * legAmp;
       this.player.leftArm.rotation.x = -swing * armAmp;
       this.player.rightArm.rotation.x = swing * armAmp;
+      this.player.leftArm.rotation.z = THREE.MathUtils.lerp(this.player.leftArm.rotation.z, 0, dt * 14);
+      this.player.rightArm.rotation.z = THREE.MathUtils.lerp(this.player.rightArm.rotation.z, 0, dt * 14);
       this.player.bodyGroup.position.y = Math.abs(Math.cos(this.walkCycle)) * 0.16;
       this.player.bodyGroup.rotation.z = swing * 0.075;
 
@@ -694,14 +828,79 @@ export class IslandWorld {
       if (this.player.tail) {
         this.player.tail.rotation.y = Math.sin(elapsed * 16) * 0.58;
       }
+    } else if (this.greetingWaveTimer > 0) {
+      // Cheerful standing welcome wave when greeting visitors!
+      this.greetingWaveTimer = Math.max(0, this.greetingWaveTimer - dt);
+      this.idleSeconds = 0;
+      if (this.isSittingPose) {
+        this.isSittingPose = false;
+        this.poseBounceTimer = 0.28;
+        this.poseBounceDir = 'stand';
+      }
+
+      if (standPose && sitPose) {
+        standPose.container.visible = standPose.loaded || !sitPose.loaded;
+        sitPose.container.visible = !standPose.container.visible;
+      }
+
+      // Gently turn toward the front greeting camera
+      const greetYaw = 0.28;
+      let diff = greetYaw - this.playerYaw;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      this.playerYaw += diff * Math.min(1, dt * 8);
+
+      // Stand tall with a joyful bouncy hop & enthusiastic right-side arm wave!
+      this.player.leftLeg.rotation.x = THREE.MathUtils.lerp(this.player.leftLeg.rotation.x, 0, dt * 10);
+      this.player.rightLeg.rotation.x = THREE.MathUtils.lerp(this.player.rightLeg.rotation.x, 0, dt * 10);
+      this.player.bodyGroup.position.y = Math.abs(Math.sin(elapsed * 5.8)) * 0.13;
+      this.player.bodyGroup.rotation.z = Math.sin(elapsed * 5.8) * 0.06;
+
+      // Raise Pochacco's left arm (+X, viewer's right) high and wave back & forth happily!
+      const waveAngle = 1.95 + Math.sin(elapsed * 11.5) * 0.38;
+      this.player.leftArm.rotation.z = THREE.MathUtils.lerp(this.player.leftArm.rotation.z, waveAngle, dt * 12);
+      this.player.leftArm.rotation.x = THREE.MathUtils.lerp(this.player.leftArm.rotation.x, -0.35, dt * 12);
+      this.player.rightArm.rotation.z = THREE.MathUtils.lerp(this.player.rightArm.rotation.z, -0.25, dt * 10);
+      this.player.rightArm.rotation.x = THREE.MathUtils.lerp(this.player.rightArm.rotation.x, 0, dt * 10);
+
+      // Happy floppy ear perk & excited puppy tail wag
+      if (this.player.leftEar && this.player.rightEar) {
+        const earJoy = 0.14 + Math.abs(Math.sin(elapsed * 5.8)) * 0.2;
+        this.player.leftEar.rotation.z = earJoy;
+        this.player.rightEar.rotation.z = -earJoy;
+      }
+      if (this.player.tail) {
+        this.player.tail.rotation.y = Math.sin(elapsed * 18) * 0.62;
+      }
     } else {
       this.idleSeconds += dt;
-      const wantSit = this.idleSeconds >= 0.45 && Boolean(sitPose?.loaded);
+
+      // Dual idle animation cycle:
+      // 1) 0.45s ~ 7.0s (6.55s): Cozy Sitting Sway (坐著晃動、晃腳丫、抖耳朵)
+      // 2) 7.0s ~ 11.2s (4.2s): Stand up & cheerfully wave with invite bubble (站著揮手邀互動!)
+      const IDLE_SIT_START = 0.45;
+      const IDLE_SIT_DURATION = 6.55;
+      const IDLE_INVITE_DURATION = 4.2;
+      const IDLE_CYCLE = IDLE_SIT_DURATION + IDLE_INVITE_DURATION;
+
+      const inCycle = this.idleSeconds >= IDLE_SIT_START;
+      const cyclePos = inCycle ? (this.idleSeconds - IDLE_SIT_START) % IDLE_CYCLE : 0;
+      const wantInviteStand = inCycle && cyclePos >= IDLE_SIT_DURATION && !this.modalOpen;
+      const wantSit = inCycle && !wantInviteStand && Boolean(sitPose?.loaded);
+
+      if (wantInviteStand !== this.isIdleInviting) {
+        this.isIdleInviting = wantInviteStand;
+        this.callbacks.onIdleInviteChange?.(wantInviteStand);
+      }
 
       if (wantSit && !this.isSittingPose) {
         this.isSittingPose = true;
         this.poseBounceTimer = 0.32;
         this.poseBounceDir = 'sit';
+      } else if (wantInviteStand && this.isSittingPose) {
+        this.isSittingPose = false;
+        this.poseBounceTimer = 0.28;
+        this.poseBounceDir = 'stand';
       }
 
       if (standPose && sitPose) {
@@ -710,8 +909,43 @@ export class IslandWorld {
         standPose.container.visible = !showSit;
       }
 
-      if (this.isSittingPose && sitPose && sitPose.loaded) {
-        // Adorable animated sitting idle: cozy breathing, gentle sway, playful paw kicks, ear perk & tail wag!
+      if (wantInviteStand) {
+        // Idle Animation #2: Stand up playfully, turn toward camera, bounce & wave inviting visitors to play!
+        const camAngle = Math.atan2(
+          this.camera.position.x - this.playerPos.x,
+          this.camera.position.z - this.playerPos.z
+        );
+        let diff = camAngle - this.playerYaw;
+        while (diff > Math.PI) diff -= Math.PI * 2;
+        while (diff < -Math.PI) diff += Math.PI * 2;
+        this.playerYaw += diff * Math.min(1, dt * 6);
+
+        this.player.leftLeg.rotation.x = THREE.MathUtils.lerp(this.player.leftLeg.rotation.x, 0, dt * 10);
+        this.player.rightLeg.rotation.x = THREE.MathUtils.lerp(this.player.rightLeg.rotation.x, 0, dt * 10);
+        this.player.bodyGroup.position.y = Math.abs(Math.sin(elapsed * 5.2)) * 0.11;
+        this.player.bodyGroup.rotation.z = Math.sin(elapsed * 5.2) * 0.055;
+
+        // Playful inviting wave with left arm (+X)
+        const inviteWave = 1.9 + Math.sin(elapsed * 10.5) * 0.36;
+        this.player.leftArm.rotation.z = THREE.MathUtils.lerp(this.player.leftArm.rotation.z, inviteWave, dt * 11);
+        this.player.leftArm.rotation.x = THREE.MathUtils.lerp(this.player.leftArm.rotation.x, -0.32, dt * 11);
+        this.player.rightArm.rotation.z = THREE.MathUtils.lerp(this.player.rightArm.rotation.z, -0.2, dt * 10);
+        this.player.rightArm.rotation.x = THREE.MathUtils.lerp(this.player.rightArm.rotation.x, 0, dt * 10);
+
+        if (this.player.leftEar && this.player.rightEar) {
+          const earJoy = 0.12 + Math.abs(Math.sin(elapsed * 5.2)) * 0.18;
+          this.player.leftEar.rotation.z = earJoy;
+          this.player.rightEar.rotation.z = -earJoy;
+        }
+        if (this.player.tail) {
+          this.player.tail.rotation.y = Math.sin(elapsed * 16) * 0.56;
+        }
+      } else if (this.isSittingPose && sitPose && sitPose.loaded) {
+        // Reset standing arm Z smoothly
+        this.player.leftArm.rotation.z = THREE.MathUtils.lerp(this.player.leftArm.rotation.z, 0, dt * 12);
+        this.player.rightArm.rotation.z = THREE.MathUtils.lerp(this.player.rightArm.rotation.z, 0, dt * 12);
+
+        // Idle Animation #1: Adorable animated sitting idle (cozy sway, breathing, paw kicks, ear perk & tail wag!)
         this.player.bodyGroup.position.y = THREE.MathUtils.lerp(
           this.player.bodyGroup.position.y,
           0,
@@ -748,6 +982,8 @@ export class IslandWorld {
         sitPose.tail.rotation.y = Math.sin(elapsed * 6.4) * 0.4;
       } else {
         // Brief standing settle right after stopping before sitting down
+        this.player.leftArm.rotation.z = THREE.MathUtils.lerp(this.player.leftArm.rotation.z, 0, dt * 12);
+        this.player.rightArm.rotation.z = THREE.MathUtils.lerp(this.player.rightArm.rotation.z, 0, dt * 12);
         this.player.leftLeg.rotation.x = THREE.MathUtils.lerp(this.player.leftLeg.rotation.x, 0, dt * 12);
         this.player.rightLeg.rotation.x = THREE.MathUtils.lerp(this.player.rightLeg.rotation.x, 0, dt * 12);
         this.player.leftArm.rotation.x = THREE.MathUtils.lerp(this.player.leftArm.rotation.x, 0, dt * 12);
@@ -804,20 +1040,26 @@ export class IslandWorld {
       this.camera.position.add(deltaTarget);
 
       if (this.isTransitioningCamera) {
-        const goalCam = targetPos.clone().add(this.followOffset);
-        this.camera.position.lerp(goalCam, Math.min(1, dt * 4.2));
+        const goalCam = targetPos.clone().add(this.activeFollowOffset);
+        this.camera.position.lerp(goalCam, Math.min(1, dt * this.cameraLerpSpeed));
         this.cameraLerpProgress += dt;
-        if (this.camera.position.distanceTo(goalCam) < 0.35 || this.cameraLerpProgress > 1.4) {
+        if (
+          this.camera.position.distanceTo(goalCam) < 0.25 ||
+          this.cameraLerpProgress > this.cameraLerpMaxDuration
+        ) {
           this.isTransitioningCamera = false;
         }
       }
     } else if (this.isTransitioningCamera) {
       // Glide smoothly back to full-archipelago overview
-      this.controls.target.lerp(this.desiredTarget, Math.min(1, dt * 4.2));
+      this.controls.target.lerp(this.desiredTarget, Math.min(1, dt * this.cameraLerpSpeed));
       const goalCam = this.desiredTarget.clone().add(this.desiredOffset);
-      this.camera.position.lerp(goalCam, Math.min(1, dt * 4.2));
+      this.camera.position.lerp(goalCam, Math.min(1, dt * this.cameraLerpSpeed));
       this.cameraLerpProgress += dt;
-      if (this.camera.position.distanceTo(goalCam) < 0.4 || this.cameraLerpProgress > 1.6) {
+      if (
+        this.camera.position.distanceTo(goalCam) < 0.35 ||
+        this.cameraLerpProgress > this.cameraLerpMaxDuration
+      ) {
         this.isTransitioningCamera = false;
       }
     }
@@ -858,6 +1100,19 @@ export class IslandWorld {
     }
 
     this.callbacks.onUpdateLabels(projections);
+
+    // Project a live screen anchor right above Pochacco's head for the floating greeting speech bubble!
+    if (this.callbacks.onUpdatePlayerAnchor) {
+      this.tempVec.set(this.playerPos.x, this.playerPos.y + 2.35, this.playerPos.z);
+      this.tempVec.project(this.camera);
+      const visible = this.tempVec.z < 1 && this.tempVec.z > -1;
+      const rawX = (this.tempVec.x * 0.5 + 0.5) * width;
+      const rawY = (-this.tempVec.y * 0.5 + 0.5) * height;
+      const padX = Math.min(150, width * 0.28);
+      const x = Math.max(padX, Math.min(width - padX, rawX));
+      const y = Math.max(108, Math.min(height - 170, rawY));
+      this.callbacks.onUpdatePlayerAnchor({ x, y, visible });
+    }
   }
 
   public dispose() {
