@@ -1,0 +1,3865 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>🎄 搶救聖誕夜！北極雪橇密碼大作戰｜六年級互動解謎遊戲</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-night: #071915;
+      --bg-pine: #0f2f26;
+      --bg-aurora: #17493a;
+      --card-bg: #fffdf7;
+      --card-soft: #f7f1e3;
+      --card-border: rgba(245, 183, 0, 0.42);
+      --ink-dark: #1d2731;
+      --ink-muted: #52616f;
+      --red-main: #d62828;
+      --red-dark: #9e1b1b;
+      --green-main: #1d7851;
+      --green-dark: #125236;
+      --gold-main: #f4b400;
+      --gold-bright: #ffe07d;
+      --cyan-aurora: #2ec4b6;
+      --orange-accent: #f77f00;
+      --blue-accent: #2b7de9;
+      --radius-xl: 24px;
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --shadow-card: 0 18px 42px rgba(4, 18, 14, 0.34);
+      --shadow-sm: 0 6px 16px rgba(13, 35, 29, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100dvh;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      color: var(--ink-dark);
+      background:
+        radial-gradient(ellipse 90% 45% at 50% -5%, rgba(46, 196, 182, 0.28), transparent 65%),
+        radial-gradient(ellipse 65% 40% at 88% 12%, rgba(244, 180, 0, 0.16), transparent 58%),
+        radial-gradient(ellipse 70% 50% at 12% 18%, rgba(56, 211, 159, 0.18), transparent 62%),
+        linear-gradient(170deg, #061612 0%, #0d2b23 48%, #143d31 85%, #0b221c 100%);
+      overflow-x: hidden;
+      line-height: 1.55;
+    }
+
+    /* Ambient snow & confetti canvases */
+    #snowCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #snowCanvas { z-index: 1; }
+    #confettiCanvas { z-index: 95; }
+
+    /* Aurora animated glow ribbon */
+    .aurora-ribbon {
+      position: fixed;
+      top: -120px;
+      left: -10%;
+      width: 120%;
+      height: 300px;
+      background: radial-gradient(ellipse at center, rgba(46, 196, 182, 0.24), rgba(114, 239, 221, 0.08) 45%, transparent 72%);
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+      animation: auroraDrift 11s ease-in-out infinite alternate;
+    }
+    @keyframes auroraDrift {
+      0% { transform: translateX(-3%) skewY(-2deg) scaleY(1); opacity: 0.72; }
+      100% { transform: translateX(3%) skewY(2deg) scaleY(1.15); opacity: 1; }
+    }
+
+    /* Main App Container */
+    .app-shell {
+      position: relative;
+      z-index: 5;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 14px 24px;
+    }
+
+    /* Top HUD Bar */
+    .hud-bar {
+      position: sticky;
+      top: 8px;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(9, 31, 25, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid rgba(255, 224, 125, 0.3);
+      border-radius: 20px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      color: #fffaf0;
+    }
+
+    .hud-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 0.98rem;
+      letter-spacing: 0.3px;
+      cursor: pointer;
+    }
+    .hud-brand .brand-icon {
+      font-size: 1.35rem;
+    }
+
+    /* Vault 4-digit tracker */
+    .vault-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 224, 125, 0.25);
+      border-radius: 14px;
+      padding: 5px 10px;
+    }
+    .vault-label {
+      font-size: 0.78rem;
+      color: var(--gold-bright);
+      font-weight: 700;
+      margin-right: 2px;
+    }
+    .vault-slot {
+      width: 30px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.1rem;
+      font-weight: 700;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px dashed rgba(255, 255, 255, 0.28);
+      color: rgba(255, 255, 255, 0.45);
+      transition: all 0.35s ease;
+    }
+    .vault-slot.unlocked {
+      background: linear-gradient(145deg, #ffe07d, #f4b400);
+      border: 1.5px solid #fff6d6;
+      color: #3a1f00;
+      box-shadow: 0 0 14px rgba(244, 180, 0, 0.6);
+      transform: scale(1.06);
+      animation: popDigit 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popDigit {
+      0% { transform: scale(0.5) rotate(-12deg); }
+      60% { transform: scale(1.22) rotate(5deg); }
+      100% { transform: scale(1.06) rotate(0deg); }
+    }
+
+    /* HUD Actions */
+    .hud-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .hud-timer {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #a7f3d0;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 6px 10px;
+      border-radius: 11px;
+      min-width: 68px;
+      text-align: center;
+    }
+    .hud-btn {
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fffdf5;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 7px 11px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      min-height: 36px;
+      transition: transform 0.15s ease, background 0.2s ease;
+    }
+    .hud-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .hud-btn:active { transform: scale(0.95); }
+    .hud-btn.gold-btn {
+      background: rgba(244, 180, 0, 0.22);
+      border-color: rgba(255, 224, 125, 0.55);
+      color: var(--gold-bright);
+    }
+
+    /* Stage Navigation Pills */
+    .stage-nav {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 2px 2px 10px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .stage-nav::-webkit-scrollbar { display: none; }
+
+    .stage-pill {
+      flex: 1 0 auto;
+      min-width: 118px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 15px;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      background: rgba(11, 37, 30, 0.72);
+      color: rgba(255, 250, 240, 0.72);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .stage-pill:hover:not(:disabled) {
+      border-color: rgba(255, 224, 125, 0.55);
+      color: #fff;
+    }
+    .stage-pill.active {
+      background: linear-gradient(135deg, #d62828, #a61c1c);
+      border-color: #ffe07d;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(214, 40, 40, 0.36);
+    }
+    .stage-pill.cleared {
+      background: linear-gradient(135deg, #1b6b49, #134d34);
+      border-color: #6ee7b7;
+      color: #ecfdf5;
+    }
+    .stage-pill.cleared.active {
+      background: linear-gradient(135deg, #1d7851, #0f5236);
+      box-shadow: 0 0 0 2px #ffe07d, 0 8px 20px rgba(29, 120, 81, 0.45);
+    }
+    .stage-pill:disabled {
+      opacity: 0.46;
+      cursor: not-allowed;
+    }
+
+    /* Screens visibility */
+    .screen { display: none; animation: fadeSlideUp 0.35s ease; }
+    .screen.active { display: block; }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card Styles */
+    .panel-card {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    /* Intro / Title Screen */
+    .intro-hero {
+      padding: 26px 22px 28px;
+      text-align: center;
+      position: relative;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(244, 180, 0, 0.14), transparent 55%),
+        linear-gradient(180deg, #fffdf8 0%, #fbf3e4 100%);
+    }
+    .emergency-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1.5px solid #fca5a5;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 900;
+      margin-bottom: 12px;
+      animation: pulseTag 2s ease-in-out infinite;
+    }
+    @keyframes pulseTag {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .intro-title {
+      font-size: clamp(1.65rem, 4.4vw, 2.5rem);
+      font-weight: 900;
+      color: #143628;
+      line-height: 1.24;
+      margin-bottom: 8px;
+    }
+    .intro-subtitle {
+      font-size: clamp(0.95rem, 2.3vw, 1.12rem);
+      color: var(--red-main);
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    .story-box {
+      max-width: 720px;
+      margin: 0 auto 22px;
+      background: #ffffff;
+      border: 2px solid #e7decb;
+      border-left: 6px solid var(--red-main);
+      border-radius: 16px;
+      padding: 16px 18px;
+      text-align: left;
+      font-size: 0.98rem;
+      color: var(--ink-dark);
+      box-shadow: var(--shadow-sm);
+    }
+    .story-box p + p { margin-top: 8px; }
+
+    .roadmap-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+      max-width: 880px;
+      margin: 0 auto 24px;
+    }
+    .roadmap-item {
+      background: #fff;
+      border: 1.5px solid #e5dcc8;
+      border-radius: 16px;
+      padding: 14px 12px;
+      text-align: left;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(20, 45, 36, 0.06);
+    }
+    .roadmap-emoji {
+      font-size: 1.75rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .roadmap-item h3 {
+      font-size: 0.96rem;
+      color: #143628;
+      margin-bottom: 3px;
+    }
+    .roadmap-item p {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .agent-setup {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+    .agent-input {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      padding: 12px 16px;
+      border-radius: 14px;
+      border: 2px solid #d5cab3;
+      background: #fff;
+      color: var(--ink-dark);
+      width: min(260px, 100%);
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .agent-input:focus {
+      border-color: var(--green-main);
+      box-shadow: 0 0 0 4px rgba(29, 120, 81, 0.16);
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn {
+      font-family: inherit;
+      font-weight: 900;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 48px;
+      padding: 12px 24px;
+      font-size: 1.04rem;
+      transition: transform 0.14s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn:active { transform: scale(0.96); }
+    .btn-primary {
+      background: linear-gradient(135deg, #e03131, #b81d1d);
+      color: #fff;
+      box-shadow: 0 10px 24px rgba(214, 40, 40, 0.34), inset 0 1px 0 rgba(255,255,255,0.28);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+    .btn-green {
+      background: linear-gradient(135deg, #218c5e, #146342);
+      color: #fff;
+      box-shadow: 0 10px 22px rgba(20, 99, 66, 0.3);
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, #ffd447, #eba800);
+      color: #3a1f00;
+      box-shadow: 0 10px 22px rgba(235, 168, 0, 0.34);
+    }
+    .btn-outline {
+      background: #fff;
+      color: #1c3d30;
+      border: 2px solid #cbd5cf;
+    }
+    .btn-sm {
+      min-height: 40px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      border-radius: 12px;
+    }
+
+    /* Level Header Banner */
+    .level-banner {
+      background: linear-gradient(135deg, #13402f 0%, #1c5c43 60%, #143d2d 100%);
+      color: #fffaf0;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 3px solid var(--gold-main);
+    }
+    .level-banner-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .level-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, #ffe07d, #f4b400);
+      color: #3a1f00;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.35rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.22);
+    }
+    .level-banner h2 {
+      font-size: clamp(1.15rem, 3vw, 1.42rem);
+      font-weight: 900;
+      line-height: 1.25;
+    }
+    .level-banner .level-sub {
+      font-size: 0.85rem;
+      color: #d1fae5;
+      margin-top: 2px;
+    }
+
+    /* Level Two-Column Grid (Mobile stacks cleanly!) */
+    .level-body {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 18px 16px 24px;
+    }
+    @media (min-width: 880px) {
+      .level-body {
+        grid-template-columns: minmax(340px, 1.02fr) minmax(380px, 1.08fr);
+        padding: 22px 24px 28px;
+        gap: 24px;
+        align-items: start;
+      }
+      .visual-col {
+        position: sticky;
+        top: 84px;
+      }
+    }
+
+    .visual-box {
+      background: #f8f4e8;
+      border: 2px solid #e4dac5;
+      border-radius: 20px;
+      padding: 16px;
+    }
+    .visual-title {
+      font-size: 0.96rem;
+      font-weight: 900;
+      color: #143d2d;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .visual-tip {
+      font-size: 0.82rem;
+      color: #496058;
+      background: #e9f5ef;
+      border-radius: 10px;
+      padding: 7px 11px;
+      margin-top: 10px;
+      border: 1px solid #c5e3d4;
+    }
+
+    /* Question Cards */
+    .mission-intro {
+      background: #eef7f3;
+      border: 1.5px solid #c2e3d4;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 0.94rem;
+      color: #173a2c;
+      margin-bottom: 14px;
+    }
+
+    .q-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .q-card {
+      background: #ffffff;
+      border: 2px solid #e4ddd0;
+      border-radius: 17px;
+      padding: 14px 15px;
+      transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .q-card.solved {
+      border-color: #34a853;
+      background: #f3fcf6;
+    }
+    .q-card.shake {
+      animation: cardShake 0.42s ease;
+      border-color: #e03131;
+    }
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      45% { transform: translateX(7px); }
+      70% { transform: translateX(-5px); }
+      90% { transform: translateX(4px); }
+    }
+
+    .q-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-bottom: 11px;
+    }
+    .q-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: #143d2d;
+      color: #fff;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .q-card.solved .q-num {
+      background: #1e8e3e;
+    }
+    .q-text {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--ink-dark);
+      flex: 1;
+    }
+    .q-status-tag {
+      font-size: 0.8rem;
+      font-weight: 900;
+      color: #1e8e3e;
+      white-space: nowrap;
+    }
+
+    .q-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .num-input {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.15rem;
+      font-weight: 700;
+      width: 96px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border: 2px solid #c9c2b4;
+      border-radius: 12px;
+      text-align: center;
+      color: var(--ink-dark);
+      background: #fff;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .num-input.mini {
+      width: 66px;
+      font-size: 1.05rem;
+    }
+    .num-input:focus {
+      border-color: var(--green-main);
+      box-shadow: 0 0 0 4px rgba(29, 120, 81, 0.16);
+    }
+    .num-input:disabled {
+      background: #e6f6ec;
+      border-color: #65c481;
+      color: #145c2c;
+    }
+
+    .unit-label {
+      font-weight: 800;
+      color: var(--ink-muted);
+      font-size: 0.95rem;
+    }
+
+    .check-btn {
+      font-family: inherit;
+      font-weight: 800;
+      font-size: 0.92rem;
+      min-height: 44px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      border: none;
+      background: #1d7851;
+      color: #fff;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.2s ease;
+      margin-left: auto;
+    }
+    .check-btn:hover { background: #156040; }
+    .check-btn:active { transform: scale(0.95); }
+    .check-btn:disabled {
+      background: #94cbb0;
+      cursor: default;
+    }
+
+    .q-feedback {
+      margin-top: 9px;
+      font-size: 0.87rem;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 10px;
+      display: none;
+    }
+    .q-feedback.show { display: block; }
+    .q-feedback.ok {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .q-feedback.err {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: 1px solid #fca5a5;
+    }
+
+    /* Password Clue Box at bottom of each level */
+    .clue-box {
+      margin-top: 16px;
+      border-radius: 18px;
+      padding: 16px;
+      border: 2.5px dashed #d4a017;
+      background: linear-gradient(155deg, #fff9e6 0%, #fff1c2 100%);
+      transition: all 0.3s ease;
+    }
+    .clue-box.locked {
+      opacity: 0.72;
+      filter: grayscale(0.25);
+      border-color: #c7bba4;
+      background: #f4f1ea;
+    }
+    .clue-box.solved {
+      border-style: solid;
+      border-color: #f4b400;
+      background: linear-gradient(155deg, #fef9e7, #fde68a);
+      box-shadow: 0 10px 24px rgba(244, 180, 0, 0.24);
+    }
+    .clue-title {
+      font-weight: 900;
+      font-size: 1rem;
+      color: #7c4700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .clue-text {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #4a2e00;
+      margin-bottom: 12px;
+      line-height: 1.6;
+    }
+    .clue-chip {
+      display: inline-block;
+      background: #fff;
+      border: 1.5px solid #e6aa19;
+      color: #9a3412;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      padding: 0 7px;
+      border-radius: 7px;
+      margin: 0 2px;
+    }
+    .next-stage-wrap {
+      margin-top: 14px;
+      display: none;
+    }
+    .next-stage-wrap.show {
+      display: flex;
+      justify-content: flex-end;
+      animation: fadeSlideUp 0.3s ease;
+    }
+
+    /* ========== LEVEL 1: Interactive Pie Chart ========== */
+    .pie-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .pie-svg {
+      width: 100%;
+      max-width: 340px;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 8px 16px rgba(15, 47, 38, 0.12));
+    }
+    .pie-slice {
+      cursor: pointer;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.2s ease, opacity 0.2s ease;
+      transform-origin: 180px 180px;
+    }
+    .pie-slice:hover { filter: brightness(1.06); }
+    .pie-slice.selected {
+      filter: drop-shadow(0 0 8px rgba(244, 180, 0, 0.9)) brightness(1.08);
+      stroke: #ffe07d;
+      stroke-width: 4;
+    }
+    .pie-legend {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .legend-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 12px;
+      background: #fff;
+      border: 2px solid #e2dac9;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+      transition: all 0.18s ease;
+      text-align: left;
+    }
+    .legend-chip.selected {
+      border-color: #f4b400;
+      background: #fffbeb;
+      box-shadow: 0 0 0 3px rgba(244, 180, 0, 0.22);
+    }
+    .legend-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      flex-shrink: 0;
+      border: 1.5px solid rgba(0,0,0,0.18);
+    }
+    .legend-frac {
+      margin-left: auto;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      color: #143d2d;
+      background: #edf4f0;
+      padding: 2px 7px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+    }
+    .pie-readout {
+      width: 100%;
+      background: #133c2d;
+      color: #fffaf0;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ========== LEVEL 2: Fairy Lights & Pattern Selector ========== */
+    .lights-scroller {
+      overflow-x: auto;
+      padding: 12px 6px 14px;
+      background: linear-gradient(180deg, #102a22 0%, #173d31 100%);
+      border-radius: 16px;
+      border: 2px solid #2b6451;
+    }
+    .mini-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .lights-track {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      min-width: 675px;
+      position: relative;
+      padding: 26px 8px 4px;
+    }
+    .lights-wire {
+      position: absolute;
+      top: 26px;
+      left: 10px;
+      right: 10px;
+      height: 3px;
+      background: #b8c9c2;
+      border-radius: 2px;
+    }
+    .cycle-bracket {
+      position: absolute;
+      top: 4px;
+      left: 8px;
+      width: 244px;
+      height: 18px;
+      border: 2px solid #ffe07d;
+      border-bottom: none;
+      border-radius: 8px 8px 0 0;
+      display: flex;
+      justify-content: center;
+    }
+    .cycle-bracket span {
+      position: relative;
+      top: -11px;
+      background: #102a22;
+      color: #ffe07d;
+      font-size: 0.72rem;
+      font-weight: 900;
+      padding: 0 6px;
+    }
+    .light-node {
+      width: 44px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+      z-index: 2;
+      transition: transform 0.2s ease, filter 0.2s ease;
+    }
+    .light-node.lit {
+      transform: scale(1.16);
+      filter: drop-shadow(0 0 10px #ffe07d);
+    }
+    .light-num {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #e2f5ec;
+    }
+    .mystery-tag {
+      width: 46px;
+      height: 50px;
+      margin-top: 4px;
+      background: #fffbeb;
+      border: 2px dashed #f4b400;
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      color: #9a3412;
+      font-size: 0.82rem;
+      line-height: 1.15;
+    }
+    .code-table {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .code-cell {
+      background: #fff;
+      border: 2px solid #dfd7c4;
+      border-radius: 14px;
+      padding: 8px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .code-cell-name {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--ink-muted);
+    }
+    .code-cell-num {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #143d2d;
+      background: #fef3c7;
+      border-radius: 8px;
+      width: 34px;
+      padding: 1px 0;
+    }
+
+    /* Tappable ornament picker inside Q1 & Q2 */
+    .ornament-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      width: 100%;
+      margin-bottom: 10px;
+    }
+    .pick-item {
+      border: 2px solid #dad2c1;
+      background: #fff;
+      border-radius: 12px;
+      padding: 7px 3px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--ink-dark);
+      transition: all 0.16s ease;
+    }
+    .pick-item:hover:not(:disabled) { border-color: #1d7851; background: #f3faf6; }
+    .pick-item.selected {
+      border-color: #d62828;
+      background: #fff1f2;
+      box-shadow: 0 0 0 3px rgba(214, 40, 40, 0.16);
+      transform: translateY(-2px);
+    }
+    .pick-item:disabled { opacity: 0.65; cursor: default; }
+    .pick-item.selected:disabled { opacity: 1; border-color: #1e8e3e; background: #dcfce7; }
+
+    /* ========== LEVEL 3: Packaging & Bell Simulator ========== */
+    .station-card {
+      background: #fff;
+      border: 2px solid #e1d8c5;
+      border-radius: 16px;
+      padding: 13px;
+    }
+    .station-card + .station-card { margin-top: 12px; }
+    .station-head {
+      font-size: 0.92rem;
+      font-weight: 900;
+      color: #143d2d;
+      margin-bottom: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .snack-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .snack-pill {
+      background: #fcf8ee;
+      border: 1.5px solid #e8dcc4;
+      border-radius: 12px;
+      padding: 9px 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+    .sim-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #f3f7f5;
+      padding: 10px;
+      border-radius: 12px;
+    }
+    .sim-bag-result {
+      margin-top: 9px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 0.87rem;
+      font-weight: 700;
+      background: #fffbeb;
+      border: 1.5px solid #fcd34d;
+      color: #78350f;
+    }
+    .sim-bag-result.even {
+      background: #ecfdf5;
+      border-color: #6ee7b7;
+      color: #065f46;
+    }
+    .sim-bag-result.uneven {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #991b1b;
+    }
+
+    .bell-display {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .bell-box {
+      border: 2px solid #e2dac9;
+      border-radius: 13px;
+      padding: 10px 8px;
+      text-align: center;
+      background: #fffdf8;
+      transition: all 0.25s ease;
+    }
+    .bell-box.ringing {
+      border-color: #f4b400;
+      background: #fef3c7;
+      box-shadow: 0 0 16px rgba(244, 180, 0, 0.45);
+      transform: scale(1.03);
+    }
+    .bell-emoji {
+      font-size: 1.8rem;
+      display: inline-block;
+    }
+    .bell-box.ringing .bell-emoji {
+      animation: bellSwing 0.45s ease;
+    }
+    @keyframes bellSwing {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(18deg); }
+      55% { transform: rotate(-16deg); }
+      80% { transform: rotate(10deg); }
+    }
+    .bell-timeline {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 8px 4px;
+      margin-top: 8px;
+      background: #102b22;
+      border-radius: 12px;
+    }
+    .tl-tick {
+      min-width: 28px;
+      text-align: center;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.72rem;
+      color: #a7c4b8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .tl-dots {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-height: 22px;
+      justify-content: center;
+    }
+    .tl-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+    }
+    .tl-dot.b6 { background: #fbbf24; }
+    .tl-dot.b9 { background: #38bdf8; }
+    .tl-tick.now {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 7px;
+      padding: 2px 0;
+      color: #fff;
+    }
+    .tl-tick.both {
+      background: rgba(244, 180, 0, 0.28);
+      border: 1px solid #ffe07d;
+      border-radius: 7px;
+      padding: 2px 0;
+      color: #ffe07d;
+    }
+
+    /* ========== LEVEL 4: Isometric 3D Towers ========== */
+    .towers-stage {
+      background:
+        linear-gradient(180deg, #eff6ff 0%, #f8fafc 100%);
+      border: 2px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 12px 8px 10px;
+      position: relative;
+    }
+    .towers-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .cube-legend-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1.5px solid #94a3b8;
+      border-radius: 10px;
+      padding: 4px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #1e3a5f;
+    }
+    .towers-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 480px) {
+      .towers-grid {
+        gap: 4px;
+      }
+    }
+    .tower-card {
+      background: rgba(255, 255, 255, 0.78);
+      border: 2px solid #dbe4ee;
+      border-radius: 14px;
+      padding: 8px 4px 6px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tower-card:hover, .tower-card.focused {
+      border-color: #2b7de9;
+      background: #ffffff;
+      box-shadow: 0 6px 16px rgba(43, 125, 233, 0.16);
+    }
+    .tower-tag {
+      display: inline-block;
+      background: #1e3a5f;
+      color: #fff;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 0.95rem;
+      font-weight: 700;
+      padding: 2px 14px;
+      border-radius: 999px;
+      margin-bottom: 4px;
+    }
+    .tower-svg {
+      width: 100%;
+      max-width: 170px;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+    .iso-layer-top {
+      transition: transform 0.55s cubic-bezier(0.34, 1.4, 0.64, 1);
+    }
+    .exploded .iso-layer-top {
+      transform: translateY(-34px);
+    }
+    .explode-guides {
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .exploded .explode-guides {
+      opacity: 0.7;
+    }
+    .tower-picker-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .tower-pick-btn {
+      flex: 1;
+      min-width: 78px;
+      min-height: 44px;
+      border: 2px solid #cbd5e1;
+      background: #fff;
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 900;
+      font-size: 0.95rem;
+      color: #1e3a5f;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .tower-pick-btn.selected {
+      border-color: #d62828;
+      background: #fff1f2;
+      color: #b91c1c;
+      box-shadow: 0 0 0 3px rgba(214, 40, 40, 0.16);
+    }
+    .tower-pick-btn:disabled { opacity: 0.65; cursor: default; }
+    .tower-pick-btn.selected:disabled { opacity: 1; border-color: #1e8e3e; background: #dcfce7; color: #166534; }
+
+    /* ========== FINAL UNLOCK & CELEBRATION SCREEN ========== */
+    .final-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 26px 20px 30px;
+      text-align: center;
+      background: linear-gradient(180deg, #fffdf8 0%, #fcf2de 100%);
+    }
+    .keypad-display {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      margin: 18px 0 20px;
+    }
+    .kp-slot {
+      width: 60px;
+      height: 68px;
+      border-radius: 16px;
+      border: 3px solid #143d2d;
+      background: #0d2a21;
+      color: #ffe07d;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 4px 10px rgba(0, 0, 0, 0.4);
+    }
+    .kp-slot.filled {
+      border-color: #f4b400;
+      box-shadow: 0 0 14px rgba(244, 180, 0, 0.4);
+    }
+    .keypad-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(64px, 92px));
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kp-key {
+      min-height: 56px;
+      border-radius: 16px;
+      border: 2px solid #d7cbb3;
+      background: #ffffff;
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #143d2d;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #d7cbb3;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .kp-key:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #d7cbb3;
+    }
+    .kp-key.key-del { background: #fee2e2; color: #b91c1c; border-color: #fca5a5; box-shadow: 0 4px 0 #fca5a5; font-size: 1.05rem; }
+    .kp-key.key-go { background: #1d7851; color: #fff; border-color: #125236; box-shadow: 0 4px 0 #125236; font-size: 1.05rem; }
+
+    /* Victory Gift & Certificate */
+    .victory-panel { display: none; }
+    .victory-panel.show { display: block; animation: fadeSlideUp 0.5s ease; }
+
+    .sleigh-sky {
+      position: relative;
+      height: 92px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #09202e, #123e4a 60%, #164e3e);
+      overflow: hidden;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .flying-sleigh {
+      font-size: 2.6rem;
+      position: absolute;
+      left: -80px;
+      animation: sleighFly 4.5s ease-in-out infinite;
+      filter: drop-shadow(0 0 12px rgba(255, 224, 125, 0.7));
+    }
+    @keyframes sleighFly {
+      0% { left: -70px; transform: translateY(10px) rotate(-4deg); }
+      50% { transform: translateY(-12px) rotate(3deg); }
+      100% { left: calc(100% + 70px); transform: translateY(6px) rotate(-2deg); }
+    }
+
+    .star-rule-box {
+      max-width: 880px;
+      margin: 0 auto 22px;
+      background: linear-gradient(155deg, #fffbeb 0%, #fef3c7 100%);
+      border: 2px solid #f4b400;
+      border-radius: 18px;
+      padding: 14px 16px;
+      text-align: left;
+      box-shadow: 0 6px 16px rgba(244, 180, 0, 0.14);
+    }
+    .star-rule-title {
+      font-size: 0.98rem;
+      font-weight: 900;
+      color: #78350f;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .star-rule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+    }
+    .star-tier {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1.5px solid #fcd34d;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 0.84rem;
+      color: #451a03;
+    }
+    .star-tier strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 2px;
+      color: #92400e;
+    }
+    .star-rule-note {
+      margin-top: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #166534;
+    }
+
+    .podium-cta-card {
+      margin: 16px auto 18px;
+      padding: 18px 16px;
+      border-radius: 20px;
+      background: linear-gradient(160deg, #fffdf5 0%, #fef3c7 100%);
+      border: 2.5px solid #f4b400;
+      box-shadow: var(--shadow-sm);
+      text-align: left;
+    }
+    .podium-cta-head {
+      text-align: center;
+      font-size: 1.18rem;
+      font-weight: 900;
+      color: #9a3412;
+      margin-bottom: 10px;
+    }
+    .podium-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: #292524;
+    }
+    .podium-steps li {
+      background: rgba(255, 255, 255, 0.85);
+      border: 1.5px solid #fde68a;
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+    .podium-privacy-tip {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #14532d;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 7px 10px;
+      text-align: center;
+    }
+
+    .cert-card {
+      background: linear-gradient(155deg, #133c2d, #0b261d);
+      color: #fffaf0;
+      border: 2.5px solid #f4b400;
+      border-radius: 20px;
+      padding: 18px 16px;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .cert-rank-badge {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: rgba(244, 180, 0, 0.22);
+      border: 1.5px solid #ffe07d;
+      color: #ffe07d;
+      font-size: 0.88rem;
+      font-weight: 900;
+    }
+    .cert-levels-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 11px;
+    }
+    .cert-lv-chip {
+      background: rgba(110, 231, 183, 0.16);
+      border: 1px solid rgba(110, 231, 183, 0.55);
+      color: #d1fae5;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+    .cert-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .cert-stat {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 9px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+    }
+    .cert-stat-label { font-size: 0.74rem; color: #a7f3d0; }
+    .cert-stat-val {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+      font-variant-numeric: tabular-nums;
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: #ffe07d;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .eye-toggle-btn {
+      border: 1px solid rgba(255, 224, 125, 0.55);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fffaf0;
+      border-radius: 8px;
+      padding: 2px 7px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      line-height: 1.3;
+      transition: background 0.18s ease, transform 0.12s ease;
+    }
+    .eye-toggle-btn:hover { background: rgba(255, 255, 255, 0.26); }
+    .eye-toggle-btn:active { transform: scale(0.93); }
+
+    /* ========== MODALS (Hint & Scratchpad) ========== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(5, 18, 14, 0.72);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; animation: fadeSlideUp 0.2s ease; }
+    .modal-sheet {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: #fffdf7;
+      border: 2.5px solid var(--gold-main);
+      border-radius: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      padding: 18px 18px 20px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid #ece4d4;
+    }
+    .modal-head h3 { font-size: 1.15rem; font-weight: 900; color: #143d2d; }
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: none;
+      background: #ece5d7;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      color: #333;
+    }
+    .hint-block {
+      background: #f4f9f6;
+      border: 1.5px solid #c5e3d4;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.94rem;
+    }
+    .hint-block h4 { color: #145c3c; margin-bottom: 5px; font-size: 0.96rem; }
+    .hint-block ul { padding-left: 18px; }
+    .hint-block li + li { margin-top: 4px; }
+
+    /* Scratchpad Canvas */
+    .pad-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .color-dot {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 3px solid #fff;
+      box-shadow: 0 0 0 2px #cbd5e1;
+      cursor: pointer;
+    }
+    .color-dot.active { box-shadow: 0 0 0 3px #f4b400; transform: scale(1.1); }
+    .scratch-canvas {
+      width: 100%;
+      height: 300px;
+      background:
+        linear-gradient(#edf2f7 1px, transparent 1px),
+        linear-gradient(90deg, #edf2f7 1px, transparent 1px),
+        #ffffff;
+      background-size: 24px 24px;
+      border: 2px solid #cbd5e1;
+      border-radius: 14px;
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+
+    /* Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      z-index: 90;
+      background: #143d2d;
+      color: #fffaf0;
+      border: 2px solid #ffe07d;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.94rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.32s cubic-bezier(0.34, 1.56, 0.64, 1);
+      max-width: 92vw;
+      text-align: center;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Watermark (static at page bottom-right, never overlaps scrolling content) */
+    .maker-watermark {
+      margin-top: 16px;
+      text-align: right;
+      user-select: none;
+    }
+    .maker-watermark span {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: rgba(255, 250, 240, 0.76);
+      background: rgba(7, 25, 21, 0.48);
+      border: 1px solid rgba(255, 224, 125, 0.24);
+      border-radius: 999px;
+      padding: 4px 12px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Responsive adjustments for compact phones */
+    @media (max-width: 600px) {
+      .hud-bar {
+        padding: 8px 10px;
+        gap: 8px;
+      }
+      .hud-brand span.brand-text { display: none; }
+      .vault-label { display: none; }
+      .hud-btn span.btn-lbl { display: none; }
+      .level-banner { padding: 14px; }
+      .q-controls { gap: 6px; }
+      .check-btn { width: 100%; margin-left: 0; margin-top: 4px; }
+      .kp-slot { width: 52px; height: 60px; font-size: 1.7rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="aurora-ribbon" aria-hidden="true"></div>
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <!-- Persistent Top HUD -->
+    <header class="hud-bar" id="hudBar">
+      <div class="hud-brand" onclick="goScreen('intro')" title="回到首頁">
+        <span class="brand-icon">🛷</span>
+        <span class="brand-text">北極雪橇密碼大作戰</span>
+      </div>
+
+      <div class="vault-strip" aria-label="已收集的 4 位數密碼">
+        <span class="vault-label">🔑 密碼</span>
+        <div class="vault-slot" id="vault0">?</div>
+        <div class="vault-slot" id="vault1">?</div>
+        <div class="vault-slot" id="vault2">?</div>
+        <div class="vault-slot" id="vault3">?</div>
+      </div>
+
+      <div class="hud-actions">
+        <div class="hud-timer" id="hudTimer">00:00</div>
+        <button class="hud-btn" onclick="openScratchpad()" title="開啟計算草稿紙">
+          ✏️ <span class="btn-lbl">草稿紙</span>
+        </button>
+        <button class="hud-btn gold-btn" onclick="openHintModal()" title="查看特務解碼錦囊">
+          💡 <span class="btn-lbl">錦囊</span>
+        </button>
+        <button class="hud-btn" id="soundBtn" onclick="toggleSound()" title="開關音效">🔊</button>
+      </div>
+    </header>
+
+    <!-- Stage Navigation (shown during gameplay) -->
+    <nav class="stage-nav" id="stageNav" style="display:none;" aria-label="關卡切換">
+      <button class="stage-pill" id="nav-lv1" onclick="goScreen('lv1')">1️⃣ 平安夜行程</button>
+      <button class="stage-pill" id="nav-lv2" onclick="goScreen('lv2')">2️⃣ 彩燈排排看</button>
+      <button class="stage-pill" id="nav-lv3" onclick="goScreen('lv3')">3️⃣ 點心包裝站</button>
+      <button class="stage-pill" id="nav-lv4" onclick="goScreen('lv4')">4️⃣ 禮物塔密碼牆</button>
+      <button class="stage-pill" id="nav-final" onclick="goScreen('final')" disabled>🔐 解鎖雪橇</button>
+    </nav>
+
+    <!-- ==================== SCREEN 0: INTRO ==================== -->
+    <section class="screen active" id="screen-intro">
+      <div class="panel-card intro-hero">
+        <div class="emergency-tag">🚨 北極基地緊急通報｜六年級特務出動</div>
+        <h1 class="intro-title">搶救聖誕夜！<br/>北極雪橇密碼大作戰</h1>
+        <p class="intro-subtitle">破解 4 大數學解謎關卡，集滿 4 位數救援密碼！</p>
+
+        <div class="story-box">
+          <p><strong>🎅 緊急狀況：</strong>距離聖誕夜出發只剩最後 30 分鐘，調皮的小精靈在整理雪橇時，不小心啟動了<strong>「極光防盜系統」</strong>，導致雪橇引擎全面鎖死，全球小朋友的聖誕禮物也被鎖起來了！</p>
+          <p><strong>🧭 你的任務：</strong>請各位六年級「北極特務」依序破解四個關卡，每過一關就能獲得 1 位安全密碼。集滿 4 個密碼並解鎖雪橇後，帶著<strong>通關證明畫面</strong>到講台找老師驗證，即可在講台電腦抽聖誕禮物！</p>
+        </div>
+
+        <div class="roadmap-grid">
+          <div class="roadmap-item">
+            <div class="roadmap-emoji">🥧</div>
+            <div>
+              <h3>第一關：平安夜行程</h3>
+              <p>觀察互動圓形圖，算出時間、圓心角與百分率</p>
+            </div>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-emoji">🎄</div>
+            <div>
+              <h3>第二關：彩燈排排看</h3>
+              <p>破解每 5 個一循環的彩燈規律與餘數秘密</p>
+            </div>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-emoji">🍬</div>
+            <div>
+              <h3>第三關：點心包裝站</h3>
+              <p>平均分裝拐杖糖與薑餅人，並預測雙鈴同響</p>
+            </div>
+          </div>
+          <div class="roadmap-item">
+            <div class="roadmap-emoji">🧱</div>
+            <div>
+              <h3>第四關：禮物塔密碼牆</h3>
+              <p>透視 3D 積木塔，計算體積並找出質數塔</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="star-rule-box">
+          <div class="star-rule-title">⭐ 特務解題星等與抽獎順序規則（重要！）</div>
+          <div class="star-rule-grid">
+            <div class="star-tier">
+              <strong>⭐⭐⭐ 金牌特務（優先抽獎）</strong>
+              完全不開「💡 錦囊」（0 次）獨立破解 → <b>第一順位先抽！</b>
+            </div>
+            <div class="star-tier">
+              <strong>⭐⭐☆ 銀牌特務（第二順位）</strong>
+              開啟「💡 錦囊」提示 1～2 次 → <b>第二順位抽獎</b>
+            </div>
+            <div class="star-tier">
+              <strong>⭐☆☆ 銅牌特務（第三順位）</strong>
+              開啟「💡 錦囊」提示 3 次以上 → <b>第三順位抽獎</b>
+            </div>
+          </div>
+          <div class="star-rule-note">✏️ 小提醒：使用右上角「草稿紙」列算式完全不會扣星，請放心使用！</div>
+        </div>
+
+        <div class="agent-setup">
+          <input type="text" id="agentNameInput" class="agent-input" maxlength="14" placeholder="輸入特務暱稱（可略過）" />
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+          <button class="btn btn-primary" id="startBtn" onclick="startGame()">🚀 開始執行任務！</button>
+          <button class="btn btn-outline" id="resetSaveBtn" style="display:none;" onclick="resetAllProgress()">🔄 重新挑戰</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL 1 ==================== -->
+    <section class="screen" id="screen-lv1">
+      <div class="panel-card">
+        <div class="level-banner">
+          <div class="level-banner-left">
+            <div class="level-badge">1</div>
+            <div>
+              <h2>第一關：聖誕老人的平安夜行程</h2>
+              <div class="level-sub">雪橇導航儀｜總時間：24 小時 ｜ 圓周角：360°</div>
+            </div>
+          </div>
+          <button class="hud-btn gold-btn" onclick="openHintModal(1)">💡 第一關提示</button>
+        </div>
+
+        <div class="level-body">
+          <!-- Left: Interactive Pie Chart -->
+          <div class="visual-col">
+            <div class="visual-box">
+              <div class="visual-title">
+                <span>🛸 互動圓形圖（點擊區塊可選取加總）</span>
+                <button class="btn btn-outline btn-sm" onclick="clearPieSelection()">清除選取</button>
+              </div>
+              <div class="pie-wrap">
+                <svg id="pieChartSvg" class="pie-svg" viewBox="0 0 360 360" role="img" aria-label="聖誕老人平安夜行程圓形圖"></svg>
+
+                <div class="pie-readout" id="pieReadout">
+                  <span>👆 點擊上方圓形圖區塊，幫你視覺觀察佔比！</span>
+                  <span style="color:#ffe07d;">共平分 8 格</span>
+                </div>
+
+                <div class="pie-legend" id="pieLegend">
+                  <button type="button" class="legend-chip" data-slice="gift" onclick="togglePieSlice('gift')">
+                    <span class="legend-swatch" style="background:#269964;"></span>
+                    <span>🎁 分送禮物</span>
+                    <span class="legend-frac">4/8</span>
+                  </button>
+                  <button type="button" class="legend-chip" data-slice="sleigh" onclick="togglePieSlice('sleigh')">
+                    <span class="legend-swatch" style="background:#d6343a;"></span>
+                    <span>🛷 駕駛雪橇</span>
+                    <span class="legend-frac">2/8</span>
+                  </button>
+                  <button type="button" class="legend-chip" data-slice="snack" onclick="togglePieSlice('snack')">
+                    <span class="legend-swatch" style="background:#f5a623;"></span>
+                    <span>🍪 吃點心</span>
+                    <span class="legend-frac">1/8</span>
+                  </button>
+                  <button type="button" class="legend-chip" data-slice="map" onclick="togglePieSlice('map')">
+                    <span class="legend-swatch" style="background:#4fa3e3;"></span>
+                    <span>🗺️ 看地圖</span>
+                    <span class="legend-frac">1/8</span>
+                  </button>
+                </div>
+              </div>
+              <div class="visual-tip">
+                📐 小幫手：整個圓平分成 8 等分，每 1 等分 = 1/8；外圈量角器每 1 小格代表 5°。
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Questions & Clue 1 -->
+          <div>
+            <div class="mission-intro">
+              <strong>📋 任務說明：</strong>聖誕老人在平安夜一共有 <strong>24 小時</strong> 的工作時間，整個圓形圖的圓周角為 <strong>360 度</strong>。請觀察圓形圖，完成下面 3 個分析任務：
+            </div>
+
+            <div class="q-list">
+              <!-- L1 Q1 -->
+              <div class="q-card" id="card-l1q1">
+                <div class="q-header">
+                  <div class="q-num">1</div>
+                  <div class="q-text">聖誕老人花在「駕駛雪橇」的時間，一共是幾小時？</div>
+                  <span class="q-status-tag" id="tag-l1q1"></span>
+                </div>
+                <div class="q-controls">
+                  <input type="number" inputmode="numeric" class="num-input" id="in-l1q1" placeholder="?" onkeydown="if(event.key==='Enter')checkL1Q1()" />
+                  <span class="unit-label">小時</span>
+                  <button class="check-btn" id="btn-l1q1" onclick="checkL1Q1()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l1q1"></div>
+              </div>
+
+              <!-- L1 Q2 -->
+              <div class="q-card" id="card-l1q2">
+                <div class="q-header">
+                  <div class="q-num">2</div>
+                  <div class="q-text">「分送禮物」與「吃點心」這兩區合起來的圓心角是幾度？</div>
+                  <span class="q-status-tag" id="tag-l1q2"></span>
+                </div>
+                <div class="q-controls">
+                  <input type="number" inputmode="numeric" class="num-input" id="in-l1q2" placeholder="?" onkeydown="if(event.key==='Enter')checkL1Q2()" />
+                  <span class="unit-label">度 (°)</span>
+                  <button class="check-btn" id="btn-l1q2" onclick="checkL1Q2()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l1q2"></div>
+              </div>
+
+              <!-- L1 Q3 -->
+              <div class="q-card" id="card-l1q3">
+                <div class="q-header">
+                  <div class="q-num">3</div>
+                  <div class="q-text">請把「駕駛雪橇」換算成百分率，佔全部時間的百分之多少？</div>
+                  <span class="q-status-tag" id="tag-l1q3"></span>
+                </div>
+                <div class="q-controls">
+                  <input type="number" inputmode="numeric" class="num-input" id="in-l1q3" placeholder="?" onkeydown="if(event.key==='Enter')checkL1Q3()" />
+                  <span class="unit-label">%</span>
+                  <button class="check-btn" id="btn-l1q3" onclick="checkL1Q3()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l1q3"></div>
+              </div>
+            </div>
+
+            <!-- Clue 1 -->
+            <div class="clue-box locked" id="clue-lv1">
+              <div class="clue-title">🔑 密碼線索 1（完成上方 3 題解鎖）</div>
+              <div class="clue-text">
+                把「第 2 題的度數 <span class="clue-chip" id="c1-v2">?</span>」除以「第 3 題的百分率數字 <span class="clue-chip" id="c1-v3">?</span>」，再減去「第 1 題的小時數 <span class="clue-chip" id="c1-v1">?</span>」，就是第 1 個密碼！
+              </div>
+              <div class="q-controls">
+                <input type="number" inputmode="numeric" class="num-input" id="in-code1" placeholder="密碼1" disabled onkeydown="if(event.key==='Enter')checkCode(1)" />
+                <button class="check-btn" id="btn-code1" onclick="checkCode(1)" disabled>🔓 解鎖第 1 碼</button>
+              </div>
+              <div class="q-feedback" id="fb-code1"></div>
+              <div class="next-stage-wrap" id="next-lv1">
+                <button class="btn btn-gold" onclick="goScreen('lv2')">✨ 前往第二關：彩燈排排看 ➡</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL 2 ==================== -->
+    <section class="screen" id="screen-lv2">
+      <div class="panel-card">
+        <div class="level-banner">
+          <div class="level-banner-left">
+            <div class="level-badge">2</div>
+            <div>
+              <h2>第二關：聖誕樹彩燈排排看</h2>
+              <div class="level-sub">彩燈電路學｜每 5 個一循環 ｜ 總共 62 個燈飾</div>
+            </div>
+          </div>
+          <button class="hud-btn gold-btn" onclick="openHintModal(2)">💡 第二關提示</button>
+        </div>
+
+        <div class="level-body">
+          <!-- Left: Interactive Fairy Lights & Code Table -->
+          <div class="visual-col">
+            <div class="visual-box">
+              <div class="visual-title">
+                <span>✨ 彩燈循環序列（共 62 個）</span>
+                <button class="btn btn-green btn-sm" onclick="animateFairyLights()">⚡ 通電演示循環</button>
+              </div>
+
+              <div class="lights-scroller">
+                <div class="lights-track" id="lightsTrack"></div>
+              </div>
+              <div style="text-align:right; font-size:0.75rem; color:#52616f; font-weight:700; margin-top:4px;">👆 左右滑動可看到 #10、#34(?) 與 #62(?)</div>
+
+              <div style="margin-top:14px; font-weight:900; font-size:0.9rem; color:#143d2d;">🔢 燈飾密碼對照表</div>
+              <div class="code-table" id="codeTable"></div>
+
+              <div class="visual-tip">
+                💡 循環順序：紅球(1) → 金鈴鐺(2) → 拐杖糖(3) → 綠松果(4) → 黃星星(5)，每 5 個重複一次！
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Questions & Clue 2 -->
+          <div>
+            <div class="mission-intro">
+              <strong>📋 任務說明：</strong>小精靈按照「<strong>紅球 → 金鈴鐺 → 拐杖糖 → 綠松果 → 黃星星</strong>」的順序（每 5 個一循環）掛上聖誕燈飾，這串彩燈一路掛下去<strong>總共有 62 個</strong>。請解開下面 3 道謎題：
+            </div>
+
+            <div class="q-list">
+              <!-- L2 Q1 -->
+              <div class="q-card" id="card-l2q1">
+                <div class="q-header">
+                  <div class="q-num">1</div>
+                  <div class="q-text">請問第 <strong>34</strong> 個燈飾是什麼圖案？對照密碼表代表的數字是多少？</div>
+                  <span class="q-status-tag" id="tag-l2q1"></span>
+                </div>
+                <div class="ornament-picker" id="picker-l2q1"></div>
+                <div class="q-controls">
+                  <span class="unit-label">密碼數字：</span>
+                  <input type="number" inputmode="numeric" class="num-input" id="in-l2q1" placeholder="?" onkeydown="if(event.key==='Enter')checkL2Q1()" />
+                  <button class="check-btn" id="btn-l2q1" onclick="checkL2Q1()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l2q1"></div>
+              </div>
+
+              <!-- L2 Q2 -->
+              <div class="q-card" id="card-l2q2">
+                <div class="q-header">
+                  <div class="q-num">2</div>
+                  <div class="q-text">這串彩燈總共有 <strong>62</strong> 個，請問最後一個是什麼圖案？對照密碼表代表的數字是多少？</div>
+                  <span class="q-status-tag" id="tag-l2q2"></span>
+                </div>
+                <div class="ornament-picker" id="picker-l2q2"></div>
+                <div class="q-controls">
+                  <span class="unit-label">密碼數字：</span>
+                  <input type="number" inputmode="numeric" class="num-input" id="in-l2q2" placeholder="?" onkeydown="if(event.key==='Enter')checkL2Q2()" />
+                  <button class="check-btn" id="btn-l2q2" onclick="checkL2Q2()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l2q2"></div>
+              </div>
+
+              <!-- L2 Q3 -->
+              <div class="q-card" id="card-l2q3">
+                <div class="q-header">
+                  <div class="q-num">3</div>
+                  <div class="q-text">在這 62 個燈飾裡面，「紅球」總共出現了幾顆？（小心餘數喔！）</div>
+                  <span class="q-status-tag" id="tag-l2q3"></span>
+                </div>
+                <div class="q-controls">
+                  <span class="unit-label">共有</span>
+                  <input type="number" inputmode="numeric" class="num-input" id="in-l2q3" placeholder="?" onkeydown="if(event.key==='Enter')checkL2Q3()" />
+                  <span class="unit-label">顆紅球</span>
+                  <button class="check-btn" id="btn-l2q3" onclick="checkL2Q3()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l2q3"></div>
+              </div>
+            </div>
+
+            <!-- Clue 2 -->
+            <div class="clue-box locked" id="clue-lv2">
+              <div class="clue-title">🔑 密碼線索 2（完成上方 3 題解鎖）</div>
+              <div class="clue-text">
+                把「第 3 題的紅球總數 <span class="clue-chip" id="c2-v3">?</span>」，減去「第 1 題 <span class="clue-chip" id="c2-v1">?</span> 與第 2 題 <span class="clue-chip" id="c2-v2">?</span> 的密碼數字總和」，就是第 2 個密碼！
+              </div>
+              <div class="q-controls">
+                <input type="number" inputmode="numeric" class="num-input" id="in-code2" placeholder="密碼2" disabled onkeydown="if(event.key==='Enter')checkCode(2)" />
+                <button class="check-btn" id="btn-code2" onclick="checkCode(2)" disabled>🔓 解鎖第 2 碼</button>
+              </div>
+              <div class="q-feedback" id="fb-code2"></div>
+              <div class="next-stage-wrap" id="next-lv2">
+                <button class="btn btn-gold" onclick="goScreen('lv3')">✨ 前往第三關：點心包裝站 ➡</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL 3 ==================== -->
+    <section class="screen" id="screen-lv3">
+      <div class="panel-card">
+        <div class="level-banner">
+          <div class="level-banner-left">
+            <div class="level-badge">3</div>
+            <div>
+              <h2>第三關：北極點心包裝站</h2>
+              <div class="level-sub">工坊分裝與計時｜公因數與公倍數應用</div>
+            </div>
+          </div>
+          <button class="hud-btn gold-btn" onclick="openHintModal(3)">💡 第三關提示</button>
+        </div>
+
+        <div class="level-body">
+          <!-- Left: Interactive Workshop Simulators -->
+          <div class="visual-col">
+            <div class="visual-box">
+              <div class="visual-title"><span>🏭 北極點心包裝站（動手試試看）</span></div>
+
+              <!-- Simulator 1: Snack Bag Packing -->
+              <div class="station-card">
+                <div class="station-head">
+                  <span>🎁 互動分袋實驗台</span>
+                  <span style="font-size:0.78rem; color:#52616f;">測試能不能剛好平分</span>
+                </div>
+                <div class="snack-stats">
+                  <div class="snack-pill"><span style="font-size:1.5rem;">🍬</span><span>拐杖糖：<strong>24 根</strong></span></div>
+                  <div class="snack-pill"><span style="font-size:1.5rem;">🍪</span><span>薑餅人：<strong>36 塊</strong></span></div>
+                </div>
+                <div class="sim-bar">
+                  <span style="font-weight:800; font-size:0.88rem;">試試裝成：</span>
+                  <button class="btn btn-outline btn-sm" onclick="stepBagSim(-1)" aria-label="減少袋數">－</button>
+                  <strong id="bagSimCount" style="font-variant-numeric:tabular-nums; font-size:1.2rem; min-width:34px; text-align:center;">4</strong>
+                  <span style="font-weight:800; font-size:0.88rem;">袋</span>
+                  <button class="btn btn-outline btn-sm" onclick="stepBagSim(1)" aria-label="增加袋數">＋</button>
+                  <button class="btn btn-green btn-sm" style="margin-left:auto;" onclick="runBagSim()">試裝檢查</button>
+                </div>
+                <div class="sim-bag-result" id="bagSimResult">
+                  👆 調整袋數並按「試裝檢查」，看看拐杖糖和薑餅人會不會有剩下喔！
+                </div>
+              </div>
+
+              <!-- Simulator 2: Dual Bell Timer -->
+              <div class="station-card">
+                <div class="station-head">
+                  <span>⏰ 工坊雙鈴計時台</span>
+                  <span id="bellClockText" style="font-variant-numeric:tabular-nums; color:#d62828; font-size:1rem; font-weight:900;">8:00 (+0 分)</span>
+                </div>
+                <div class="bell-display">
+                  <div class="bell-box" id="bell6Box">
+                    <div class="bell-emoji">🔔</div>
+                    <div style="font-weight:900; font-size:0.88rem; color:#78350f;">聖誕鐘</div>
+                    <div style="font-size:0.8rem; color:#52616f;">每 <strong>6 分鐘</strong> 響一次</div>
+                  </div>
+                  <div class="bell-box" id="bell9Box">
+                    <div class="bell-emoji">🛎️</div>
+                    <div style="font-weight:900; font-size:0.88rem; color:#0c4a6e;">雪橇鈴</div>
+                    <div style="font-size:0.8rem; color:#52616f;">每 <strong>9 分鐘</strong> 響一次</div>
+                  </div>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button class="btn btn-outline btn-sm" onclick="advanceBell(1)">+1 分鐘</button>
+                  <button class="btn btn-green btn-sm" onclick="advanceBell(3)">+3 分鐘</button>
+                  <button class="btn btn-outline btn-sm" style="margin-left:auto;" onclick="resetBellSim()">重設 8:00</button>
+                </div>
+                <div class="bell-timeline" id="bellTimeline"></div>
+                <div style="display:flex; justify-content:center; gap:14px; flex-wrap:wrap; margin-top:7px; font-size:0.78rem; font-weight:700; color:#52616f;">
+                  <span><span class="tl-dot b6" style="display:inline-block; vertical-align:middle; margin-right:4px;"></span>聖誕鐘（每 6 分）</span>
+                  <span><span class="tl-dot b9" style="display:inline-block; vertical-align:middle; margin-right:4px;"></span>雪橇鈴（每 9 分）</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Questions & Clue 3 -->
+          <div>
+            <div class="mission-intro">
+              <strong>📋 任務說明：</strong>聖誕老人出發前，小精靈必須把點心平均分裝進禮物袋，並設定好工坊的計時鈴聲。請觀察《北極點心包裝站》，完成下面 3 項包裝任務：
+            </div>
+
+            <div class="q-list">
+              <!-- L3 Q1 -->
+              <div class="q-card" id="card-l3q1">
+                <div class="q-header">
+                  <div class="q-num">1</div>
+                  <div class="q-text">小精靈要把 <strong>24 根拐杖糖</strong> 和 <strong>36 塊薑餅人</strong> 平分裝進禮物袋裡，每個袋子裡的拐杖糖要一樣多、薑餅人也要一樣多，請問<strong>最多</strong>可以裝成幾袋？</div>
+                  <span class="q-status-tag" id="tag-l3q1"></span>
+                </div>
+                <div class="q-controls">
+                  <span class="unit-label">最多</span>
+                  <input type="number" inputmode="numeric" class="num-input" id="in-l3q1" placeholder="?" onkeydown="if(event.key==='Enter')checkL3Q1()" />
+                  <span class="unit-label">袋</span>
+                  <button class="check-btn" id="btn-l3q1" onclick="checkL3Q1()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l3q1"></div>
+              </div>
+
+              <!-- L3 Q2 -->
+              <div class="q-card" id="card-l3q2">
+                <div class="q-header">
+                  <div class="q-num">2</div>
+                  <div class="q-text">承上題，當裝成最多袋時，<strong>每一個禮物袋裡總共有幾個點心</strong>（拐杖糖＋薑餅人）？</div>
+                  <span class="q-status-tag" id="tag-l3q2"></span>
+                </div>
+                <div class="q-controls">
+                  <span class="unit-label">每袋共有</span>
+                  <input type="number" inputmode="numeric" class="num-input" id="in-l3q2" placeholder="?" onkeydown="if(event.key==='Enter')checkL3Q2()" />
+                  <span class="unit-label">個</span>
+                  <button class="check-btn" id="btn-l3q2" onclick="checkL3Q2()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l3q2"></div>
+              </div>
+
+              <!-- L3 Q3 -->
+              <div class="q-card" id="card-l3q3">
+                <div class="q-header">
+                  <div class="q-num">3</div>
+                  <div class="q-text">包裝站裡的「聖誕鐘」每 <strong>6 分鐘</strong> 響一次，「雪橇鈴」每 <strong>9 分鐘</strong> 響一次。兩者在 8:00 同時響起後，下一次同時響起是幾分鐘後？</div>
+                  <span class="q-status-tag" id="tag-l3q3"></span>
+                </div>
+                <div class="q-controls">
+                  <input type="number" inputmode="numeric" class="num-input" id="in-l3q3" placeholder="?" onkeydown="if(event.key==='Enter')checkL3Q3()" />
+                  <span class="unit-label">分鐘後</span>
+                  <button class="check-btn" id="btn-l3q3" onclick="checkL3Q3()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l3q3"></div>
+              </div>
+            </div>
+
+            <!-- Clue 3 -->
+            <div class="clue-box locked" id="clue-lv3">
+              <div class="clue-title">🔑 密碼線索 3（完成上方 3 題解鎖）</div>
+              <div class="clue-text">
+                把「第 3 題的分鐘數 <span class="clue-chip" id="c3-v3">?</span>」加上「第 1 題的最多袋數 <span class="clue-chip" id="c3-v1">?</span>」，再除以「第 2 題的每袋點心總數 <span class="clue-chip" id="c3-v2">?</span>」，就是第 3 個密碼！
+              </div>
+              <div class="q-controls">
+                <input type="number" inputmode="numeric" class="num-input" id="in-code3" placeholder="密碼3" disabled onkeydown="if(event.key==='Enter')checkCode(3)" />
+                <button class="check-btn" id="btn-code3" onclick="checkCode(3)" disabled>🔓 解鎖第 3 碼</button>
+              </div>
+              <div class="q-feedback" id="fb-code3"></div>
+              <div class="next-stage-wrap" id="next-lv3">
+                <button class="btn btn-gold" onclick="goScreen('lv4')">✨ 前往第四關：禮物塔密碼牆 ➡</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL 4 ==================== -->
+    <section class="screen" id="screen-lv4">
+      <div class="panel-card">
+        <div class="level-banner">
+          <div class="level-banner-left">
+            <div class="level-badge">4</div>
+            <div>
+              <h2>第四關：北極禮物塔密碼牆</h2>
+              <div class="level-sub">貨櫃建築學｜立體積木計數、體積與質數</div>
+            </div>
+          </div>
+          <button class="hud-btn gold-btn" onclick="openHintModal(4)">💡 第四關提示</button>
+        </div>
+
+        <div class="level-body">
+          <!-- Left: Interactive 3D Isometric Towers -->
+          <div class="visual-col">
+            <div class="visual-box">
+              <div class="visual-title">
+                <span>🧱 北極禮物塔密碼牆（3D 立體檢視）</span>
+              </div>
+
+              <div class="towers-stage" id="towersStage">
+                <div class="towers-toolbar">
+                  <div class="cube-legend-pill">
+                    <span>🎁 單個禮物盒：</span>
+                    <span style="color:#d62828;">2 cm × 2 cm × 2 cm</span>
+                  </div>
+                  <button class="btn btn-green btn-sm" id="explodeBtn" onclick="toggleExplodeTowers()">
+                    🔍 分層展開（看隱藏積木）
+                  </button>
+                </div>
+
+                <div class="towers-grid">
+                  <div class="tower-card" id="tcard-A" onclick="focusTower('A')">
+                    <div class="tower-tag">A 塔</div>
+                    <svg id="svgTowerA" class="tower-svg" viewBox="0 0 180 205" role="img" aria-label="A塔立體禮物盒"></svg>
+                  </div>
+                  <div class="tower-card" id="tcard-B" onclick="focusTower('B')">
+                    <div class="tower-tag">B 塔</div>
+                    <svg id="svgTowerB" class="tower-svg" viewBox="0 0 180 205" role="img" aria-label="B塔立體禮物盒"></svg>
+                  </div>
+                  <div class="tower-card" id="tcard-C" onclick="focusTower('C')">
+                    <div class="tower-tag">C 塔</div>
+                    <svg id="svgTowerC" class="tower-svg" viewBox="0 0 180 205" role="img" aria-label="C塔立體禮物盒"></svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="visual-tip">
+                👀 數積木秘訣：點擊「<strong>分層展開</strong>」可以把上層舉起來，看清楚壓在底下的支撐積木喔！
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Questions & Clue 4 -->
+          <div>
+            <div class="mission-intro">
+              <strong>📋 任務說明：</strong>請觀察《北極禮物塔密碼牆》，完成下面 3 項建築檢驗（上層積木下方一定有底層積木支撐喔！）：
+            </div>
+
+            <div class="q-list">
+              <!-- L4 Q1 -->
+              <div class="q-card" id="card-l4q1">
+                <div class="q-header">
+                  <div class="q-num">1</div>
+                  <div class="q-text">把 A 塔、B 塔、C 塔所有的正方體禮物盒加起來，三座塔總共有幾個正方體？</div>
+                  <span class="q-status-tag" id="tag-l4q1"></span>
+                </div>
+                <div class="q-controls" style="row-gap:10px;">
+                  <span class="mini-pair"><span class="unit-label">A</span><input type="number" inputmode="numeric" class="num-input mini" id="in-l4q1a" placeholder="?" /></span>
+                  <span class="mini-pair"><span class="unit-label">＋ B</span><input type="number" inputmode="numeric" class="num-input mini" id="in-l4q1b" placeholder="?" /></span>
+                  <span class="mini-pair"><span class="unit-label">＋ C</span><input type="number" inputmode="numeric" class="num-input mini" id="in-l4q1c" placeholder="?" /></span>
+                  <span class="mini-pair"><span class="unit-label">＝</span><input type="number" inputmode="numeric" class="num-input mini" id="in-l4q1sum" placeholder="總數" onkeydown="if(event.key==='Enter')checkL4Q1()" /></span>
+                  <button class="check-btn" id="btn-l4q1" onclick="checkL4Q1()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l4q1"></div>
+              </div>
+
+              <!-- L4 Q2 -->
+              <div class="q-card" id="card-l4q2">
+                <div class="q-header">
+                  <div class="q-num">2</div>
+                  <div class="q-text">假設每一個小禮物盒都是<strong>邊長 2 公分</strong>的正方體，請問 <strong>C 塔的總體積</strong>是多少立方公分？</div>
+                  <span class="q-status-tag" id="tag-l4q2"></span>
+                </div>
+                <div class="q-controls">
+                  <input type="number" inputmode="numeric" class="num-input" id="in-l4q2" placeholder="?" onkeydown="if(event.key==='Enter')checkL4Q2()" />
+                  <span class="unit-label">立方公分 (cm³)</span>
+                  <button class="check-btn" id="btn-l4q2" onclick="checkL4Q2()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l4q2"></div>
+              </div>
+
+              <!-- L4 Q3 -->
+              <div class="q-card" id="card-l4q3">
+                <div class="q-header">
+                  <div class="q-num">3</div>
+                  <div class="q-text">三座塔之中，哪一座塔的正方體數量剛好是一個「<strong>質數</strong>」？請找出這座塔與對應數量！</div>
+                  <span class="q-status-tag" id="tag-l4q3"></span>
+                </div>
+                <div class="tower-picker-row" id="towerPicker">
+                  <button type="button" class="tower-pick-btn" data-tower="A" onclick="selectPrimeTower('A')">A 塔</button>
+                  <button type="button" class="tower-pick-btn" data-tower="B" onclick="selectPrimeTower('B')">B 塔</button>
+                  <button type="button" class="tower-pick-btn" data-tower="C" onclick="selectPrimeTower('C')">C 塔</button>
+                </div>
+                <div class="q-controls">
+                  <span class="unit-label">對應正方體數量：</span>
+                  <input type="number" inputmode="numeric" class="num-input" id="in-l4q3" placeholder="?" onkeydown="if(event.key==='Enter')checkL4Q3()" />
+                  <button class="check-btn" id="btn-l4q3" onclick="checkL4Q3()">檢查答案</button>
+                </div>
+                <div class="q-feedback" id="fb-l4q3"></div>
+              </div>
+            </div>
+
+            <!-- Clue 4 -->
+            <div class="clue-box locked" id="clue-lv4">
+              <div class="clue-title">🔑 密碼線索 4（完成上方 3 題解鎖）</div>
+              <div class="clue-text">
+                把「第 2 題的體積數字 <span class="clue-chip" id="c4-v2">?</span>」減去「第 1 題的總個數 <span class="clue-chip" id="c4-v1">?</span>」，再除以「第 3 題的密碼數字 <span class="clue-chip" id="c4-v3">?</span>」，就是最後一碼！
+              </div>
+              <div class="q-controls">
+                <input type="number" inputmode="numeric" class="num-input" id="in-code4" placeholder="密碼4" disabled onkeydown="if(event.key==='Enter')checkCode(4)" />
+                <button class="check-btn" id="btn-code4" onclick="checkCode(4)" disabled>🔓 解鎖第 4 碼</button>
+              </div>
+              <div class="q-feedback" id="fb-code4"></div>
+              <div class="next-stage-wrap" id="next-lv4">
+                <button class="btn btn-primary" onclick="goScreen('final')">🔐 前往極光密碼鎖解鎖雪橇！</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FINAL SCREEN: LOCK & VICTORY ==================== -->
+    <section class="screen" id="screen-final">
+      <div class="panel-card final-wrap">
+        <!-- Lock Panel -->
+        <div id="finalLockPanel">
+          <div class="emergency-tag">🚨 北極雪橇極光防盜鎖</div>
+          <h2 style="font-size:clamp(1.35rem,3.6vw,1.9rem); color:#143628; font-weight:900;">輸入 4 位數救援密碼</h2>
+          <p style="color:var(--ink-muted); font-weight:700; margin-top:4px;">請依序輸入第一關～第四關收集到的密碼，啟動雪橇引擎！</p>
+
+          <div class="keypad-display" aria-label="密碼輸入格">
+            <div class="kp-slot" id="kp0"></div>
+            <div class="kp-slot" id="kp1"></div>
+            <div class="kp-slot" id="kp2"></div>
+            <div class="kp-slot" id="kp3"></div>
+          </div>
+
+          <div class="q-feedback" id="fb-final" style="max-width:340px; margin:0 auto 14px;"></div>
+
+          <div class="keypad-grid">
+            <button class="kp-key" onclick="kpPress('1')">1</button>
+            <button class="kp-key" onclick="kpPress('2')">2</button>
+            <button class="kp-key" onclick="kpPress('3')">3</button>
+            <button class="kp-key" onclick="kpPress('4')">4</button>
+            <button class="kp-key" onclick="kpPress('5')">5</button>
+            <button class="kp-key" onclick="kpPress('6')">6</button>
+            <button class="kp-key" onclick="kpPress('7')">7</button>
+            <button class="kp-key" onclick="kpPress('8')">8</button>
+            <button class="kp-key" onclick="kpPress('9')">9</button>
+            <button class="kp-key key-del" onclick="kpBackspace()">⌫ 清除</button>
+            <button class="kp-key" onclick="kpPress('0')">0</button>
+            <button class="kp-key key-go" onclick="kpSubmit()">🚀 解鎖</button>
+          </div>
+          <p style="font-size:0.82rem; color:var(--ink-muted);">（電腦也可以直接用鍵盤輸入數字＋按 Enter 喔！）</p>
+        </div>
+
+        <!-- Victory & Go-to-Teacher Verification Panel -->
+        <div class="victory-panel" id="victoryPanel">
+          <div class="sleigh-sky">
+            <div class="flying-sleigh">🦌🦌🛷🎅✨</div>
+          </div>
+
+          <h2 style="font-size:clamp(1.45rem,4vw,2rem); color:#b91c1c; font-weight:900; margin-bottom:6px;">
+            🎉 恭喜解鎖成功！北極雪橇已順利起飛！
+          </h2>
+          <p style="font-weight:700; color:#143d2d; margin-bottom:14px;" id="victorySubtitle">
+            太棒了！你成功破解四大數學關卡，可以到講台找老師抽獎囉！
+          </p>
+
+          <!-- Podium Lottery Instructions -->
+          <div class="podium-cta-card">
+            <div class="podium-cta-head">🎁 可以去找老師驗證抽獎囉！</div>
+            <ul class="podium-steps">
+              <li>✅ <strong>步驟 1：</strong>帶著手機／平板的「北極特務通關證明卡」到講台前排隊給老師檢查。</li>
+              <li>⭐ <strong>步驟 2：</strong>老師會依特務星等（<strong>3 顆星 → 2 顆星 → 1 顆星</strong>）安排抽獎順序，讓你親自到講台大螢幕輸入密碼抽聖誕禮物！</li>
+            </ul>
+            <div class="podium-privacy-tip">
+              🛡️ 防偷看保護已啟動：通關密碼已自動遮罩為 <strong>••••</strong>，排隊不怕被後方同學看到！輪到你時若忘記密碼，再點下方 👁️ 偷看一眼。
+            </div>
+          </div>
+
+          <!-- Agent Certificate -->
+          <div class="cert-card">
+            <div style="font-size:0.84rem; color:#ffe07d; font-weight:800; letter-spacing:1px;">NORTH POLE SECRET AGENT CERTIFICATE</div>
+            <div style="font-size:1.38rem; font-weight:900; margin:4px 0 2px;" id="certAgentName">北極特務</div>
+            <div style="font-size:1.6rem; letter-spacing:4px;" id="certStars">⭐⭐⭐</div>
+            <div class="cert-rank-badge" id="certRankBadge">🥇 金牌特務｜第一順位抽獎</div>
+
+            <div class="cert-levels-row">
+              <span class="cert-lv-chip">✅ 第 1 關</span>
+              <span class="cert-lv-chip">✅ 第 2 關</span>
+              <span class="cert-lv-chip">✅ 第 3 關</span>
+              <span class="cert-lv-chip">✅ 第 4 關</span>
+            </div>
+
+            <div class="cert-stats">
+              <div class="cert-stat">
+                <div class="cert-stat-label">通關密碼（防偷看）</div>
+                <div class="cert-stat-val">
+                  <span id="certCodeText">••••</span>
+                  <button type="button" class="eye-toggle-btn" id="certEyeBtn" onclick="togglePasswordReveal()" title="顯示／隱藏密碼" aria-label="顯示或隱藏密碼">👁️</button>
+                </div>
+              </div>
+              <div class="cert-stat">
+                <div class="cert-stat-label">通關時間</div>
+                <div class="cert-stat-val" id="certTime">00:00</div>
+              </div>
+              <div class="cert-stat">
+                <div class="cert-stat-label">錦囊使用</div>
+                <div class="cert-stat-val" id="certHints">0 次</div>
+              </div>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:10px;">
+            <button class="btn btn-green" onclick="goScreen('lv1')">👀 回顧四個關卡</button>
+            <button class="btn btn-primary" onclick="resetAllProgress()">🔄 重新挑戰一次</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="maker-watermark" aria-hidden="true"><span>made by 佳蓁老師</span></footer>
+  </div>
+
+  <!-- ==================== MODAL: HINT / 特務解碼錦囊 ==================== -->
+  <div class="modal-backdrop" id="hintModal" onclick="if(event.target===this)closeModal('hintModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 id="hintModalTitle">💡 北極特務解碼錦囊</h3>
+        <button class="modal-close" onclick="closeModal('hintModal')" aria-label="關閉">✕</button>
+      </div>
+      <div id="hintModalBody"></div>
+      <div style="text-align:right; margin-top:12px;">
+        <button class="btn btn-green btn-sm" onclick="closeModal('hintModal')">我知道了！繼續解題</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SCRATCHPAD / 計算草稿紙 ==================== -->
+  <div class="modal-backdrop" id="scratchModal" onclick="if(event.target===this)closeModal('scratchModal')">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>✏️ 特務計算草稿紙（可用手指或滑鼠寫算式）</h3>
+        <button class="modal-close" onclick="closeModal('scratchModal')" aria-label="關閉">✕</button>
+      </div>
+      <div class="pad-tools">
+        <button class="color-dot active" style="background:#1d2731;" onclick="setPenColor('#1d2731', this)" title="黑筆"></button>
+        <button class="color-dot" style="background:#d62828;" onclick="setPenColor('#d62828', this)" title="紅筆"></button>
+        <button class="color-dot" style="background:#1d7851;" onclick="setPenColor('#1d7851', this)" title="綠筆"></button>
+        <button class="color-dot" style="background:#2b7de9;" onclick="setPenColor('#2b7de9', this)" title="藍筆"></button>
+        <button class="btn btn-outline btn-sm" style="margin-left:auto;" onclick="clearScratchpad()">🗑️ 清空整張</button>
+      </div>
+      <canvas id="scratchCanvas" class="scratch-canvas"></canvas>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    /* ================================================================
+       STATE & PERSISTENCE
+    ================================================================ */
+    const STORAGE_KEY = 'northpole_puzzle_game_v1';
+    const CODES = { 1: 3, 2: 4, 3: 6, 4: 9 };
+
+    const defaultState = () => ({
+      agentName: '',
+      started: false,
+      currentScreen: 'intro',
+      elapsedSec: 0,
+      hintsOpened: 0,
+      soundOn: true,
+      solvedQ: {
+        l1q1: false, l1q2: false, l1q3: false,
+        l2q1: false, l2q2: false, l2q3: false,
+        l3q1: false, l3q2: false, l3q3: false,
+        l4q1: false, l4q2: false, l4q3: false
+      },
+      clearedLevels: { 1: false, 2: false, 3: false, 4: false },
+      unlockedSleigh: false
+    });
+
+    let state = loadState();
+    let timerInterval = null;
+    let selectedPie = new Set();
+    let l2Picked = { q1: null, q2: null };
+    let l4PickedTower = null;
+    let bagSimVal = 4;
+    let bellMinute = 0;
+    let explodedTowers = false;
+    let keypadValue = '';
+    let passwordRevealed = false;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          solvedQ: { ...defaultState().solvedQ, ...(parsed.solvedQ || {}) },
+          clearedLevels: { ...defaultState().clearedLevels, ...(parsed.clearedLevels || {}) }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    /* ================================================================
+       WEB AUDIO SYNTHESIZED SOUND EFFECTS (100% OFFLINE)
+    ================================================================ */
+    let audioCtx = null;
+    function getAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, dur = 0.14, type = 'triangle', vol = 0.14, delay = 0) {
+      const ctx = getAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.02);
+    }
+
+    const sfx = {
+      click: () => playTone(560, 0.06, 'sine', 0.09),
+      ok: () => { playTone(523.25, 0.12, 'triangle', 0.14, 0); playTone(659.25, 0.12, 'triangle', 0.14, 0.09); playTone(783.99, 0.22, 'triangle', 0.15, 0.18); },
+      err: () => { playTone(230, 0.14, 'sawtooth', 0.09, 0); playTone(185, 0.2, 'sawtooth', 0.09, 0.12); },
+      bellA: () => { playTone(880, 0.35, 'sine', 0.13, 0); playTone(1760, 0.2, 'sine', 0.06, 0); },
+      bellB: () => { playTone(1174.66, 0.35, 'triangle', 0.12, 0); playTone(2349, 0.18, 'sine', 0.05, 0); },
+      unlockDigit: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => playTone(f, 0.22, 'triangle', 0.16, i * 0.08));
+      },
+      fanfare: () => {
+        const notes = [[523.25,0],[659.25,0.1],[783.99,0.2],[1046.5,0.32],[783.99,0.48],[1046.5,0.62]];
+        notes.forEach(([f, t]) => playTone(f, 0.28, 'triangle', 0.16, t));
+      }
+    };
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      document.getElementById('soundBtn').textContent = state.soundOn ? '🔊' : '🔇';
+      saveState();
+      if (state.soundOn) sfx.click();
+    }
+
+    /* ================================================================
+       TOAST & TIMER
+    ================================================================ */
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      if (timerInterval) return;
+      timerInterval = setInterval(() => {
+        if (state.started && !state.unlockedSleigh) {
+          state.elapsedSec++;
+          document.getElementById('hudTimer').textContent = formatTime(state.elapsedSec);
+          if (state.elapsedSec % 5 === 0) saveState();
+        }
+      }, 1000);
+    }
+
+    /* ================================================================
+       NAVIGATION & UI SYNC
+    ================================================================ */
+    function startGame() {
+      const inputName = document.getElementById('agentNameInput').value.trim();
+      state.agentName = inputName || state.agentName || '北極特務';
+      state.started = true;
+      sfx.ok();
+      startTimer();
+      saveState();
+
+      // Resume first un-cleared level, or final screen if all cleared
+      let target = 'lv1';
+      if (allLevelsCleared()) target = 'final';
+      else if (state.clearedLevels[3]) target = 'lv4';
+      else if (state.clearedLevels[2]) target = 'lv3';
+      else if (state.clearedLevels[1]) target = 'lv2';
+      goScreen(target);
+    }
+
+    function allLevelsCleared() {
+      return state.clearedLevels[1] && state.clearedLevels[2] && state.clearedLevels[3] && state.clearedLevels[4];
+    }
+
+    function goScreen(id) {
+      if (id === 'final' && !allLevelsCleared()) {
+        showToast('🔒 先破解前四關，集滿 4 個密碼才能解鎖雪橇喔！');
+        sfx.err();
+        return;
+      }
+      state.currentScreen = id;
+      saveState();
+
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      const target = document.getElementById('screen-' + id);
+      if (target) target.classList.add('active');
+
+      document.getElementById('stageNav').style.display = id === 'intro' ? 'none' : 'flex';
+      syncNavAndVault();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function syncNavAndVault() {
+      // Vault digits (auto-masked with • once sleigh is unlocked to prevent peeking in line!)
+      for (let i = 1; i <= 4; i++) {
+        const slot = document.getElementById('vault' + (i - 1));
+        if (state.clearedLevels[i]) {
+          slot.textContent = (state.unlockedSleigh && !passwordRevealed) ? '•' : CODES[i];
+          slot.classList.add('unlocked');
+        } else {
+          slot.textContent = '?';
+          slot.classList.remove('unlocked');
+        }
+      }
+
+      // Stage nav pills
+      ['lv1', 'lv2', 'lv3', 'lv4', 'final'].forEach(key => {
+        const pill = document.getElementById('nav-' + key);
+        if (!pill) return;
+        pill.classList.toggle('active', state.currentScreen === key);
+        if (key.startsWith('lv')) {
+          const n = Number(key.slice(2));
+          pill.classList.toggle('cleared', !!state.clearedLevels[n]);
+        } else {
+          pill.disabled = !allLevelsCleared();
+          pill.classList.toggle('cleared', !!state.unlockedSleigh);
+        }
+      });
+
+      // Intro resume button text
+      const startBtn = document.getElementById('startBtn');
+      const resetBtn = document.getElementById('resetSaveBtn');
+      const anyProgress = Object.values(state.solvedQ).some(Boolean) || Object.values(state.clearedLevels).some(Boolean);
+      if (anyProgress) {
+        startBtn.textContent = state.unlockedSleigh ? '🏆 查看通關慶典' : '▶ 繼續任務進度';
+        resetBtn.style.display = 'inline-flex';
+      } else {
+        startBtn.textContent = '🚀 開始執行任務！';
+        resetBtn.style.display = 'none';
+      }
+
+      document.getElementById('hudTimer').textContent = formatTime(state.elapsedSec);
+      document.getElementById('soundBtn').textContent = state.soundOn ? '🔊' : '🔇';
+    }
+
+    function resetAllProgress() {
+      if (Object.values(state.solvedQ).some(Boolean) && !confirm('確定要清空進度，從第一關重新挑戰嗎？')) return;
+      const keepSound = state.soundOn;
+      state = defaultState();
+      state.soundOn = keepSound;
+      localStorage.removeItem(STORAGE_KEY);
+      location.reload();
+    }
+
+    /* ================================================================
+       LEVEL 1: INTERACTIVE PIE CHART (EXACT 360° PROTRACTOR)
+    ================================================================ */
+    function polarToXY(cx, cy, r, mathDeg) {
+      // Standard math angle: 0° = right (3 o'clock), 90° = top (12 o'clock), 180° = left, 270° = bottom
+      const rad = (mathDeg * Math.PI) / 180;
+      return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)];
+    }
+
+    function describeWedge(cx, cy, r, startMathDeg, endMathDeg) {
+      // Draw counterclockwise from startMathDeg to endMathDeg
+      const [x1, y1] = polarToXY(cx, cy, r, startMathDeg);
+      const [x2, y2] = polarToXY(cx, cy, r, endMathDeg);
+      const diff = ((endMathDeg - startMathDeg) % 360 + 360) % 360;
+      const largeArc = diff > 180 ? 1 : 0;
+      return `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 0 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+    }
+
+    function renderPieChart() {
+      const svg = document.getElementById('pieChartSvg');
+      const cx = 180, cy = 180, outerR = 166, innerR = 122;
+
+      // Exact worksheet layout (math angles: 0=right, 90=top, 180=left, 270=bottom)
+      // Green (分送禮物 4/8): 270° -> 90° (right half)
+      // Blue (看地圖 1/8): 90° -> 135°
+      // Orange (吃點心 1/8): 135° -> 180°
+      // Red (駕駛雪橇 2/8): 180° -> 270°
+      const slices = [
+        { id: 'gift',   start: 270, end: 90,  color: '#269964', icon: '🎁', mid: 0,     dist: 64 },
+        { id: 'map',    start: 90,  end: 135, color: '#4fa3e3', icon: '🗺️', mid: 112.5, dist: 76 },
+        { id: 'snack',  start: 135, end: 180, color: '#f5a623', icon: '🍪', mid: 157.5, dist: 76 },
+        { id: 'sleigh', start: 180, end: 270, color: '#d6343a', icon: '🛷', mid: 225,   dist: 68 }
+      ];
+
+      let html = '';
+      // Outer protractor ring
+      html += `<circle cx="${cx}" cy="${cy}" r="${outerR}" fill="#ffffff" stroke="#1f2933" stroke-width="2.5" />`;
+
+      // Protractor ticks every 5°
+      for (let d = 0; d < 360; d += 5) {
+        const is45 = d % 45 === 0;
+        const is15 = d % 15 === 0;
+        const len = is45 ? 13 : is15 ? 9 : 5;
+        const [x1, y1] = polarToXY(cx, cy, outerR, d);
+        const [x2, y2] = polarToXY(cx, cy, outerR - len, d);
+        html += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#334155" stroke-width="${is45 ? 2 : 1}" />`;
+      }
+
+      // Degree labels every 45° (100% accurate!)
+      for (let d = 0; d < 360; d += 45) {
+        const [lx, ly] = polarToXY(cx, cy, outerR - 27, d);
+        html += `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-family="Noto Sans TC, Microsoft JhengHei, sans-serif" font-size="13" font-weight="700" fill="#1e293b">${d}°</text>`;
+      }
+
+      // Interactive slices
+      slices.forEach(s => {
+        const pathD = describeWedge(cx, cy, innerR, s.start, s.end);
+        const [ix, iy] = polarToXY(cx, cy, s.dist, s.mid);
+        html += `
+          <g class="pie-slice" id="slice-${s.id}" onclick="togglePieSlice('${s.id}')">
+            <path d="${pathD}" fill="${s.color}" stroke="#1f2933" stroke-width="2.4" />
+            <text x="${ix.toFixed(1)}" y="${iy.toFixed(1)}" text-anchor="middle" dominant-baseline="central" font-size="30" style="pointer-events:none;">${s.icon}</text>
+          </g>
+        `;
+      });
+
+      // Dashed 1/8 divider lines inside pie so kids clearly see 8 equal parts
+      [45, 0, 315, 225].forEach(d => {
+        const [x2, y2] = polarToXY(cx, cy, innerR, d);
+        html += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="rgba(255,255,255,0.62)" stroke-width="1.8" stroke-dasharray="5 4" style="pointer-events:none;" />`;
+      });
+
+      // Center pin
+      html += `<circle cx="${cx}" cy="${cy}" r="5" fill="#1f2933" stroke="#fff" stroke-width="1.5" />`;
+      svg.innerHTML = html;
+    }
+
+    function togglePieSlice(id) {
+      sfx.click();
+      if (selectedPie.has(id)) selectedPie.delete(id);
+      else selectedPie.add(id);
+      updatePieUI();
+    }
+
+    function clearPieSelection() {
+      selectedPie.clear();
+      updatePieUI();
+    }
+
+    function updatePieUI() {
+      const meta = {
+        gift:   { name: '分送禮物', num: 4 },
+        sleigh: { name: '駕駛雪橇', num: 2 },
+        snack:  { name: '吃點心',   num: 1 },
+        map:    { name: '看地圖',   num: 1 }
+      };
+      Object.keys(meta).forEach(k => {
+        const sliceEl = document.getElementById('slice-' + k);
+        const legEl = document.querySelector(`.legend-chip[data-slice="${k}"]`);
+        const isSel = selectedPie.has(k);
+        if (sliceEl) sliceEl.classList.toggle('selected', isSel);
+        if (legEl) legEl.classList.toggle('selected', isSel);
+      });
+
+      const readout = document.getElementById('pieReadout');
+      if (selectedPie.size === 0) {
+        readout.innerHTML = `<span>👆 點擊上方圓形圖區塊，幫你視覺觀察佔比！</span><span style="color:#ffe07d;">共平分 8 格</span>`;
+      } else {
+        const names = [];
+        let sum = 0;
+        selectedPie.forEach(k => { names.push(meta[k].name); sum += meta[k].num; });
+        readout.innerHTML = `<span>已選取：${names.join(' ＋ ')}</span><span style="color:#ffe07d; font-variant-numeric:tabular-nums; font-size:1rem;">合計 ${sum}/8</span>`;
+      }
+    }
+
+    /* ================================================================
+       LEVEL 2: ORNAMENT SVGS, FAIRY LIGHTS & PICKERS
+    ================================================================ */
+    const ORNAMENTS = [
+      { id: 'ball',   name: '紅球',   code: 2 },
+      { id: 'bell',   name: '金鈴鐺', code: 5 },
+      { id: 'cane',   name: '拐杖糖', code: 7 },
+      { id: 'cone',   name: '綠松果', code: 4 },
+      { id: 'star',   name: '黃星星', code: 9 }
+    ];
+
+    function ornamentSvg(id, size = 38) {
+      if (id === 'ball') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 44 44">
+          <rect x="18" y="4" width="8" height="6" rx="2" fill="#d97706" stroke="#3b1d06" stroke-width="1.8"/>
+          <circle cx="22" cy="25" r="14" fill="#e11d2e" stroke="#5c0a12" stroke-width="2.2"/>
+          <ellipse cx="17" cy="20" rx="3.2" ry="5.5" fill="rgba(255,255,255,0.45)" transform="rotate(-22 17 20)"/>
+        </svg>`;
+      }
+      if (id === 'bell') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 44 44">
+          <circle cx="22" cy="7" r="3" fill="#d97706" stroke="#573103" stroke-width="1.8"/>
+          <path d="M22 10 C13 10 11 19 10 27 L7 33 L37 33 L34 27 C33 19 31 10 22 10 Z" fill="#f5b700" stroke="#663c00" stroke-width="2.2" stroke-linejoin="round"/>
+          <circle cx="22" cy="35" r="3.6" fill="#d97706" stroke="#663c00" stroke-width="1.8"/>
+          <path d="M16 17 C15 21 15 24 14 27" stroke="rgba(255,255,255,0.65)" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+        </svg>`;
+      }
+      if (id === 'cane') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 44 44">
+          <path d="M16 16 C16 8 28 8 28 16 L24 38" fill="none" stroke="#881313" stroke-width="11.5" stroke-linecap="round"/>
+          <path d="M16 16 C16 8 28 8 28 16 L24 38" fill="none" stroke="#ffffff" stroke-width="8.2" stroke-linecap="round"/>
+          <path d="M16 16 C16 8 28 8 28 16 L24 38" fill="none" stroke="#dc2626" stroke-width="8.2" stroke-dasharray="5 5.5" stroke-linecap="butt"/>
+        </svg>`;
+      }
+      if (id === 'cone') {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 44 44">
+          <rect x="19" y="4" width="6" height="5" rx="1.5" fill="#14532d"/>
+          <path d="M22 9 C14 12 11 21 14 31 C16 36 19 39 22 40 C25 39 28 36 30 31 C33 21 30 12 22 9 Z" fill="#2e7d52" stroke="#123d26" stroke-width="2.2"/>
+          <path d="M15 18 Q22 22 29 18 M14 25 Q22 29 30 25 M16 32 Q22 35 28 32" stroke="#86efac" stroke-width="2" fill="none"/>
+          <path d="M22 10 L22 38" stroke="#14532d" stroke-width="1.4" opacity="0.55"/>
+        </svg>`;
+      }
+      return `<svg width="${size}" height="${size}" viewBox="0 0 44 44">
+        <polygon points="22,4 27.3,15.2 39.6,16.8 30.6,25.4 32.9,37.6 22,31.7 11.1,37.6 13.4,25.4 4.4,16.8 16.7,15.2" fill="#ffd43b" stroke="#8c5a00" stroke-width="2.2" stroke-linejoin="round"/>
+      </svg>`;
+    }
+
+    function renderLevel2Visuals() {
+      const track = document.getElementById('lightsTrack');
+      let html = `
+        <div class="lights-wire"></div>
+        <div class="cycle-bracket"><span>每 5 個一循環</span></div>
+      `;
+      for (let i = 1; i <= 10; i++) {
+        const item = ORNAMENTS[(i - 1) % 5];
+        html += `
+          <div class="light-node" id="lightNode-${i}">
+            ${ornamentSvg(item.id, 38)}
+            <div class="light-num">${i}</div>
+          </div>
+        `;
+      }
+      html += `
+        <div style="display:flex;align-items:center;color:#ffe07d;font-weight:900;padding:12px 4px;">・・・</div>
+        <div class="mystery-tag"><span>#34</span><span>(?)</span></div>
+        <div class="mystery-tag"><span>#62</span><span>(?)</span></div>
+      `;
+      track.innerHTML = html;
+
+      // Code table
+      document.getElementById('codeTable').innerHTML = ORNAMENTS.map(o => `
+        <div class="code-cell">
+          ${ornamentSvg(o.id, 34)}
+          <div class="code-cell-name">${o.name}</div>
+          <div class="code-cell-num">${o.code}</div>
+        </div>
+      `).join('');
+
+      // Pickers for Q1 and Q2
+      ['q1', 'q2'].forEach(qKey => {
+        const container = document.getElementById('picker-l2' + qKey);
+        container.innerHTML = ORNAMENTS.map(o => `
+          <button type="button" class="pick-item" data-q="${qKey}" data-id="${o.id}" onclick="pickOrnament('${qKey}', '${o.id}')">
+            ${ornamentSvg(o.id, 30)}
+            <span>${o.name}</span>
+          </button>
+        `).join('');
+      });
+    }
+
+    function pickOrnament(qKey, id) {
+      if (state.solvedQ['l2' + qKey]) return;
+      sfx.click();
+      l2Picked[qKey] = id;
+      document.querySelectorAll(`.pick-item[data-q="${qKey}"]`).forEach(b => {
+        b.classList.toggle('selected', b.dataset.id === id);
+      });
+    }
+
+    let lightAnimTimers = [];
+    function animateFairyLights() {
+      lightAnimTimers.forEach(clearTimeout);
+      lightAnimTimers = [];
+      for (let i = 1; i <= 10; i++) {
+        const el = document.getElementById('lightNode-' + i);
+        el.classList.remove('lit');
+        const t1 = setTimeout(() => {
+          el.classList.add('lit');
+          const freqs = [523, 587, 659, 698, 784];
+          playTone(freqs[(i - 1) % 5], 0.11, 'sine', 0.1);
+        }, (i - 1) * 180);
+        const t2 = setTimeout(() => el.classList.remove('lit'), (i - 1) * 180 + 320);
+        lightAnimTimers.push(t1, t2);
+      }
+    }
+
+    /* ================================================================
+       LEVEL 3: PACKAGING & BELL SIMULATORS
+    ================================================================ */
+    function stepBagSim(delta) {
+      bagSimVal = Math.max(1, Math.min(24, bagSimVal + delta));
+      document.getElementById('bagSimCount').textContent = bagSimVal;
+      sfx.click();
+      runBagSim();
+    }
+
+    function runBagSim() {
+      const b = bagSimVal;
+      const cEach = Math.floor(24 / b), cRem = 24 % b;
+      const gEach = Math.floor(36 / b), gRem = 36 % b;
+      const box = document.getElementById('bagSimResult');
+
+      if (cRem === 0 && gRem === 0) {
+        box.className = 'sim-bag-result even';
+        box.innerHTML = `✅ <strong>裝成 ${b} 袋可以剛好平分！</strong><br/>每袋有 <strong>${cEach}</strong> 根拐杖糖 ＋ <strong>${gEach}</strong> 塊薑餅人（共 ${cEach + gEach} 個點心）。想一想：還能裝成更多袋嗎？`;
+        sfx.ok();
+      } else {
+        box.className = 'sim-bag-result uneven';
+        box.innerHTML = `❌ <strong>裝成 ${b} 袋沒辦法平分喔！</strong><br/>拐杖糖每袋 ${cEach} 根（剩 ${cRem} 根）、薑餅人每袋 ${gEach} 塊（剩 ${gRem} 塊）。`;
+        sfx.click();
+      }
+    }
+
+    function renderBellTimeline() {
+      const tl = document.getElementById('bellTimeline');
+      let html = '';
+      for (let m = 0; m <= 24; m++) {
+        const r6 = m > 0 && m % 6 === 0;
+        const r9 = m > 0 && m % 9 === 0;
+        const reached = m <= bellMinute;
+        const isNow = m === bellMinute;
+        const both = reached && r6 && r9;
+        html += `
+          <div class="tl-tick ${both ? 'both' : isNow ? 'now' : ''}">
+            <div class="tl-dots">
+              ${reached && (m === 0 || r6) ? '<span class="tl-dot b6" title="聖誕鐘"></span>' : ''}
+              ${reached && (m === 0 || r9) ? '<span class="tl-dot b9" title="雪橇鈴"></span>' : ''}
+            </div>
+            <span>${m}</span>
+          </div>
+        `;
+      }
+      tl.innerHTML = html;
+
+      const minStr = String(bellMinute).padStart(2, '0');
+      document.getElementById('bellClockText').textContent = `8:${minStr} (+${bellMinute} 分)`;
+      const activeTick = tl.querySelector('.tl-tick.now, .tl-tick.both:last-of-type');
+      if (activeTick) {
+        const targetScroll = activeTick.offsetLeft - tl.clientWidth / 2 + activeTick.clientWidth / 2;
+        tl.scrollLeft = Math.max(0, targetScroll);
+      }
+    }
+
+    function advanceBell(step) {
+      bellMinute = Math.min(24, bellMinute + step);
+      const b6 = document.getElementById('bell6Box');
+      const b9 = document.getElementById('bell9Box');
+      const ring6 = bellMinute > 0 && bellMinute % 6 === 0;
+      const ring9 = bellMinute > 0 && bellMinute % 9 === 0;
+
+      b6.classList.remove('ringing');
+      b9.classList.remove('ringing');
+      void b6.offsetWidth;
+
+      if (ring6) { b6.classList.add('ringing'); sfx.bellA(); }
+      if (ring9) { b9.classList.add('ringing'); sfx.bellB(); }
+      if (!ring6 && !ring9) sfx.click();
+
+      if (ring6 && ring9) {
+        showToast(`🔔🛎️ 8:${String(bellMinute).padStart(2,'0')}（${bellMinute} 分鐘後）兩個鈴鐺同時響起來了！`);
+      }
+      renderBellTimeline();
+    }
+
+    function resetBellSim() {
+      bellMinute = 0;
+      document.getElementById('bell6Box').classList.remove('ringing');
+      document.getElementById('bell9Box').classList.remove('ringing');
+      sfx.click();
+      renderBellTimeline();
+    }
+
+    /* ================================================================
+       LEVEL 4: 3D ISOMETRIC GIFT-BOX TOWERS (SVG)
+    ================================================================ */
+    // Exact coordinates matching worksheet & answer key:
+    // A = 5 (bottom 2x2 + top 1 at back corner (0,0,1))
+    // B = 6 (bottom 2x2 + top 2 at back-right (0,0,1) & (1,0,1))
+    // C = 8 (bottom 2x2 + top 2x2)
+    const TOWER_CUBES = {
+      A: [[0,0,0],[1,0,0],[0,1,0],[1,1,0], [0,0,1]],
+      B: [[0,0,0],[1,0,0],[0,1,0],[1,1,0], [0,0,1],[1,0,1]],
+      C: [[0,0,0],[1,0,0],[0,1,0],[1,1,0], [0,0,1],[1,0,1],[0,1,1],[1,1,1]]
+    };
+
+    function isoPoint(x, y, z, ox, oy, s) {
+      // x goes down-right, y goes down-left, z goes straight up
+      const px = ox + (x - y) * s * 0.866;
+      const py = oy + (x + y) * s * 0.5 - z * s;
+      return [px, py];
+    }
+
+    function drawIsoCube(x, y, z, ox, oy, s, palette) {
+      const p = (dx, dy, dz) => isoPoint(x + dx, y + dy, z + dz, ox, oy, s).map(v => v.toFixed(1)).join(',');
+      // Top face (z+1)
+      const topFace = `${p(0,0,1)} ${p(1,0,1)} ${p(1,1,1)} ${p(0,1,1)}`;
+      // Left-front face (y+1)
+      const leftFace = `${p(0,1,1)} ${p(1,1,1)} ${p(1,1,0)} ${p(0,1,0)}`;
+      // Right-front face (x+1)
+      const rightFace = `${p(1,0,1)} ${p(1,1,1)} ${p(1,1,0)} ${p(1,0,0)}`;
+
+      // Subtle festive ribbon lines on top & sides
+      const rTop1 = `${p(0.5,0,1)} ${p(0.5,1,1)}`;
+      const rTop2 = `${p(0,0.5,1)} ${p(1,0.5,1)}`;
+      const rLeft = `${p(0.5,1,1)} ${p(0.5,1,0)}`;
+      const rRight = `${p(1,0.5,1)} ${p(1,0.5,0)}`;
+
+      return `
+        <g>
+          <polygon points="${topFace}" fill="${palette.top}" stroke="#1e3a5f" stroke-width="1.8" stroke-linejoin="round" />
+          <polygon points="${leftFace}" fill="${palette.left}" stroke="#1e3a5f" stroke-width="1.8" stroke-linejoin="round" />
+          <polygon points="${rightFace}" fill="${palette.right}" stroke="#1e3a5f" stroke-width="1.8" stroke-linejoin="round" />
+          <polyline points="${rTop1}" stroke="${palette.ribbon}" stroke-width="3" opacity="0.55" />
+          <polyline points="${rTop2}" stroke="${palette.ribbon}" stroke-width="3" opacity="0.55" />
+          <polyline points="${rLeft}" stroke="${palette.ribbon}" stroke-width="3" opacity="0.48" />
+          <polyline points="${rRight}" stroke="${palette.ribbon}" stroke-width="3" opacity="0.48" />
+        </g>
+      `;
+    }
+
+    function renderTowers() {
+      const palettes = {
+        A: { top: '#eaf4ff', left: '#c7dff7', right: '#9dc4eb', ribbon: '#269964' },
+        B: { top: '#eaf4ff', left: '#c7dff7', right: '#9dc4eb', ribbon: '#d6343a' },
+        C: { top: '#eaf4ff', left: '#c7dff7', right: '#9dc4eb', ribbon: '#e59a00' }
+      };
+      const ox = 90, oy = 122, s = 33;
+
+      ['A', 'B', 'C'].forEach(key => {
+        const svg = document.getElementById('svgTower' + key);
+        const cubes = TOWER_CUBES[key];
+        const bottom = cubes.filter(c => c[2] === 0).sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+        const top = cubes.filter(c => c[2] === 1).sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+
+        // Subtle isometric floor shadow diamond
+        const fl = (x, y) => isoPoint(x, y, 0, ox, oy, s).map(v => v.toFixed(1)).join(',');
+        let html = `<polygon points="${fl(0,0)} ${fl(2,0)} ${fl(2,2)} ${fl(0,2)}" fill="#dbeafe" stroke="#93c5fd" stroke-width="1.2" />`;
+
+        // Bottom layer
+        html += `<g class="iso-layer-bottom">`;
+        bottom.forEach(([x, y, z]) => { html += drawIsoCube(x, y, z, ox, oy, s, palettes[key]); });
+        html += `</g>`;
+
+        // Dashed alignment guides visible when exploded
+        html += `<g class="explode-guides">`;
+        top.forEach(([x, y]) => {
+          const [gx, gy] = isoPoint(x + 0.5, y + 0.5, 1, ox, oy, s);
+          html += `<line x1="${gx.toFixed(1)}" y1="${gy.toFixed(1)}" x2="${gx.toFixed(1)}" y2="${(gy - 34).toFixed(1)}" stroke="#2563eb" stroke-width="1.8" stroke-dasharray="4 3" />`;
+        });
+        html += `</g>`;
+
+        // Top layer (lifts smoothly when exploded!)
+        html += `<g class="iso-layer-top">`;
+        top.forEach(([x, y, z]) => { html += drawIsoCube(x, y, z, ox, oy, s, palettes[key]); });
+        html += `</g>`;
+
+        svg.innerHTML = html;
+      });
+    }
+
+    function toggleExplodeTowers() {
+      explodedTowers = !explodedTowers;
+      sfx.click();
+      document.getElementById('towersStage').classList.toggle('exploded', explodedTowers);
+      document.getElementById('explodeBtn').textContent = explodedTowers
+        ? '⬇️ 合起來（恢復原狀）'
+        : '🔍 分層展開（看隱藏積木）';
+    }
+
+    function focusTower(key) {
+      sfx.click();
+      ['A', 'B', 'C'].forEach(k => document.getElementById('tcard-' + k).classList.toggle('focused', k === key));
+    }
+
+    function selectPrimeTower(key) {
+      if (state.solvedQ.l4q3) return;
+      sfx.click();
+      l4PickedTower = key;
+      document.querySelectorAll('.tower-pick-btn').forEach(b => {
+        b.classList.toggle('selected', b.dataset.tower === key);
+      });
+      focusTower(key);
+    }
+
+    /* ================================================================
+       ANSWER VALIDATION HELPERS
+    ================================================================ */
+    function markQuestion(qId, ok, msg) {
+      const card = document.getElementById('card-' + qId);
+      const fb = document.getElementById('fb-' + qId);
+      const tag = document.getElementById('tag-' + qId);
+      fb.textContent = msg;
+      fb.className = 'q-feedback show ' + (ok ? 'ok' : 'err');
+
+      if (ok) {
+        state.solvedQ[qId] = true;
+        card.classList.add('solved');
+        if (tag) tag.textContent = '✅ 已解開';
+        sfx.ok();
+        saveState();
+        updateClueUnlocks();
+      } else {
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+        sfx.err();
+      }
+    }
+
+    function getNum(id) {
+      const raw = document.getElementById(id).value.trim().replace('%', '');
+      return raw === '' ? null : Number(raw);
+    }
+
+    // ---- Level 1 checks ----
+    function checkL1Q1() {
+      const v = getNum('in-l1q1');
+      if (v === null) return markQuestion('l1q1', false, '👆 請先輸入數字再檢查喔！');
+      if (v === 6) {
+        document.getElementById('in-l1q1').disabled = true;
+        document.getElementById('btn-l1q1').disabled = true;
+        markQuestion('l1q1', true, '🎉 答對了！24 × 2/8 = 6 小時。');
+      } else {
+        markQuestion('l1q1', false, '💡 再算一次：總時間 24 小時，駕駛雪橇佔 2/8，24 × (2/8) 是多少呢？');
+      }
+    }
+
+    function checkL1Q2() {
+      const v = getNum('in-l1q2');
+      if (v === null) return markQuestion('l1q2', false, '👆 請先輸入數字再檢查喔！');
+      if (v === 225) {
+        document.getElementById('in-l1q2').disabled = true;
+        document.getElementById('btn-l1q2').disabled = true;
+        markQuestion('l1q2', true, '🎉 太準了！分送禮物 4/8 ＋ 吃點心 1/8 = 5/8，360° × 5/8 = 225°。');
+      } else {
+        markQuestion('l1q2', false, '💡 提示：先點點看圓形圖的「分送禮物」與「吃點心」合起來佔幾分之幾，再乘以 360°！');
+      }
+    }
+
+    function checkL1Q3() {
+      const v = getNum('in-l1q3');
+      if (v === null) return markQuestion('l1q3', false, '👆 請先輸入數字再檢查喔！');
+      if (v === 25) {
+        document.getElementById('in-l1q3').disabled = true;
+        document.getElementById('btn-l1q3').disabled = true;
+        markQuestion('l1q3', true, '🎉 正確！2/8 = 1/4 = 0.25 = 25%。');
+      } else {
+        markQuestion('l1q3', false, '💡 提示：駕駛雪橇佔 2/8，先約分成 1/4，換算成百分率是多少呢？');
+      }
+    }
+
+    // ---- Level 2 checks ----
+    function checkL2Q1() {
+      const num = getNum('in-l2q1');
+      if (!l2Picked.q1) {
+        markQuestion('l2q1', false, '👆 請先點選上方的燈飾圖案喔！');
+        return;
+      }
+      if (num === null) return markQuestion('l2q1', false, '👆 請在格子裡輸入對照密碼表的數字喔！');
+      if (l2Picked.q1 === 'cone' && num === 4) {
+        document.getElementById('in-l2q1').disabled = true;
+        document.getElementById('btn-l2q1').disabled = true;
+        document.querySelectorAll('.pick-item[data-q="q1"]').forEach(b => b.disabled = true);
+        markQuestion('l2q1', true, '🎉 答對了！34 ÷ 5 = 6 餘 4，第 4 個是「綠松果」，密碼數字是 4。');
+      } else if (l2Picked.q1 === 'cone') {
+        markQuestion('l2q1', false, '👍 圖案「綠松果」選對了！再對照左邊密碼表看看綠松果代表哪個數字？');
+      } else {
+        markQuestion('l2q1', false, '💡 提示：每 5 個一循環，試著算 34 ÷ 5 的餘數是多少，餘數決定是第幾個圖案喔！');
+      }
+    }
+
+    function checkL2Q2() {
+      const num = getNum('in-l2q2');
+      if (!l2Picked.q2) {
+        markQuestion('l2q2', false, '👆 請先點選上方的燈飾圖案喔！');
+        return;
+      }
+      if (num === null) return markQuestion('l2q2', false, '👆 請在格子裡輸入對照密碼表的數字喔！');
+      if (l2Picked.q2 === 'bell' && num === 5) {
+        document.getElementById('in-l2q2').disabled = true;
+        document.getElementById('btn-l2q2').disabled = true;
+        document.querySelectorAll('.pick-item[data-q="q2"]').forEach(b => b.disabled = true);
+        markQuestion('l2q2', true, '🎉 漂亮！62 ÷ 5 = 12 餘 2，第 2 個是「金鈴鐺」，密碼數字是 5。');
+      } else if (l2Picked.q2 === 'bell') {
+        markQuestion('l2q2', false, '👍 圖案「金鈴鐺」選對了！再看一次密碼表的數字喔！');
+      } else {
+        markQuestion('l2q2', false, '💡 提示：算算看 62 ÷ 5 = 12 組餘多少？餘數對照循環的第幾個呢？');
+      }
+    }
+
+    function checkL2Q3() {
+      const v = getNum('in-l2q3');
+      if (v === null) return markQuestion('l2q3', false, '👆 請先輸入紅球顆數再檢查喔！');
+      if (v === 13) {
+        document.getElementById('in-l2q3').disabled = true;
+        document.getElementById('btn-l2q3').disabled = true;
+        markQuestion('l2q3', true, '🎉 超細心！完整 12 組有 12 顆，加上餘下 2 個裡的第 1 顆紅球，共 13 顆！');
+      } else if (v === 12) {
+        markQuestion('l2q3', false, '🔥 很接近囉！完整 12 組有 12 顆紅球，但別忘了餘數 2 個裡面，第 1 個也是紅球喔！');
+      } else {
+        markQuestion('l2q3', false, '💡 提示：62 ÷ 5 = 12 組 ⋯ 餘 2 個，每組有 1 顆紅球，再看看餘下的 2 個裡有沒有紅球？');
+      }
+    }
+
+    // ---- Level 3 checks ----
+    function checkL3Q1() {
+      const v = getNum('in-l3q1');
+      if (v === null) return markQuestion('l3q1', false, '👆 請先輸入最多可以裝成幾袋喔！');
+      if (v === 12) {
+        document.getElementById('in-l3q1').disabled = true;
+        document.getElementById('btn-l3q1').disabled = true;
+        markQuestion('l3q1', true, '🎉 答對了！24 和 36 的最大公因數是 12，最多可以裝成 12 袋！');
+      } else if ([2, 3, 4, 6].includes(v)) {
+        markQuestion('l3q1', false, `👍 ${v} 袋確實可以平分，但題目問的是「最多」幾袋喔！找找看 24 和 36 更大的公因數！`);
+      } else {
+        markQuestion('l3q1', false, '💡 可以用左邊的「互動分袋實驗台」試試看，找到能同時整除 24 和 36 的最大數字！');
+      }
+    }
+
+    function checkL3Q2() {
+      const v = getNum('in-l3q2');
+      if (v === null) return markQuestion('l3q2', false, '👆 請先輸入每袋點心總數喔！');
+      if (v === 5) {
+        document.getElementById('in-l3q2').disabled = true;
+        document.getElementById('btn-l3q2').disabled = true;
+        markQuestion('l3q2', true, '🎉 正確！裝成 12 袋時，每袋有 2 根拐杖糖 ＋ 3 塊薑餅人 = 5 個點心！');
+      } else if (v === 2 || v === 3) {
+        markQuestion('l3q2', false, '💡 記得把每袋的「拐杖糖」和「薑餅人」加在一起喔！');
+      } else {
+        markQuestion('l3q2', false, '💡 提示：平分成 12 袋時，拐杖糖 24÷12、薑餅人 36÷12，兩種加起來共有幾個呢？');
+      }
+    }
+
+    function checkL3Q3() {
+      const v = getNum('in-l3q3');
+      if (v === null) return markQuestion('l3q3', false, '👆 請先輸入幾分鐘後會同時響起喔！');
+      if (v === 18) {
+        document.getElementById('in-l3q3').disabled = true;
+        document.getElementById('btn-l3q3').disabled = true;
+        markQuestion('l3q3', true, '🎉 答對了！6 和 9 的最小公倍數是 18，會在 8:18（18 分鐘後）再次同時響起！');
+      } else {
+        markQuestion('l3q3', false, '💡 提示：用左邊的「工坊雙鈴計時台」按看看，或找出 6 和 9 的最小公倍數！');
+      }
+    }
+
+    // ---- Level 4 checks ----
+    function checkL4Q1() {
+      const a = getNum('in-l4q1a');
+      const b = getNum('in-l4q1b');
+      const c = getNum('in-l4q1c');
+      const sum = getNum('in-l4q1sum');
+      if (a === null || b === null || c === null || sum === null) {
+        return markQuestion('l4q1', false, '👆 請把 A、B、C 三座塔與總數四個格子都填滿再檢查喔！');
+      }
+      if (a === 5 && b === 6 && c === 8 && sum === 19) {
+        ['a','b','c','sum'].forEach(s => document.getElementById('in-l4q1' + s).disabled = true);
+        document.getElementById('btn-l4q1').disabled = true;
+        markQuestion('l4q1', true, '🎉 空間感滿分！A(5) + B(6) + C(8) = 19 個正方體禮物盒！');
+      } else {
+        const wrong = [];
+        if (a !== 5) wrong.push('A塔');
+        if (b !== 6) wrong.push('B塔');
+        if (c !== 8) wrong.push('C塔');
+        if (wrong.length > 0) {
+          markQuestion('l4q1', false, `💡 再檢查一下 ${wrong.join('、')} 的數量喔！點擊「分層展開」就能看清底層隱藏的積木！`);
+        } else {
+          markQuestion('l4q1', false, '👍 A、B、C 三座塔都數對了！再把 5 + 6 + 8 加起來檢查一次總數！');
+        }
+      }
+    }
+
+    function checkL4Q2() {
+      const v = getNum('in-l4q2');
+      if (v === null) return markQuestion('l4q2', false, '👆 請先輸入 C 塔的總體積喔！');
+      if (v === 64) {
+        document.getElementById('in-l4q2').disabled = true;
+        document.getElementById('btn-l4q2').disabled = true;
+        markQuestion('l4q2', true, '🎉 太強了！1 個正方體是 2×2×2 = 8 cm³，C 塔共 8 個 → 8 × 8 = 64 立方公分！');
+      } else if (v === 8) {
+        markQuestion('l4q2', false, '💡 8 立方公分只是「1 個」小禮物盒的體積喔，C 塔總共有 8 個小禮物盒！');
+      } else {
+        markQuestion('l4q2', false, '💡 提示：先算 1 個正方體體積（邊長×邊長×邊長 = 2×2×2），再乘以 C 塔的總個數！');
+      }
+    }
+
+    function checkL4Q3() {
+      const v = getNum('in-l4q3');
+      if (!l4PickedTower) {
+        markQuestion('l4q3', false, '👆 請先點選 A 塔、B 塔或 C 塔喔！');
+        return;
+      }
+      if (v === null) return markQuestion('l4q3', false, '👆 請輸入這座塔對應的正方體數量喔！');
+      if (l4PickedTower === 'A' && v === 5) {
+        document.getElementById('in-l4q3').disabled = true;
+        document.getElementById('btn-l4q3').disabled = true;
+        document.querySelectorAll('.tower-pick-btn').forEach(b => b.disabled = true);
+        markQuestion('l4q3', true, '🎉 正確！5 只有 1 和 5 兩個因數，是質數（6 和 8 都能被 2 整除）！');
+      } else if (l4PickedTower === 'A') {
+        markQuestion('l4q3', false, '👍 選對 A 塔了！A 塔有幾個正方體呢？');
+      } else {
+        markQuestion('l4q3', false, '💡 提示：質數是「只有 1 和自己兩個因數」的數！比比看 5、6、8 哪一個不能被 2 整除？');
+      }
+    }
+
+    /* ================================================================
+       PASSWORD CLUE UNLOCKING PER LEVEL
+    ================================================================ */
+    function updateClueUnlocks() {
+      const checks = [
+        {
+          lv: 1,
+          ready: state.solvedQ.l1q1 && state.solvedQ.l1q2 && state.solvedQ.l1q3,
+          chips: { 'c1-v1': '6', 'c1-v2': '225', 'c1-v3': '25' }
+        },
+        {
+          lv: 2,
+          ready: state.solvedQ.l2q1 && state.solvedQ.l2q2 && state.solvedQ.l2q3,
+          chips: { 'c2-v1': '4', 'c2-v2': '5', 'c2-v3': '13' }
+        },
+        {
+          lv: 3,
+          ready: state.solvedQ.l3q1 && state.solvedQ.l3q2 && state.solvedQ.l3q3,
+          chips: { 'c3-v1': '12', 'c3-v2': '5', 'c3-v3': '18' }
+        },
+        {
+          lv: 4,
+          ready: state.solvedQ.l4q1 && state.solvedQ.l4q2 && state.solvedQ.l4q3,
+          chips: { 'c4-v1': '19', 'c4-v2': '64', 'c4-v3': '5' }
+        }
+      ];
+
+      checks.forEach(({ lv, ready, chips }) => {
+        const box = document.getElementById('clue-lv' + lv);
+        const inp = document.getElementById('in-code' + lv);
+        const btn = document.getElementById('btn-code' + lv);
+        const nextWrap = document.getElementById('next-lv' + lv);
+
+        if (ready) {
+          box.classList.remove('locked');
+          Object.entries(chips).forEach(([id, val]) => {
+            const el = document.getElementById(id);
+            if (el) el.textContent = val;
+          });
+          if (state.clearedLevels[lv]) {
+            box.classList.add('solved');
+            inp.value = CODES[lv];
+            inp.disabled = true;
+            btn.disabled = true;
+            nextWrap.classList.add('show');
+          } else {
+            inp.disabled = false;
+            btn.disabled = false;
+          }
+        }
+      });
+      syncNavAndVault();
+    }
+
+    function checkCode(lv) {
+      const inp = document.getElementById('in-code' + lv);
+      const fb = document.getElementById('fb-code' + lv);
+      const raw = inp.value.trim();
+      if (raw === '') {
+        sfx.err();
+        fb.className = 'q-feedback show err';
+        fb.textContent = '👆 請先輸入算出的密碼數字喔！';
+        return;
+      }
+      const val = Number(raw);
+
+      if (val === CODES[lv]) {
+        state.clearedLevels[lv] = true;
+        saveState();
+        sfx.unlockDigit();
+        burstConfetti(55);
+        fb.className = 'q-feedback show ok';
+        fb.textContent = `🔓 密碼破解成功！第 ${lv} 個救援密碼就是【${CODES[lv]}】，已自動收進上方密碼槽！`;
+        updateClueUnlocks();
+        showToast(`🌟 第 ${lv} 關通關！獲得密碼【${CODES[lv]}】`);
+      } else {
+        sfx.err();
+        fb.className = 'q-feedback show err';
+        const formulas = {
+          1: '再算算看：225 ÷ 25 先算出商，再減去 6 喔！',
+          2: '再算算看：先把第 1 題(4) 和第 2 題(5) 加起來，再用 13 減掉它們的和！',
+          3: '再算算看：(18 ＋ 12) 先加起來，再除以 5 喔！',
+          4: '再算算看：(64 － 19) 先算出來，再除以 5 喔！'
+        };
+        fb.textContent = '❌ 密碼不太對喔！' + formulas[lv];
+      }
+    }
+
+    /* ================================================================
+       FINAL KEYPAD, SLEIGH UNLOCK & AGENT CERTIFICATE
+    ================================================================ */
+    function renderKeypad() {
+      for (let i = 0; i < 4; i++) {
+        const slot = document.getElementById('kp' + i);
+        const ch = keypadValue[i] || '';
+        slot.textContent = ch;
+        slot.classList.toggle('filled', !!ch);
+      }
+    }
+
+    function kpPress(digit) {
+      if (state.unlockedSleigh || keypadValue.length >= 4) return;
+      sfx.click();
+      keypadValue += digit;
+      renderKeypad();
+      document.getElementById('fb-final').classList.remove('show');
+    }
+
+    function kpBackspace() {
+      if (state.unlockedSleigh) return;
+      sfx.click();
+      keypadValue = keypadValue.slice(0, -1);
+      renderKeypad();
+    }
+
+    function kpSubmit() {
+      if (state.unlockedSleigh) return;
+      const fb = document.getElementById('fb-final');
+      if (keypadValue === '3469') {
+        state.unlockedSleigh = true;
+        passwordRevealed = false;
+        saveState();
+        sfx.fanfare();
+        burstConfetti(140);
+        showVictoryState();
+      } else {
+        sfx.err();
+        fb.className = 'q-feedback show err';
+        fb.textContent = '❌ 密碼錯誤！看看畫面上方收集到的 4 個金色數字喔！';
+        keypadValue = '';
+        renderKeypad();
+      }
+    }
+
+    function getStarRank(hints) {
+      if (hints === 0) return { stars: '⭐⭐⭐', badge: '🥇 金牌特務｜第一順位抽獎（3 顆星優先）' };
+      if (hints <= 2) return { stars: '⭐⭐☆', badge: '🥈 銀牌特務｜第二順位抽獎' };
+      return { stars: '⭐☆☆', badge: '🥉 銅牌特務｜第三順位抽獎' };
+    }
+
+    function syncPasswordMaskUI() {
+      const codeEl = document.getElementById('certCodeText');
+      const eyeBtn = document.getElementById('certEyeBtn');
+      if (codeEl) codeEl.textContent = passwordRevealed ? '3469' : '••••';
+      if (eyeBtn) {
+        eyeBtn.textContent = passwordRevealed ? '🙈' : '👁️';
+        eyeBtn.title = passwordRevealed ? '隱藏密碼' : '顯示密碼';
+      }
+      syncNavAndVault();
+    }
+
+    function togglePasswordReveal() {
+      sfx.click();
+      passwordRevealed = !passwordRevealed;
+      syncPasswordMaskUI();
+    }
+
+    function showVictoryState() {
+      document.getElementById('finalLockPanel').style.display = 'none';
+      const vp = document.getElementById('victoryPanel');
+      vp.classList.add('show');
+
+      const name = state.agentName || '北極特務';
+      const rank = getStarRank(state.hintsOpened);
+      document.getElementById('certAgentName').textContent = `🏅 ${name}`;
+      document.getElementById('certTime').textContent = formatTime(state.elapsedSec);
+      document.getElementById('certHints').textContent = `${state.hintsOpened} 次`;
+      document.getElementById('certStars').textContent = rank.stars;
+      document.getElementById('certRankBadge').textContent = rank.badge;
+      document.getElementById('victorySubtitle').textContent = `${name} 太厲害了！四關全部破解完成，快帶著這個畫面到講台找老師抽獎吧！`;
+
+      syncPasswordMaskUI();
+    }
+
+    // Keyboard support on Final Lock screen
+    document.addEventListener('keydown', e => {
+      if (state.currentScreen !== 'final' || state.unlockedSleigh) return;
+      if (document.getElementById('hintModal').classList.contains('open') || document.getElementById('scratchModal').classList.contains('open')) return;
+      if (/^[0-9]$/.test(e.key)) kpPress(e.key);
+      else if (e.key === 'Backspace') kpBackspace();
+      else if (e.key === 'Enter') kpSubmit();
+    });
+
+    /* ================================================================
+       HINT MODAL (特務解碼錦囊)
+    ================================================================ */
+    const HINTS = {
+      1: {
+        title: '💡 第一關錦囊｜雪橇導航儀（圓形圖）',
+        blocks: [
+          {
+            h: '📐 核心公式',
+            items: [
+              '整個圓的圓周角 ＝ <strong>360°</strong>，全部比例 ＝ <strong>1（100%）</strong>。',
+              '部分時間 ＝ 總時間（24 小時）× 佔比。',
+              '圓心角 ＝ 360° × 佔比。',
+              '百分率 ＝ 分子 ÷ 分母 × 100%。'
+            ]
+          },
+          {
+            h: '🧭 解題小步驟',
+            items: [
+              '第 1 題：「駕駛雪橇」佔 2/8，算 24 × 2/8。',
+              '第 2 題：「分送禮物(4/8)」＋「吃點心(1/8)」＝ 5/8，再乘以 360°。',
+              '第 3 題：2/8 約分後是 1/4，等於百分之多少呢？'
+            ]
+          }
+        ]
+      },
+      2: {
+        title: '💡 第二關錦囊｜彩燈電路學（週期規律）',
+        blocks: [
+          {
+            h: '🔄 核心口訣',
+            items: [
+              '<strong>總數 ÷ 每組循環個數（5）＝ 完整組數 ⋯ 餘數</strong>',
+              '餘 1 → 第 1 個（紅球）｜餘 2 → 第 2 個（金鈴鐺）｜餘 3 → 拐杖糖｜餘 4 → 綠松果｜整除（餘 0）→ 最後 1 個（黃星星）。'
+            ]
+          },
+          {
+            h: '⚠️ 餘數小陷阱',
+            items: [
+              '算「全部有幾顆紅球」時：先算有幾組完整循環（每組 1 顆紅球），再檢查<strong>剩下的餘數裡</strong>有沒有包含紅球！'
+            ]
+          }
+        ]
+      },
+      3: {
+        title: '💡 第三關錦囊｜北極點心包裝站（公因數與公倍數）',
+        blocks: [
+          {
+            h: '🍬 平分裝袋（最大公因數）',
+            items: [
+              '要平分裝進最多袋且不能有剩下，就是找 <strong>24 和 36 的最大公因數</strong>。',
+              '算出最多袋數後，把 24 ÷ 袋數（拐杖糖）與 36 ÷ 袋數（薑餅人）加起來，就是每袋總點心數！'
+            ]
+          },
+          {
+            h: '🔔 同時響鈴（最小公倍數）',
+            items: [
+              '聖誕鐘每 6 分鐘（6, 12, 18, 24…）、雪橇鈴每 9 分鐘（9, 18, 27…）。',
+              '第一次重疊的數字就是 <strong>6 和 9 的最小公倍數</strong>！'
+            ]
+          }
+        ]
+      },
+      4: {
+        title: '💡 第四關錦囊｜禮物塔密碼牆（立體幾何與質數）',
+        blocks: [
+          {
+            h: '🧱 立體計數與體積',
+            items: [
+              '<strong>分層從上往下數</strong>：記得按下「🔍 分層展開」，上層積木下方一定有隱藏積木支撐！',
+              '<strong>正方體體積 ＝ 邊長 × 邊長 × 邊長</strong>。邊長 2 cm 的 1 個正方體是 2 × 2 × 2 ＝ 8 cm³。'
+            ]
+          },
+          {
+            h: '🔢 什麼是質數？',
+            items: [
+              '只有 <strong>1 和自己</strong> 兩個因數的整數就是質數（例如 2, 3, 5, 7, 11…）。',
+              '檢查 A、B、C 三座塔的積木個數，哪一個沒辦法被其他比 1 大的數整除呢？'
+            ]
+          }
+        ]
+      }
+    };
+
+    function openHintModal(forceLv) {
+      sfx.click();
+      let lv = forceLv;
+      if (!lv) {
+        const m = state.currentScreen.match(/^lv(\d)$/);
+        lv = m ? Number(m[1]) : 1;
+      }
+      if (state.started && state.currentScreen !== 'intro' && !state.unlockedSleigh) {
+        state.hintsOpened++;
+        saveState();
+      }
+
+      const data = HINTS[lv] || HINTS[1];
+      document.getElementById('hintModalTitle').textContent = data.title;
+      document.getElementById('hintModalBody').innerHTML = data.blocks.map(b => `
+        <div class="hint-block">
+          <h4>${b.h}</h4>
+          <ul>${b.items.map(it => `<li>${it}</li>`).join('')}</ul>
+        </div>
+      `).join('') + `
+        <div style="font-size:0.82rem; font-weight:700; color:#92400e; background:#fffbeb; border:1px solid #fcd34d; border-radius:10px; padding:8px 11px;">
+          ⭐ 星等規則提醒：目前累計使用錦囊 <strong>${state.hintsOpened} 次</strong>（0 次＝⭐⭐⭐ 優先抽獎｜1～2 次＝⭐⭐☆｜3 次以上＝⭐☆☆）
+        </div>
+      `;
+      document.getElementById('hintModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    /* ================================================================
+       INTERACTIVE SCRATCHPAD (TOUCH + MOUSE)
+    ================================================================ */
+    let padReady = false, padDrawing = false, padColor = '#1d2731';
+    let padCtx = null;
+
+    function openScratchpad() {
+      sfx.click();
+      document.getElementById('scratchModal').classList.add('open');
+      setTimeout(initScratchpad, 30);
+    }
+
+    function initScratchpad() {
+      const canvas = document.getElementById('scratchCanvas');
+      if (!padReady) {
+        const rect = canvas.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(300, Math.floor(rect.width * dpr));
+        canvas.height = Math.floor(300 * dpr);
+        padCtx = canvas.getContext('2d');
+        padCtx.scale(dpr, dpr);
+        padCtx.lineCap = 'round';
+        padCtx.lineJoin = 'round';
+        padCtx.lineWidth = 3;
+
+        const getPos = e => {
+          const r = canvas.getBoundingClientRect();
+          const pt = e.touches ? e.touches[0] : e;
+          return [pt.clientX - r.left, pt.clientY - r.top];
+        };
+
+        const startDraw = e => {
+          e.preventDefault();
+          padDrawing = true;
+          const [x, y] = getPos(e);
+          padCtx.strokeStyle = padColor;
+          padCtx.beginPath();
+          padCtx.moveTo(x, y);
+        };
+        const moveDraw = e => {
+          if (!padDrawing) return;
+          e.preventDefault();
+          const [x, y] = getPos(e);
+          padCtx.lineTo(x, y);
+          padCtx.stroke();
+        };
+        const endDraw = () => { padDrawing = false; };
+
+        canvas.addEventListener('pointerdown', startDraw);
+        canvas.addEventListener('pointermove', moveDraw);
+        window.addEventListener('pointerup', endDraw);
+        padReady = true;
+      }
+    }
+
+    function setPenColor(color, btn) {
+      padColor = color;
+      document.querySelectorAll('.color-dot').forEach(d => d.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function clearScratchpad() {
+      const canvas = document.getElementById('scratchCanvas');
+      if (padCtx) padCtx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    /* ================================================================
+       AMBIENT SNOWFALL & CELEBRATION CONFETTI
+    ================================================================ */
+    function startSnow() {
+      const c = document.getElementById('snowCanvas');
+      const ctx = c.getContext('2d');
+      let w = c.width = window.innerWidth;
+      let h = c.height = window.innerHeight;
+      window.addEventListener('resize', () => { w = c.width = window.innerWidth; h = c.height = window.innerHeight; });
+
+      const count = Math.min(55, Math.floor(w / 22));
+      const flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.4 + 1.1,
+        vy: Math.random() * 0.8 + 0.35,
+        vx: (Math.random() - 0.5) * 0.45,
+        o: Math.random() * 0.55 + 0.25
+      }));
+
+      function loop() {
+        ctx.clearRect(0, 0, w, h);
+        flakes.forEach(f => {
+          f.y += f.vy;
+          f.x += f.vx;
+          if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+          if (f.x < -5) f.x = w + 5;
+          if (f.x > w + 5) f.x = -5;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(255,255,255,${f.o})`;
+          ctx.fill();
+        });
+        requestAnimationFrame(loop);
+      }
+      requestAnimationFrame(loop);
+    }
+
+    let confettiParticles = [];
+    let confettiRunning = false;
+    function burstConfetti(amount = 80) {
+      const c = document.getElementById('confettiCanvas');
+      c.width = window.innerWidth;
+      c.height = window.innerHeight;
+      const colors = ['#f4b400', '#e03131', '#2ec4b6', '#ffffff', '#52b788', '#ff9f1c'];
+      for (let i = 0; i < amount; i++) {
+        confettiParticles.push({
+          x: c.width * (0.25 + Math.random() * 0.5),
+          y: c.height * 0.32,
+          vx: (Math.random() - 0.5) * 14,
+          vy: -Math.random() * 11 - 4,
+          size: Math.random() * 7 + 5,
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 14,
+          color: colors[i % colors.length],
+          life: 1
+        });
+      }
+      if (!confettiRunning) runConfettiLoop();
+    }
+
+    function runConfettiLoop() {
+      confettiRunning = true;
+      const c = document.getElementById('confettiCanvas');
+      const ctx = c.getContext('2d');
+      function frame() {
+        ctx.clearRect(0, 0, c.width, c.height);
+        confettiParticles.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.34;
+          p.rot += p.vrot;
+          p.life -= 0.011;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate((p.rot * Math.PI) / 180);
+          ctx.globalAlpha = Math.max(0, p.life);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+          ctx.restore();
+        });
+        confettiParticles = confettiParticles.filter(p => p.life > 0 && p.y < c.height + 30);
+        if (confettiParticles.length > 0) requestAnimationFrame(frame);
+        else { ctx.clearRect(0, 0, c.width, c.height); confettiRunning = false; }
+      }
+      requestAnimationFrame(frame);
+    }
+
+    /* ================================================================
+       HYDRATE SAVED PROGRESS ON LOAD
+    ================================================================ */
+    function restoreSolvedUI() {
+      if (state.agentName) document.getElementById('agentNameInput').value = state.agentName;
+
+      const solvedValues = {
+        l1q1: { in: 'in-l1q1', val: '6', btn: 'btn-l1q1' },
+        l1q2: { in: 'in-l1q2', val: '225', btn: 'btn-l1q2' },
+        l1q3: { in: 'in-l1q3', val: '25', btn: 'btn-l1q3' },
+        l2q1: { in: 'in-l2q1', val: '4', btn: 'btn-l2q1', pick: ['q1', 'cone'] },
+        l2q2: { in: 'in-l2q2', val: '5', btn: 'btn-l2q2', pick: ['q2', 'bell'] },
+        l2q3: { in: 'in-l2q3', val: '13', btn: 'btn-l2q3' },
+        l3q1: { in: 'in-l3q1', val: '12', btn: 'btn-l3q1' },
+        l3q2: { in: 'in-l3q2', val: '5', btn: 'btn-l3q2' },
+        l3q3: { in: 'in-l3q3', val: '18', btn: 'btn-l3q3' },
+        l4q2: { in: 'in-l4q2', val: '64', btn: 'btn-l4q2' },
+        l4q3: { in: 'in-l4q3', val: '5', btn: 'btn-l4q3', tower: 'A' }
+      };
+
+      Object.entries(solvedValues).forEach(([qId, cfg]) => {
+        if (!state.solvedQ[qId]) return;
+        const el = document.getElementById(cfg.in);
+        if (el) { el.value = cfg.val; el.disabled = true; }
+        const btn = document.getElementById(cfg.btn);
+        if (btn) btn.disabled = true;
+        document.getElementById('card-' + qId)?.classList.add('solved');
+        const tag = document.getElementById('tag-' + qId);
+        if (tag) tag.textContent = '✅ 已解開';
+
+        if (cfg.pick) {
+          l2Picked[cfg.pick[0]] = cfg.pick[1];
+          document.querySelectorAll(`.pick-item[data-q="${cfg.pick[0]}"]`).forEach(b => {
+            b.classList.toggle('selected', b.dataset.id === cfg.pick[1]);
+            b.disabled = true;
+          });
+        }
+        if (cfg.tower) {
+          l4PickedTower = cfg.tower;
+          document.querySelectorAll('.tower-pick-btn').forEach(b => {
+            b.classList.toggle('selected', b.dataset.tower === cfg.tower);
+            b.disabled = true;
+          });
+        }
+      });
+
+      if (state.solvedQ.l4q1) {
+        document.getElementById('in-l4q1a').value = '5';
+        document.getElementById('in-l4q1b').value = '6';
+        document.getElementById('in-l4q1c').value = '8';
+        document.getElementById('in-l4q1sum').value = '19';
+        ['a','b','c','sum'].forEach(s => document.getElementById('in-l4q1' + s).disabled = true);
+        document.getElementById('btn-l4q1').disabled = true;
+        document.getElementById('card-l4q1').classList.add('solved');
+        document.getElementById('tag-l4q1').textContent = '✅ 已解開';
+      }
+
+      updateClueUnlocks();
+      if (state.unlockedSleigh) showVictoryState();
+      if (state.started) startTimer();
+    }
+
+    // Boot
+    renderPieChart();
+    renderLevel2Visuals();
+    renderBellTimeline();
+    renderTowers();
+    restoreSolvedUI();
+    syncNavAndVault();
+    startSnow();
+  </script>
+</body>
+</html>

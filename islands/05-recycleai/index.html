@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>地球保衛隊｜單元三：回收特務 MindAR</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: transparent;
+      touch-action: none;
+      font-family: 'Noto Sans TC', "Microsoft JhengHei", "PingFang TC", sans-serif;
+    }
+    /* 覆寫 Tailwind Preflight 的 video/canvas { max-width: 100%; height: auto; }，避免 MindAR 滿版視訊右半邊被裁切 */
+    video, canvas {
+      max-width: none !important;
+      max-height: none !important;
+    }
+    a-scene {
+      touch-action: none;
+    }
+    /* 隱藏 A-Frame 1.6 預設右下角 VR/XR 按鈕，避免遮擋廚餘回收桶 */
+    .a-enter-vr, .a-enter-xr, .a-enter-vr-button, .a-enter-ar-button {
+      display: none !important;
+    }
+    @keyframes scanPulse {
+      0%, 100% { transform: scale(1); opacity: 0.8; }
+      50% { transform: scale(1.03); opacity: 1; }
+    }
+    .scanner-frame {
+      animation: scanPulse 2s infinite ease-in-out;
+    }
+    @keyframes swipeHint {
+      0% { transform: translateX(-12px); opacity: 0.35; }
+      50% { transform: translateX(12px); opacity: 1; }
+      100% { transform: translateX(-12px); opacity: 0.35; }
+    }
+    .animate-swipe {
+      animation: swipeHint 1.4s infinite ease-in-out;
+    }
+    @keyframes dragDownHint {
+      0%, 100% { transform: translateY(-4px); opacity: 0.65; }
+      50% { transform: translateY(6px); opacity: 1; }
+    }
+    .animate-drag-down {
+      animation: dragDownHint 1.2s infinite ease-in-out;
+    }
+    @keyframes shakePhone {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-18deg); }
+      75% { transform: rotate(18deg); }
+    }
+    .animate-shake {
+      animation: shakePhone 0.5s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. 頂部狀態與進度導覽 -->
+  <header class="fixed top-0 left-0 right-0 z-20 p-2 sm:p-3 flex flex-col gap-1.5 pointer-events-none">
+    <div class="flex items-center justify-between bg-slate-900/85 backdrop-blur-md border border-white/15 rounded-xl px-3 py-1.5 shadow-lg pointer-events-auto">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-lg shrink-0">🛡️</span>
+        <div class="truncate">
+          <h1 class="text-xs sm:text-sm font-bold text-emerald-400 truncate">地球保衛隊｜回收特務 AR</h1>
+          <p id="camera-status" class="text-[10px] text-slate-300 truncate">正在載入 3D 模型與圖卡引擎...</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="btn-sound" onclick="toggleSound()" title="開啟或靜音音效"
+          class="px-2 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-white border border-slate-600 transition">
+          🔊
+        </button>
+        <span id="detected-badge" class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-300 border border-slate-700">
+          等待掃描圖卡
+        </span>
+        <button id="btn-rescan" onclick="resetToScanMode()"
+          class="hidden px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-700 hover:bg-slate-600 text-white border border-slate-500 transition">
+          🔄 重掃
+        </button>
+      </div>
+    </div>
+
+    <!-- 雙徽章收集進度列（開啟相機後常駐顯示，集滿 2/2 解鎖返回按鈕） -->
+    <div id="ar-badge-bar" class="hidden pointer-events-auto flex items-center justify-between gap-2 bg-slate-900/85 backdrop-blur-md border border-emerald-400/40 rounded-xl px-3 py-1.5 shadow-lg">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="ar-badge-count" class="text-[11px] sm:text-xs font-extrabold text-amber-300 shrink-0">🏅 徽章：0／2</span>
+        <span id="ar-badge-drink" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700 truncate">🧋 飲料杯 🔒</span>
+        <span id="ar-badge-bento" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700 truncate">🍱 便當盒 🔒</span>
+      </div>
+      <button id="btn-header-return" onclick="returnToGASStep2()"
+        class="hidden px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-sky-500 hover:bg-sky-400 text-slate-950 shrink-0 transition">
+        ✅ 返回作答
+      </button>
+    </div>
+
+    <!-- iframe 內嵌提醒條 -->
+    <div id="iframe-warning-bar" class="hidden pointer-events-auto bg-rose-950/95 border border-rose-400 rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 shadow-lg">
+      <span class="text-[11px] text-rose-100 leading-tight">⚠️ 內嵌網頁限制相機與感測器，請點右側開啟獨立分頁：</span>
+      <a id="btn-open-standalone" href="#" target="_blank" rel="noopener noreferrer"
+        class="bg-rose-500 hover:bg-rose-400 text-white font-bold text-[11px] px-2.5 py-1 rounded-lg shrink-0">
+        ↗️ 開啟真實相機
+      </a>
+    </div>
+
+    <!-- 步驟進度條（偵測到圖卡後顯示） -->
+    <div id="step-pills-bar" class="hidden grid grid-cols-4 gap-1 bg-slate-900/80 backdrop-blur-md p-1 rounded-xl border border-white/10 shadow">
+      <div id="step-pill-1" class="flex items-center justify-center py-1 px-1 rounded-lg bg-amber-400 text-slate-950 font-bold text-[11px] transition"></div>
+      <div id="step-pill-2" class="flex items-center justify-center py-1 px-1 rounded-lg bg-slate-800/80 text-slate-400 font-bold text-[11px] transition"></div>
+      <div id="step-pill-3" class="flex items-center justify-center py-1 px-1 rounded-lg bg-slate-800/80 text-slate-400 font-bold text-[11px] transition"></div>
+      <div id="step-pill-4" class="flex items-center justify-center py-1 px-1 rounded-lg bg-slate-800/80 text-slate-400 font-bold text-[11px] transition"></div>
+    </div>
+
+    <!-- 緊湊型任務引導條（偵測到圖卡後顯示） -->
+    <div id="action-guide-banner" class="hidden w-full pointer-events-none">
+      <div class="bg-slate-900/85 backdrop-blur-md border border-amber-400/80 rounded-xl px-3 py-2 shadow-lg flex items-center gap-2.5">
+        <div id="guide-icon" class="text-2xl animate-drag-down shrink-0">👇</div>
+        <div class="flex-1 text-left min-w-0">
+          <div id="guide-title" class="text-xs sm:text-sm font-extrabold text-amber-300 truncate"></div>
+          <div id="guide-desc" class="text-[11px] sm:text-xs text-slate-200 leading-snug"></div>
+        </div>
+      </div>
+      <!-- 沖洗進度條 -->
+      <div id="rinse-progress-wrap" class="hidden mt-1.5 bg-slate-900/90 rounded-full p-0.5 border border-sky-400/60">
+        <div class="w-full bg-slate-800 rounded-full h-2.5 overflow-hidden">
+          <div id="rinse-progress-bar" class="bg-gradient-to-r from-sky-400 to-cyan-300 h-full transition-all duration-150" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 2. 掃描準心框（開啟相機後、尚未偵測到圖卡時顯示） -->
+  <div id="scanning-reticle" class="hidden fixed inset-0 z-10 pointer-events-none flex flex-col items-center justify-center">
+    <div class="scanner-frame w-56 h-56 sm:w-64 sm:h-64 border-4 border-dashed border-emerald-400/85 rounded-3xl flex flex-col items-center justify-end p-4 bg-emerald-500/5">
+      <span class="bg-slate-900/85 text-emerald-200 text-xs font-bold px-3 py-1.5 rounded-full border border-emerald-400/40 text-center">
+        🔍 請對準「飲料杯」或「便當盒」照片
+      </span>
+    </div>
+  </div>
+
+  <!-- 3. 啟動前引導遮罩 -->
+  <div id="start-overlay" class="fixed inset-0 z-30 flex flex-col items-center justify-center bg-slate-950/90 backdrop-blur-sm p-6 text-center">
+    <div class="scanner-frame w-56 h-56 sm:w-64 sm:h-64 border-4 border-dashed border-emerald-400 rounded-3xl flex flex-col items-center justify-center p-4 bg-emerald-500/10 mb-5">
+      <span class="text-5xl mb-2">📷</span>
+      <p class="text-base font-bold text-white">對準桌上的垃圾照片圖卡</p>
+      <p class="text-xs text-emerald-200 mt-1.5 leading-relaxed">
+        開啟後不會直接顯示模型，<br>掃到「飲料杯」或「便當盒」才會出現互動任務！
+      </p>
+    </div>
+
+    <button id="btn-start-ar" disabled onclick="startMindAR()"
+      class="bg-slate-700 text-slate-300 font-extrabold text-base px-7 py-3 rounded-full shadow-2xl transition">
+      ⏳ 3D 模型與圖卡資料載入中...
+    </button>
+    <p id="start-hint" class="text-[11px] text-slate-400 mt-2.5 max-w-xs leading-relaxed">
+      請允許瀏覽器使用「相機」與「動作感測器」權限
+    </p>
+    <div id="start-error-msg" class="hidden mt-3 max-w-xs bg-rose-950/90 border border-rose-400 text-rose-100 text-xs rounded-xl px-3.5 py-2.5 leading-relaxed text-left shadow-lg"></div>
+  </div>
+
+  <!-- 4. 回收小精靈溫和鷹架回饋氣泡 -->
+  <div id="elf-feedback" class="hidden fixed bottom-36 left-1/2 -translate-x-1/2 z-30 w-[92%] max-w-md transition-all">
+    <div class="bg-amber-950/95 border-2 border-amber-400 rounded-2xl p-3 shadow-2xl flex items-start gap-2.5">
+      <span class="text-2xl">🧚</span>
+      <div class="flex-1 text-left">
+        <p class="text-[11px] font-bold text-amber-300">回收小精靈提醒你：</p>
+        <p id="elf-message" class="text-xs sm:text-sm text-white font-medium mt-0.5 leading-snug"></p>
+      </div>
+      <button onclick="hideElfFeedback()" class="text-amber-300 hover:text-white text-sm font-bold px-1.5">✕</button>
+    </div>
+  </div>
+
+  <!-- 5. 底部三大分類回收桶（偵測到圖卡後才顯示，供手動拖曳投入） -->
+  <footer id="bins-container" class="hidden fixed bottom-0 left-0 right-0 z-20 p-3 sm:p-4 bg-gradient-to-t from-slate-950/95 via-slate-950/80 to-transparent pointer-events-none">
+    <p id="bins-hint" class="text-center text-xs text-slate-200 mb-2 font-bold drop-shadow">
+      用手指按住對應物件「拖曳」進下方正確分類桶：
+    </p>
+    <div class="grid grid-cols-3 gap-2.5 max-w-xl mx-auto">
+      <div id="bin-general" data-bin="general"
+        class="bin-zone bg-slate-800/90 border-2 border-slate-500 rounded-2xl p-2.5 flex flex-col items-center justify-center transition transform">
+        <span class="text-2xl sm:text-3xl">🗑️</span>
+        <span class="text-xs sm:text-sm font-bold text-slate-200 mt-1">一般垃圾</span>
+        <span class="text-[10px] text-slate-400">封膜 / 吸管</span>
+      </div>
+
+      <div id="bin-recycle" data-bin="recycle"
+        class="bin-zone bg-sky-950/90 border-2 border-sky-400 rounded-2xl p-2.5 flex flex-col items-center justify-center transition transform">
+        <span class="text-2xl sm:text-3xl">♻️</span>
+        <span class="text-xs sm:text-sm font-bold text-sky-300 mt-1">資源回收</span>
+        <span class="text-[10px] text-sky-200/80">乾淨杯 / 紙餐盒</span>
+      </div>
+
+      <div id="bin-food" data-bin="food"
+        class="bin-zone bg-amber-950/90 border-2 border-amber-500 rounded-2xl p-2.5 flex flex-col items-center justify-center transition transform">
+        <span class="text-2xl sm:text-3xl">🍲</span>
+        <span class="text-xs sm:text-sm font-bold text-amber-300 mt-1">廚餘回收</span>
+        <span class="text-[10px] text-amber-200/80">剩飯菜渣</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 6. 通關徽章視窗 -->
+  <div id="badge-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center bg-slate-950/85 backdrop-blur-md p-5">
+    <div class="bg-slate-900 border-2 border-emerald-400 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+      <div class="w-20 h-20 mx-auto bg-gradient-to-tr from-emerald-400 to-teal-300 rounded-full flex items-center justify-center text-4xl shadow-lg mb-3">
+        🏅
+      </div>
+      <h2 id="badge-title" class="text-xl font-extrabold text-emerald-300">獲得「回收特務」徽章！</h2>
+      <p id="badge-summary" class="text-sm text-slate-300 mt-2 leading-relaxed"></p>
+
+      <!-- 雙徽章進度顯示 -->
+      <div class="mt-4 grid grid-cols-2 gap-2">
+        <div id="modal-slot-drink" class="rounded-xl p-2.5 border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-400">
+          <div class="text-lg mb-0.5" id="modal-slot-drink-icon">🔒</div>
+          <div>🧋 飲料杯徽章</div>
+        </div>
+        <div id="modal-slot-bento" class="rounded-xl p-2.5 border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-400">
+          <div class="text-lg mb-0.5" id="modal-slot-bento-icon">🔒</div>
+          <div>🍱 便當盒徽章</div>
+        </div>
+      </div>
+
+      <!-- 集滿 2/2 枚才顯示的 5 碼備援通關碼 -->
+      <div id="modal-unlock-code-box" class="hidden mt-3 rounded-xl bg-amber-950/80 border border-amber-400/80 px-3 py-2.5 text-center">
+        <div class="text-[11px] font-bold text-amber-200">🔑 5 碼備援通關碼（切換分頁未解鎖時使用）</div>
+        <div class="text-2xl font-black tracking-[0.28em] text-amber-300 mt-0.5 select-all">11512</div>
+      </div>
+
+      <div class="mt-4 flex flex-col gap-2">
+        <button id="btn-scan-next" onclick="scanAnotherCard()"
+          class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold py-3 rounded-xl transition">
+          📷 繼續掃描下一張圖卡
+        </button>
+        <button onclick="resetCurrentTask()"
+          class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-xl text-sm transition">
+          🔄 重新練習本關
+        </button>
+        <button id="btn-return-gas" disabled onclick="returnToGASStep2()"
+          class="w-full bg-slate-700 text-slate-400 cursor-not-allowed font-extrabold py-3 rounded-xl text-sm transition">
+          🔒 需集滿 2／2 枚徽章才可返回評量
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 7. MindAR + A-Frame AR 場景 -->
+  <a-scene
+    id="ar-scene"
+    mindar-image="imageTargetSrc: ./assets/targets_recycle.mind; autoStart: false; uiLoading: no; uiScanning: no; uiError: no;"
+    renderer="colorManagement: true; toneMapping: ACESFilmic; exposure: 0.58; alpha: true;"
+    vr-mode-ui="enabled: false"
+    xr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false"
+    loading-screen="enabled: false"
+  >
+    <a-camera id="ar-camera" position="0 0 0" look-controls="enabled: false">
+      <!-- 拖曳物件中或短暫偏離圖卡時的相機前景舞台 -->
+      <a-entity id="camera-stage" position="0 0 -1.25"></a-entity>
+    </a-camera>
+
+    <!-- 柔和且具明暗層次的光線設定，避免白色杯身/便當盒過曝 -->
+    <a-entity light="type: ambient; intensity: 0.28; color: #ffffff"></a-entity>
+    <a-entity light="type: directional; intensity: 0.68; color: #fff8ed" position="1.4 2.5 1.8"></a-entity>
+    <a-entity light="type: directional; intensity: 0.22; color: #cbd5e1" position="-1.8 0.6 1.0"></a-entity>
+
+    <!-- Target 0: 飲料杯照片 (正向直立，微傾 12° 方便看清杯口封膜與吸管) -->
+    <a-entity id="target-drink" mindar-image-target="targetIndex: 0">
+      <a-entity id="anchor-drink" position="0 -0.22 0.05">
+        <a-entity
+          id="model-drink"
+          gltf-model="url(./assets/drink.glb)"
+          position="0 0 0"
+          rotation="12 0 0"
+          scale="2.5 2.5 2.5"
+        ></a-entity>
+      </a-entity>
+    </a-entity>
+
+    <!-- Target 1: 便當盒照片 (正向朝前、微傾 22° 以便看清盒內菜色) -->
+    <a-entity id="target-bento" mindar-image-target="targetIndex: 1">
+      <a-entity id="anchor-bento" position="0 -0.15 0.05">
+        <a-entity
+          id="model-bento"
+          gltf-model="url(./assets/bento.glb)"
+          position="0 0 0"
+          rotation="22 0 0"
+          scale="2.1 2.1 2.1"
+        ></a-entity>
+      </a-entity>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    // =========================================================================
+    // 《地球保衛隊》單元三 MindAR 辨識 + 手動拖曳拆解與分類互動
+    // =========================================================================
+    const DRINK_TILT_RAD = (12 * Math.PI) / 180;
+    const BENTO_TILT_RAD = (22 * Math.PI) / 180;
+    const DRINK_SCALE = 2.5;
+    const BENTO_SCALE = 2.1;
+
+    const sceneEl = document.getElementById('ar-scene');
+    const cameraStageEl = document.getElementById('camera-stage');
+    const targetDrinkEl = document.getElementById('target-drink');
+    const targetBentoEl = document.getElementById('target-bento');
+    const anchorDrinkEl = document.getElementById('anchor-drink');
+    const anchorBentoEl = document.getElementById('anchor-bento');
+    const modelDrinkEl = document.getElementById('model-drink');
+    const modelBentoEl = document.getElementById('model-bento');
+
+    const startBtn = document.getElementById('btn-start-ar');
+    const cameraStatusEl = document.getElementById('camera-status');
+    const detectedBadgeEl = document.getElementById('detected-badge');
+    const rescanBtn = document.getElementById('btn-rescan');
+    const reticleEl = document.getElementById('scanning-reticle');
+    const pillsBarEl = document.getElementById('step-pills-bar');
+    const guideBannerEl = document.getElementById('action-guide-banner');
+    const binsContainerEl = document.getElementById('bins-container');
+
+    let sceneLoaded = Boolean(sceneEl.hasLoaded);
+    let drinkLoaded = false;
+    let bentoLoaded = false;
+    let arStarted = false;
+    let arStarting = false;
+
+    // 任務狀態
+    let activeTarget = null; // null | 'drink' | 'bento'
+    let isTargetVisible = false;
+    let currentStep = 1;
+    let rinseAmount = 0;
+
+    // =========================================================================
+    // Web Audio 合成水聲與完成音效（無需外部 MP3）
+    // =========================================================================
+    let audioCtx = null;
+    let noiseBuffer = null;
+    let isMuted = false;
+    let lastWaterSoundAt = 0;
+
+    function unlockAudio() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        if (!audioCtx) {
+          audioCtx = new AudioCtx();
+          const bufferSize = Math.floor(audioCtx.sampleRate * 0.6);
+          noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+          const data = noiseBuffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = Math.random() * 2 - 1;
+          }
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      isMuted = !isMuted;
+      const btn = document.getElementById('btn-sound');
+      btn.textContent = isMuted ? '🔇' : '🔊';
+      if (!isMuted) unlockAudio();
+    }
+
+    function playWaterSplashSound() {
+      if (isMuted) return;
+      const nowMs = Date.now();
+      if (nowMs - lastWaterSoundAt < 95) return;
+      lastWaterSoundAt = nowMs;
+
+      unlockAudio();
+      if (!audioCtx || !noiseBuffer) return;
+
+      try {
+        const t = audioCtx.currentTime;
+        const src = audioCtx.createBufferSource();
+        src.buffer = noiseBuffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(900 + Math.random() * 700, t);
+        filter.Q.setValueAtTime(1.3, t);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.28, t + 0.025);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        const offset = Math.random() * 0.25;
+        src.start(t, offset, 0.26);
+      } catch (e) {}
+    }
+
+    function playTone(freq, startOffset, duration, volume = 0.14) {
+      if (isMuted) return;
+      unlockAudio();
+      if (!audioCtx) return;
+      try {
+        const t = audioCtx.currentTime + startOffset;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(volume, t + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + duration);
+      } catch (e) {}
+    }
+
+    function playCleanChime() {
+      playTone(1046.5, 0, 0.14, 0.14);
+      playTone(1318.5, 0.1, 0.24, 0.16);
+    }
+
+    function playBadgeFanfare() {
+      playTone(523.25, 0, 0.13, 0.15);
+      playTone(659.25, 0.11, 0.13, 0.15);
+      playTone(783.99, 0.22, 0.28, 0.17);
+    }
+
+    // 手勢與拖曳狀態（必須真的拖移到對應桶子，不可單擊就消失）
+    let isPointerDown = false;
+    let hasDragged = false;
+    let dragMode = null; // null | 'drink-film' | 'drink-straw' | 'bento-food' | 'container'
+    let dragStartPos = { x: 0, y: 0 };
+    let lastPointerPos = { x: 0, y: 0 };
+    let lastShakeDir = 0;
+
+    // GLB 子節點參照、父節點、初始位置與局部中心點
+    const glbParts = {
+      drink: {
+        film: null, filmParent: null, filmInitPos: null, filmInitScale: null, filmCenter: { x: 0, y: 0.16, z: 0 },
+        straw: null, strawParent: null, strawInitPos: null, strawInitScale: null, strawCenter: { x: 0.01, y: 0.11, z: 0 }
+      },
+      bento: {
+        food: null, foodParent: null, foodInitPos: null, foodInitScale: null, foodCenter: { x: 0, y: 0.02, z: 0 }
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.self !== window.top) {
+        const warnBar = document.getElementById('iframe-warning-bar');
+        const linkBtn = document.getElementById('btn-open-standalone');
+        if (warnBar && linkBtn) {
+          linkBtn.href = window.location.href;
+          warnBar.classList.remove('hidden');
+        }
+      }
+    });
+
+    function checkAllReady() {
+      if (arStarted || arStarting) return;
+      if (sceneLoaded && drinkLoaded && bentoLoaded) {
+        startBtn.disabled = false;
+        startBtn.className = 'bg-gradient-to-r from-emerald-400 to-teal-500 hover:from-emerald-300 hover:to-teal-400 text-slate-950 font-extrabold text-base px-7 py-3 rounded-full shadow-2xl active:scale-95 transition';
+        startBtn.textContent = '🚀 開啟鏡頭並啟動特務掃描';
+        cameraStatusEl.textContent = '模型與圖卡資料已就緒，請點擊啟動掃描';
+      }
+    }
+
+    // 降低過曝反光，強化模型色彩與立體明暗對比
+    function tuneMaterials(mesh) {
+      mesh.traverse((obj) => {
+        if (!obj.isMesh || !obj.material) return;
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach((mat) => {
+          mat.metalness = 0.0;
+          mat.roughness = Math.max(mat.roughness ?? 0.6, 0.62);
+          mat.needsUpdate = true;
+        });
+      });
+    }
+
+    function computeLocalCenter(obj) {
+      const THREE = AFRAME.THREE;
+      const box = new THREE.Box3().setFromObject(obj);
+      const center = new THREE.Vector3();
+      box.getCenter(center);
+      return center;
+    }
+
+    sceneEl.addEventListener('loaded', () => {
+      sceneLoaded = true;
+      checkAllReady();
+    });
+
+    modelDrinkEl.addEventListener('model-loaded', () => {
+      const mesh = modelDrinkEl.getObject3D('mesh');
+      if (mesh) {
+        tuneMaterials(mesh);
+        const film = mesh.getObjectByName('Drink_Film');
+        const straw = mesh.getObjectByName('Drink_Straw');
+        if (film) {
+          glbParts.drink.film = film;
+          glbParts.drink.filmParent = film.parent;
+          glbParts.drink.filmInitPos = film.position.clone();
+          glbParts.drink.filmInitScale = film.scale.clone();
+          glbParts.drink.filmCenter = computeLocalCenter(film);
+        }
+        if (straw) {
+          glbParts.drink.straw = straw;
+          glbParts.drink.strawParent = straw.parent;
+          glbParts.drink.strawInitPos = straw.position.clone();
+          glbParts.drink.strawInitScale = straw.scale.clone();
+          glbParts.drink.strawCenter = computeLocalCenter(straw);
+        }
+      }
+      drinkLoaded = true;
+      checkAllReady();
+    });
+
+    modelBentoEl.addEventListener('model-loaded', () => {
+      const mesh = modelBentoEl.getObject3D('mesh');
+      if (mesh) {
+        tuneMaterials(mesh);
+        const food = mesh.getObjectByName('Bento_Food');
+        if (food) {
+          glbParts.bento.food = food;
+          glbParts.bento.foodParent = food.parent;
+          glbParts.bento.foodInitPos = food.position.clone();
+          glbParts.bento.foodInitScale = food.scale.clone();
+          glbParts.bento.foodCenter = computeLocalCenter(food);
+        }
+      }
+      bentoLoaded = true;
+      checkAllReady();
+    });
+
+    // MindAR 相機就緒後強制觸發 resize，確保滿版填滿螢幕（避免手機端右側留白）
+    sceneEl.addEventListener('arReady', () => {
+      arStarting = false;
+      arStarted = true;
+      document.getElementById('start-overlay').classList.add('hidden');
+      document.getElementById('ar-badge-bar').classList.remove('hidden');
+      reticleEl.classList.remove('hidden');
+      updateARBadgeBar();
+      cameraStatusEl.textContent = '🟢 AR 鏡頭掃描中（請對準圖卡）';
+
+      window.dispatchEvent(new Event('resize'));
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 300);
+      setTimeout(() => window.dispatchEvent(new Event('resize')), 900);
+    });
+
+    const startErrorEl = document.getElementById('start-error-msg');
+    let motionListenerBound = false;
+
+    function showStartError(msg) {
+      cameraStatusEl.textContent = msg;
+      if (startErrorEl) {
+        startErrorEl.innerHTML = `${msg}<br><span class="text-rose-200/90 text-[11px] block mt-1">💡 若使用 iPad Chrome，請檢查「iPad 設定 → Chrome → 開啟相機」，或改用 <b>Safari</b> 開啟本網頁。</span>`;
+        startErrorEl.classList.remove('hidden');
+      }
+    }
+
+    function requestMotionPermissionNonBlocking() {
+      if (motionListenerBound) return;
+      if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+        try {
+          DeviceMotionEvent.requestPermission().then((res) => {
+            if (res === 'granted' && !motionListenerBound) {
+              motionListenerBound = true;
+              window.addEventListener('devicemotion', handleDeviceMotion);
+            }
+          }).catch(() => {});
+        } catch (e) {}
+      } else {
+        motionListenerBound = true;
+        window.addEventListener('devicemotion', handleDeviceMotion);
+      }
+    }
+
+    sceneEl.addEventListener('arError', (ev) => {
+      arStarting = false;
+      startBtn.disabled = false;
+      startBtn.textContent = '🔄 重新嘗試啟動相機';
+      const detailErr = ev?.detail?.error?.name || ev?.detail?.error || '';
+      showStartError(`❌ 無法啟動 AR 相機${detailErr ? ` (${detailErr})` : '（請確認 HTTPS 與相機權限）'}`);
+    });
+
+    async function startMindAR() {
+      if (arStarted || arStarting || !sceneLoaded || !drinkLoaded || !bentoLoaded) return;
+
+      if (startErrorEl) startErrorEl.classList.add('hidden');
+      unlockAudio();
+
+      if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+        showStartError('⚠️ 目前瀏覽器環境不支援相機存取（需 HTTPS 或改用 iPad Safari 開啟）');
+        return;
+      }
+
+      arStarting = true;
+      startBtn.disabled = true;
+      startBtn.textContent = '⏳ 正在開啟攝影機...';
+      cameraStatusEl.textContent = '請允許瀏覽器使用相機權限...';
+
+      // 先同步觸發 MindAR 啟動相機（避免 await DeviceMotionEvent.requestPermission 在 iPad Chrome 上卡住或遺失使用者手勢）
+      const startPromise = sceneEl.systems['mindar-image-system'].start();
+      requestMotionPermissionNonBlocking();
+
+      try {
+        await startPromise;
+      } catch (err) {
+        arStarting = false;
+        startBtn.disabled = false;
+        startBtn.textContent = '🔄 重新嘗試啟動相機';
+        const errName = err?.name || '';
+        if (errName === 'NotAllowedError') {
+          showStartError('❌ 相機權限被拒絕，請允許相機後重試');
+        } else if (errName === 'NotReadableError') {
+          showStartError('❌ 攝影機可能正被其他視窗/程式佔用中');
+        } else {
+          showStartError(`❌ 相機啟動失敗 (${errName || '未知錯誤'})`);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 圖卡偵測與顯示控制
+    // =========================================================================
+    targetDrinkEl.addEventListener('targetFound', () => onTargetFound('drink'));
+    targetBentoEl.addEventListener('targetFound', () => onTargetFound('bento'));
+
+    targetDrinkEl.addEventListener('targetLost', () => {
+      if (activeTarget === 'drink') onTargetLost('drink');
+    });
+    targetBentoEl.addEventListener('targetLost', () => {
+      if (activeTarget === 'bento') onTargetLost('bento');
+    });
+
+    function onTargetFound(type) {
+      isTargetVisible = true;
+      if (activeTarget === null) {
+        activeTarget = type;
+        resetStepState(false);
+        showTaskUI(type);
+      }
+
+      if (activeTarget === type) {
+        if (dragMode !== 'container') {
+          attachModelToPhoto(type);
+        }
+        cameraStatusEl.textContent = type === 'drink'
+          ? '🟢 已鎖定飲料杯圖卡，請用手拖曳操作'
+          : '🟢 已鎖定便當盒圖卡，請用手拖曳操作';
+      }
+    }
+
+    function onTargetLost(type) {
+      isTargetVisible = false;
+      if (activeTarget === type && dragMode !== 'container') {
+        attachModelToCameraStage(type, 0, -0.1);
+        cameraStatusEl.textContent = '🟡 暫離圖卡中（可繼續手動操作，或對準圖卡追蹤）';
+      }
+    }
+
+    function getTiltRad(type) {
+      return type === 'drink' ? DRINK_TILT_RAD : BENTO_TILT_RAD;
+    }
+
+    function attachModelToPhoto(type) {
+      const modelEl = type === 'drink' ? modelDrinkEl : modelBentoEl;
+      const anchorEl = type === 'drink' ? anchorDrinkEl : anchorBentoEl;
+      if (modelEl.object3D && anchorEl.object3D) {
+        anchorEl.object3D.add(modelEl.object3D);
+        modelEl.object3D.position.set(0, 0, 0);
+        modelEl.object3D.rotation.set(getTiltRad(type), 0, 0);
+      }
+    }
+
+    function attachModelToCameraStage(type, xOffset = 0, yOffset = -0.1) {
+      const modelEl = type === 'drink' ? modelDrinkEl : modelBentoEl;
+      if (modelEl.object3D && cameraStageEl.object3D) {
+        cameraStageEl.object3D.add(modelEl.object3D);
+        modelEl.object3D.position.set(xOffset, yOffset, 0);
+        modelEl.object3D.rotation.set(getTiltRad(type), 0, 0);
+      }
+    }
+
+    function showTaskUI(type) {
+      reticleEl.classList.add('hidden');
+      pillsBarEl.classList.remove('hidden');
+      guideBannerEl.classList.remove('hidden');
+      binsContainerEl.classList.remove('hidden');
+      rescanBtn.classList.remove('hidden');
+
+      detectedBadgeEl.textContent = type === 'drink' ? '🧋 飲料杯任務' : '🍱 便當盒任務';
+      detectedBadgeEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-emerald-500 text-slate-950';
+      updateStepUI();
+    }
+
+    function resetToScanMode() {
+      restoreAllGLBParts();
+      if (activeTarget) {
+        attachModelToPhoto(activeTarget);
+      }
+      activeTarget = null;
+      isTargetVisible = false;
+      isPointerDown = false;
+      hasDragged = false;
+      dragMode = null;
+
+      document.getElementById('badge-modal').classList.add('hidden');
+      pillsBarEl.classList.add('hidden');
+      guideBannerEl.classList.add('hidden');
+      binsContainerEl.classList.add('hidden');
+      rescanBtn.classList.add('hidden');
+      hideElfFeedback();
+      reticleEl.classList.remove('hidden');
+
+      detectedBadgeEl.textContent = '等待掃描圖卡';
+      detectedBadgeEl.className = 'px-2.5 py-1 rounded-lg text-[11px] font-extrabold bg-slate-800 text-slate-300 border border-slate-700';
+      cameraStatusEl.textContent = '🟢 AR 鏡頭掃描中（請對準圖卡）';
+    }
+
+    // =========================================================================
+    // 步驟狀態與 UI 更新
+    // =========================================================================
+    function getMaxStep() {
+      return activeTarget === 'drink' ? 4 : 3;
+    }
+
+    function resetStepState(restoreParts = true) {
+      currentStep = 1;
+      rinseAmount = 0;
+      isPointerDown = false;
+      hasDragged = false;
+      dragMode = null;
+      lastShakeDir = 0;
+      document.getElementById('rinse-progress-bar').style.width = '0%';
+      document.getElementById('rinse-progress-wrap').classList.add('hidden');
+      hideElfFeedback();
+      if (restoreParts) restoreAllGLBParts();
+      if (activeTarget) updateStepUI();
+    }
+
+    function restorePartToParent(part, parent, initPos, initScale) {
+      if (!part || !parent) return;
+      parent.add(part);
+      part.visible = true;
+      part.rotation.set(0, 0, 0);
+      if (initPos) part.position.copy(initPos);
+      if (initScale) part.scale.copy(initScale);
+    }
+
+    function restoreAllGLBParts() {
+      const d = glbParts.drink;
+      restorePartToParent(d.film, d.filmParent, d.filmInitPos, d.filmInitScale);
+      restorePartToParent(d.straw, d.strawParent, d.strawInitPos, d.strawInitScale);
+      const b = glbParts.bento;
+      restorePartToParent(b.food, b.foodParent, b.foodInitPos, b.foodInitScale);
+    }
+
+    function updateStepUI() {
+      if (!activeTarget) return;
+      const isDrink = activeTarget === 'drink';
+      const labels = isDrink
+        ? ['1. 撕除封膜', '2. 拔出吸管', '3. 左右搖洗', '4. 正確分類']
+        : ['1. 拖曳廚餘', '2. 左右搖洗', '3. 正確分類'];
+
+      pillsBarEl.className = isDrink
+        ? 'grid grid-cols-4 gap-1 bg-slate-900/80 backdrop-blur-md p-1 rounded-xl border border-white/10 shadow'
+        : 'grid grid-cols-3 gap-1 bg-slate-900/80 backdrop-blur-md p-1 rounded-xl border border-white/10 shadow';
+
+      for (let i = 1; i <= 4; i++) {
+        const pill = document.getElementById(`step-pill-${i}`);
+        if (i > labels.length) {
+          pill.classList.add('hidden');
+          continue;
+        }
+        pill.classList.remove('hidden');
+        pill.textContent = labels[i - 1];
+        if (i < currentStep) {
+          pill.className = 'flex items-center justify-center py-1 px-1 rounded-lg bg-emerald-500/90 text-slate-950 font-bold text-[11px] transition';
+        } else if (i === currentStep) {
+          pill.className = 'flex items-center justify-center py-1 px-1 rounded-lg bg-amber-400 text-slate-950 font-extrabold text-[11px] shadow transition';
+        } else {
+          pill.className = 'flex items-center justify-center py-1 px-1 rounded-lg bg-slate-800/80 text-slate-400 font-bold text-[11px] transition';
+        }
+      }
+
+      const iconEl = document.getElementById('guide-icon');
+      const titleEl = document.getElementById('guide-title');
+      const descEl = document.getElementById('guide-desc');
+      const rinseWrap = document.getElementById('rinse-progress-wrap');
+      rinseWrap.classList.add('hidden');
+
+      if (isDrink) {
+        if (currentStep === 1) {
+          iconEl.textContent = '👇';
+          iconEl.className = 'text-2xl animate-drag-down shrink-0';
+          titleEl.textContent = '任務 1：手動撕除封膜並丟進一般垃圾';
+          descEl.textContent = '按住杯口「綠色封膜」往下拖曳，放進左下角的「🗑️ 一般垃圾」桶！';
+        } else if (currentStep === 2) {
+          iconEl.textContent = '👇';
+          iconEl.className = 'text-2xl animate-drag-down shrink-0';
+          titleEl.textContent = '任務 2：手動拔出吸管並丟進一般垃圾';
+          descEl.textContent = '按住「綠色吸管」往下拖曳拔出，放進左下角的「🗑️ 一般垃圾」桶！';
+        } else if (currentStep === 3) {
+          iconEl.textContent = '📳';
+          iconEl.className = 'text-2xl animate-shake shrink-0';
+          titleEl.textContent = '任務 3：左右搖晃手機模擬沖洗';
+          descEl.textContent = '拿著手機「左右搖晃」（或在杯子上快速左右來回滑動），洗淨殘留！';
+          rinseWrap.classList.remove('hidden');
+        } else if (currentStep === 4) {
+          iconEl.textContent = '♻️';
+          iconEl.className = 'text-2xl animate-drag-down shrink-0';
+          titleEl.textContent = '任務 4：手動拖曳飲料杯進資源回收桶';
+          descEl.textContent = '按住洗乾淨的「飲料杯」，往下拖曳進中間的「♻️ 資源回收」桶！';
+        }
+      } else {
+        if (currentStep === 1) {
+          iconEl.textContent = '🍲';
+          iconEl.className = 'text-2xl animate-drag-down shrink-0';
+          titleEl.textContent = '任務 1：手動拖曳飯菜進廚餘回收桶';
+          descEl.textContent = '按住便當盒裡的「飯菜」往下拖曳，放進右下角的「🍲 廚餘回收」桶！';
+        } else if (currentStep === 2) {
+          iconEl.textContent = '📳';
+          iconEl.className = 'text-2xl animate-shake shrink-0';
+          titleEl.textContent = '任務 2：左右搖晃手機模擬沖洗油漬';
+          descEl.textContent = '拿著手機「左右搖晃」（或在便當盒上快速左右來回滑動），沖淨油漬！';
+          rinseWrap.classList.remove('hidden');
+        } else if (currentStep === 3) {
+          iconEl.textContent = '♻️';
+          iconEl.className = 'text-2xl animate-drag-down shrink-0';
+          titleEl.textContent = '任務 3：手動拖曳便當盒進資源回收桶';
+          descEl.textContent = '按住洗乾淨的「紙便當盒」，往下拖曳進中間的「♻️ 資源回收」桶！';
+        }
+      }
+    }
+
+    // =========================================================================
+    // 手動拖曳拆解、拖曳分類與搖晃沖洗
+    // =========================================================================
+    window.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('pointermove', onPointerMove);
+    window.addEventListener('pointerup', onPointerUp);
+    window.addEventListener('pointercancel', onPointerUp);
+
+    function onPointerDown(e) {
+      if (!activeTarget || e.target.closest('button, a')) return;
+      if (!document.getElementById('badge-modal').classList.contains('hidden')) return;
+
+      unlockAudio();
+      requestMotionPermissionNonBlocking();
+      isPointerDown = true;
+      hasDragged = false;
+      dragMode = null;
+      dragStartPos = { x: e.clientX, y: e.clientY };
+      lastPointerPos = { x: e.clientX, y: e.clientY };
+    }
+
+    function onPointerMove(e) {
+      if (!isPointerDown || !activeTarget) return;
+      const dist = Math.hypot(e.clientX - dragStartPos.x, e.clientY - dragStartPos.y);
+      const stepDx = e.clientX - lastPointerPos.x;
+      lastPointerPos = { x: e.clientX, y: e.clientY };
+
+      // 沖洗步驟：快速左右來回滑動（或搖晃手機）
+      const isRinseStep = (activeTarget === 'drink' && currentStep === 3) || (activeTarget === 'bento' && currentStep === 2);
+      if (isRinseStep) {
+        if (Math.abs(stepDx) > 12) {
+          const currentDir = stepDx > 0 ? 1 : -1;
+          if (currentDir !== lastShakeDir) {
+            lastShakeDir = currentDir;
+            triggerRinseProgress(14);
+          }
+        }
+        return;
+      }
+
+      // 必須實際拖曳超過 14px 才開始移動物件，避免誤觸單擊就消失
+      if (!hasDragged) {
+        if (dist < 14) return;
+        hasDragged = true;
+
+        if (activeTarget === 'drink') {
+          if (currentStep === 1 && glbParts.drink.film) dragMode = 'drink-film';
+          else if (currentStep === 2 && glbParts.drink.straw) dragMode = 'drink-straw';
+          else if (currentStep === 4) dragMode = 'container';
+        } else if (activeTarget === 'bento') {
+          if (currentStep === 1 && glbParts.bento.food) dragMode = 'bento-food';
+          else if (currentStep === 3) dragMode = 'container';
+        }
+      }
+
+      if (dragMode === 'drink-film') {
+        movePartToPointer(glbParts.drink.film, glbParts.drink.filmCenter, DRINK_SCALE, DRINK_TILT_RAD, e.clientX, e.clientY);
+        highlightHoveredBin(e.clientX, e.clientY);
+      } else if (dragMode === 'drink-straw') {
+        movePartToPointer(glbParts.drink.straw, glbParts.drink.strawCenter, DRINK_SCALE, DRINK_TILT_RAD, e.clientX, e.clientY);
+        highlightHoveredBin(e.clientX, e.clientY);
+      } else if (dragMode === 'bento-food') {
+        movePartToPointer(glbParts.bento.food, glbParts.bento.foodCenter, BENTO_SCALE, BENTO_TILT_RAD, e.clientX, e.clientY);
+        highlightHoveredBin(e.clientX, e.clientY);
+      } else if (dragMode === 'container') {
+        moveDraggedModelToPointer(e.clientX, e.clientY);
+        highlightHoveredBin(e.clientX, e.clientY);
+      }
+    }
+
+    function onPointerUp(e) {
+      if (!isPointerDown && !dragMode) return;
+      clearBinHighlights();
+
+      // 若只是輕點一下沒有實際拖曳，不執行任何移除，必要時提示要「拖曳」
+      if (!hasDragged) {
+        const isRinseStep = (activeTarget === 'drink' && currentStep === 3) || (activeTarget === 'bento' && currentStep === 2);
+        if (!isRinseStep) {
+          showTapNotAllowedHint();
+        }
+        isPointerDown = false;
+        dragMode = null;
+        return;
+      }
+
+      const droppedBin = getDroppedBin(e.clientX, e.clientY);
+
+      if (dragMode === 'drink-film') {
+        const d = glbParts.drink;
+        if (droppedBin === 'general') {
+          d.film.visible = false;
+          hideElfFeedback();
+          currentStep = 2;
+          updateStepUI();
+        } else {
+          restorePartToParent(d.film, d.filmParent, d.filmInitPos, d.filmInitScale);
+          if (droppedBin === 'recycle') {
+            showElfFeedback('飲料杯上的塑膠封膜常常沾有飲料或複合材質，不能回收喔！請拖進左下角的「🗑️ 一般垃圾」桶！');
+          } else if (droppedBin === 'food') {
+            showElfFeedback('塑膠封膜不能吃，不是廚餘喔！請拖進左下角的「🗑️ 一般垃圾」桶！');
+          } else {
+            showElfFeedback('請按住杯口綠色封膜不放，一路往下拖進左下角的「🗑️ 一般垃圾」桶再放開喔！');
+          }
+        }
+      } else if (dragMode === 'drink-straw') {
+        const d = glbParts.drink;
+        if (droppedBin === 'general') {
+          d.straw.visible = false;
+          hideElfFeedback();
+          currentStep = 3;
+          updateStepUI();
+        } else {
+          restorePartToParent(d.straw, d.strawParent, d.strawInitPos, d.strawInitScale);
+          if (droppedBin === 'recycle') {
+            showElfFeedback('細小的塑膠吸管容易卡住回收分選機，屬於「🗑️ 一般垃圾」，請拖進左下角的「🗑️ 一般垃圾」桶！');
+          } else if (droppedBin === 'food') {
+            showElfFeedback('吸管不是食物，不能放進廚餘桶喔！請拖進左下角的「🗑️ 一般垃圾」桶！');
+          } else {
+            showElfFeedback('請按住綠色吸管不放，往下拖進左下角的「🗑️ 一般垃圾」桶再放開喔！');
+          }
+        }
+      } else if (dragMode === 'bento-food') {
+        const b = glbParts.bento;
+        if (droppedBin === 'food') {
+          b.food.visible = false;
+          hideElfFeedback();
+          currentStep = 2;
+          updateStepUI();
+        } else {
+          restorePartToParent(b.food, b.foodParent, b.foodInitPos, b.foodInitScale);
+          if (droppedBin === 'recycle') {
+            showElfFeedback('不能把剩飯跟菜渣直接丟進資源回收桶喔！請拖曳到右下角的「🍲 廚餘回收」桶！');
+          } else if (droppedBin === 'general') {
+            showElfFeedback('吃剩的飯菜可以回收再利用，請拖曳到右下角的「🍲 廚餘回收」桶，不要丟一般垃圾喔！');
+          } else {
+            showElfFeedback('請按住便當盒裡的飯菜不放，一路往下拖進右下角的「🍲 廚餘回收」桶再放開！');
+          }
+        }
+      } else if (dragMode === 'container') {
+        if (isTargetVisible) {
+          attachModelToPhoto(activeTarget);
+        } else {
+          attachModelToCameraStage(activeTarget, 0, -0.1);
+        }
+        const handled = checkBinDrop(droppedBin);
+        if (!handled) {
+          showElfFeedback('請按住洗乾淨的容器不放，往下拖曳到中間的「♻️ 資源回收」桶內放開喔！');
+        }
+      }
+
+      isPointerDown = false;
+      hasDragged = false;
+      dragMode = null;
+    }
+
+    function showTapNotAllowedHint() {
+      if (activeTarget === 'drink') {
+        if (currentStep === 1) {
+          showElfFeedback('不能只點一下喔！請「按住」杯口封膜並往下拖曳進「🗑️ 一般垃圾」桶！');
+        } else if (currentStep === 2) {
+          showElfFeedback('不能只點一下喔！請「按住」吸管往上/下拖曳拔出，放進「🗑️ 一般垃圾」桶！');
+        } else if (currentStep === 4) {
+          showElfFeedback('請「按住」洗乾淨的飲料杯，往下拖曳進「♻️ 資源回收」桶喔！');
+        }
+      } else if (activeTarget === 'bento') {
+        if (currentStep === 1) {
+          showElfFeedback('不能只點一下喔！請「按住」便當裡的飯菜，往下拖曳進右下角「🍲 廚餘回收」桶！');
+        } else if (currentStep === 3) {
+          showElfFeedback('請「按住」洗乾淨的紙便當盒，往下拖曳進「♻️ 資源回收」桶喔！');
+        }
+      }
+    }
+
+    function screenToStageCoords(clientX, clientY) {
+      const cam = sceneEl.camera;
+      const dist = 1.25;
+      const vFov = ((cam && cam.fov) ? cam.fov : 50) * Math.PI / 180;
+      const visHeight = 2 * Math.tan(vFov / 2) * dist;
+      const aspect = (cam && cam.aspect) ? cam.aspect : (window.innerWidth / window.innerHeight);
+      const visWidth = visHeight * aspect;
+      return {
+        x: (clientX / window.innerWidth - 0.5) * visWidth,
+        y: -(clientY / window.innerHeight - 0.5) * visHeight
+      };
+    }
+
+    // 讓單一被拆解的零件（封膜/吸管/廚餘）中心點準確貼齊手指位置移動
+    function movePartToPointer(part, localCenter, scaleVal, tiltRad, clientX, clientY) {
+      if (!part || !cameraStageEl.object3D) return;
+      cameraStageEl.object3D.add(part);
+      part.scale.set(scaleVal, scaleVal, scaleVal);
+      part.rotation.set(tiltRad, 0, 0);
+
+      const { x, y } = screenToStageCoords(clientX, clientY);
+      const cy = localCenter.y * Math.cos(tiltRad) - localCenter.z * Math.sin(tiltRad);
+      const cx = localCenter.x;
+      part.position.set(x - cx * scaleVal, y - cy * scaleVal, 0.08);
+    }
+
+    // 讓整個容器跟隨手指移動
+    function moveDraggedModelToPointer(clientX, clientY) {
+      const { x, y } = screenToStageCoords(clientX, clientY);
+      attachModelToCameraStage(activeTarget, x, y);
+    }
+
+    function getDroppedBin(x, y) {
+      let droppedBin = null;
+      document.querySelectorAll('.bin-zone').forEach((bin) => {
+        const rect = bin.getBoundingClientRect();
+        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+          droppedBin = bin.dataset.bin;
+        }
+      });
+      return droppedBin;
+    }
+
+    function highlightHoveredBin(x, y) {
+      document.querySelectorAll('.bin-zone').forEach((bin) => {
+        const rect = bin.getBoundingClientRect();
+        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+          bin.classList.add('scale-105', 'ring-4', 'ring-white');
+        } else {
+          bin.classList.remove('scale-105', 'ring-4', 'ring-white');
+        }
+      });
+    }
+
+    function clearBinHighlights() {
+      document.querySelectorAll('.bin-zone').forEach((bin) => {
+        bin.classList.remove('scale-105', 'ring-4', 'ring-white');
+      });
+    }
+
+    function checkBinDrop(droppedBin) {
+      if (!droppedBin) return false;
+      if (droppedBin === 'recycle') {
+        showBadgeModal();
+      } else if (droppedBin === 'general') {
+        showElfFeedback('咦？我們已經把殘留物清除，而且也沖洗乾淨了！現在它是乾淨的「資源回收物」，不是一般垃圾喔！');
+      } else if (droppedBin === 'food') {
+        showElfFeedback('廚餘桶只能放吃剩的食物喔！塑膠杯和紙餐盒洗乾淨後，應該要放進「資源回收桶」才對！');
+      }
+      return true;
+    }
+
+    // =========================================================================
+    // 搖晃手機沖洗 + 水花特效
+    // =========================================================================
+    function handleDeviceMotion(event) {
+      if (!activeTarget) return;
+      const isRinseStep = (activeTarget === 'drink' && currentStep === 3) || (activeTarget === 'bento' && currentStep === 2);
+      if (!isRinseStep) return;
+
+      const acc = event.acceleration && event.acceleration.x !== null
+        ? event.acceleration
+        : event.accelerationIncludingGravity;
+      if (!acc) return;
+
+      const lateralForce = Math.abs(acc.x || 0);
+      if (lateralForce > 8.5) {
+        triggerRinseProgress(10);
+      }
+    }
+
+    function triggerRinseProgress(amount) {
+      const isDrink = activeTarget === 'drink';
+      const expectedStep = isDrink ? 3 : 2;
+      if (currentStep !== expectedStep) return;
+
+      rinseAmount = Math.min(100, rinseAmount + amount);
+      document.getElementById('rinse-progress-bar').style.width = `${rinseAmount}%`;
+      playWaterSplashSound();
+
+      const modelEl = isDrink ? modelDrinkEl : modelBentoEl;
+      if (modelEl.object3D) {
+        modelEl.object3D.rotation.z = (Math.random() - 0.5) * 0.45;
+        spawnWaterSplash(modelEl.object3D);
+      }
+
+      if (rinseAmount >= 100) {
+        if (modelEl.object3D) modelEl.object3D.rotation.z = 0;
+        playCleanChime();
+        currentStep = expectedStep + 1;
+        updateStepUI();
+      }
+    }
+
+    function spawnWaterSplash(parentObj) {
+      const THREE = AFRAME.THREE;
+      const dropGeo = new THREE.SphereGeometry(0.008, 8, 8);
+      const dropMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+
+      for (let i = 0; i < 6; i++) {
+        const drop = new THREE.Mesh(dropGeo, dropMat);
+        drop.position.set(
+          (Math.random() - 0.5) * 0.14,
+          0.1 + Math.random() * 0.08,
+          (Math.random() - 0.5) * 0.14
+        );
+        let vy = 0.014 + Math.random() * 0.012;
+        parentObj.add(drop);
+
+        const anim = setInterval(() => {
+          drop.position.y += vy;
+          vy -= 0.003;
+          if (drop.position.y < -0.05) {
+            clearInterval(anim);
+            parentObj.remove(drop);
+          }
+        }, 25);
+      }
+    }
+
+    function showElfFeedback(msg) {
+      document.getElementById('elf-message').textContent = msg;
+      document.getElementById('elf-feedback').classList.remove('hidden');
+    }
+
+    function hideElfFeedback() {
+      document.getElementById('elf-feedback').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 雙徽章收集狀態管理（需完成飲料杯 + 便當盒各 1 枚，滿 2/2 才解鎖返回）
+    // =========================================================================
+    const BADGE_STORAGE_KEY = 'recycle_ar_badges_v1';
+    const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzFdN05GRHTa9qTRbppQSr9a7aTsKvv6sg9SqKGLe_NpIFb2FVU3jWL4xRAPJ3qGZ77Hw/exec';
+    let earnedBadges = { drink: false, bento: false };
+
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(BADGE_STORAGE_KEY) || '{}');
+      if (saved && typeof saved === 'object') {
+        earnedBadges.drink = Boolean(saved.drink);
+        earnedBadges.bento = Boolean(saved.bento);
+      }
+    } catch (e) {}
+
+    function saveBadges() {
+      try {
+        sessionStorage.setItem(BADGE_STORAGE_KEY, JSON.stringify(earnedBadges));
+      } catch (e) {}
+    }
+
+    function getEarnedBadgeCount() {
+      return (earnedBadges.drink ? 1 : 0) + (earnedBadges.bento ? 1 : 0);
+    }
+
+    function notifyGASProgress(autoProceed = false) {
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage({
+            type: 'RECYCLE_AR_PROGRESS',
+            drink: earnedBadges.drink,
+            bento: earnedBadges.bento,
+            autoProceed: autoProceed
+          }, '*');
+        }
+      } catch (e) {}
+    }
+
+    function updateARBadgeBar() {
+      const count = getEarnedBadgeCount();
+      const countEl = document.getElementById('ar-badge-count');
+      const drinkEl = document.getElementById('ar-badge-drink');
+      const bentoEl = document.getElementById('ar-badge-bento');
+      const headerReturnBtn = document.getElementById('btn-header-return');
+
+      if (countEl) {
+        countEl.textContent = count >= 2 ? '🏅 徽章：2／2（已集滿）' : `🏅 徽章：${count}／2`;
+      }
+      if (drinkEl) {
+        drinkEl.textContent = earnedBadges.drink ? '🧋 飲料杯 🏅' : '🧋 飲料杯 🔒';
+        drinkEl.className = earnedBadges.drink
+          ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/60 truncate'
+          : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700 truncate';
+      }
+      if (bentoEl) {
+        bentoEl.textContent = earnedBadges.bento ? '🍱 便當盒 🏅' : '🍱 便當盒 🔒';
+        bentoEl.className = earnedBadges.bento
+          ? 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/60 truncate'
+          : 'px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-400 border border-slate-700 truncate';
+      }
+      if (headerReturnBtn) {
+        if (count >= 2) headerReturnBtn.classList.remove('hidden');
+        else headerReturnBtn.classList.add('hidden');
+      }
+    }
+
+    function showBadgeModal() {
+      const isDrink = activeTarget === 'drink';
+      if (isDrink) earnedBadges.drink = true;
+      else earnedBadges.bento = true;
+      saveBadges();
+      updateARBadgeBar();
+      notifyGASProgress(false);
+
+      playBadgeFanfare();
+      const count = getEarnedBadgeCount();
+
+      const titleEl = document.getElementById('badge-title');
+      const summaryEl = document.getElementById('badge-summary');
+      const scanNextBtn = document.getElementById('btn-scan-next');
+      const returnBtn = document.getElementById('btn-return-gas');
+      const codeBox = document.getElementById('modal-unlock-code-box');
+
+      const slotD = document.getElementById('modal-slot-drink');
+      const slotDIcon = document.getElementById('modal-slot-drink-icon');
+      const slotB = document.getElementById('modal-slot-bento');
+      const slotBIcon = document.getElementById('modal-slot-bento-icon');
+
+      if (earnedBadges.drink) {
+        slotD.className = 'rounded-xl p-2.5 border border-emerald-400 bg-emerald-950/60 text-xs font-bold text-emerald-300';
+        slotDIcon.textContent = '🏅';
+      } else {
+        slotD.className = 'rounded-xl p-2.5 border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-400';
+        slotDIcon.textContent = '🔒';
+      }
+
+      if (earnedBadges.bento) {
+        slotB.className = 'rounded-xl p-2.5 border border-emerald-400 bg-emerald-950/60 text-xs font-bold text-emerald-300';
+        slotBIcon.textContent = '🏅';
+      } else {
+        slotB.className = 'rounded-xl p-2.5 border border-slate-700 bg-slate-800/80 text-xs font-bold text-slate-400';
+        slotBIcon.textContent = '🔒';
+      }
+
+      if (count >= 2) {
+        titleEl.textContent = '🎉 集滿 2／2 枚「回收特務徽章」！';
+        summaryEl.textContent = '太強了！你已經完成「🧋 手搖飲杯」與「🍱 紙便當盒」兩關任務，現在可以返回評量頁面作答囉！';
+        scanNextBtn.textContent = '📷 繼續掃描其他圖卡';
+        codeBox.classList.remove('hidden');
+        returnBtn.disabled = false;
+        returnBtn.className = 'w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold py-3 rounded-xl text-sm transition shadow-lg';
+        returnBtn.textContent = '✅ 已集滿 2 枚！返回任務頁面開始作答';
+      } else {
+        const missingName = earnedBadges.drink ? '🍱 紙便當盒' : '🧋 手搖飲杯';
+        titleEl.textContent = `獲得「${isDrink ? '飲料杯' : '便當盒'}」徽章！（1／2）`;
+        summaryEl.textContent = `完成本關前處理囉！還差「${missingName}」的 1 枚徽章，集滿 2／2 枚才會解鎖返回評量按鈕。`;
+        scanNextBtn.textContent = `📷 繼續掃描「${missingName}」圖卡（還差 1 枚）`;
+        codeBox.classList.add('hidden');
+        returnBtn.disabled = true;
+        returnBtn.className = 'w-full bg-slate-700 text-slate-400 cursor-not-allowed font-extrabold py-3 rounded-xl text-sm transition';
+        returnBtn.textContent = `🔒 需集滿 2／2 枚徽章才可返回評量（目前 ${count}/2）`;
+      }
+
+      document.getElementById('badge-modal').classList.remove('hidden');
+    }
+
+    function scanAnotherCard() {
+      resetToScanMode();
+    }
+
+    function resetCurrentTask() {
+      document.getElementById('badge-modal').classList.add('hidden');
+      resetStepState(true);
+      if (isTargetVisible && activeTarget) {
+        attachModelToPhoto(activeTarget);
+      }
+    }
+
+    function getSafeReturnUrl() {
+      const params = new URLSearchParams(window.location.search);
+      const raw = params.get('returnUrl');
+      if (raw && raw.startsWith('https://script.google.com/')) {
+        return raw;
+      }
+      return DEFAULT_GAS_URL;
+    }
+
+    function returnToGASStep2() {
+      if (getEarnedBadgeCount() < 2) {
+        showElfFeedback('必須完成「🧋 飲料杯」與「🍱 便當盒」兩關、集滿 2／2 枚徽章才能返回評量喔！');
+        return;
+      }
+      try {
+        sceneEl.systems['mindar-image-system']?.stop();
+      } catch (e) {}
+
+      const baseUrl = getSafeReturnUrl();
+      const curParams = new URLSearchParams(window.location.search);
+      const extra = ['stuClass', 'stuSeat', 'stuName']
+        .filter((k) => curParams.get(k))
+        .map((k) => `${k}=${encodeURIComponent(curParams.get(k))}`)
+        .join('&');
+      const targetUrl = baseUrl + (baseUrl.includes('?') ? '&' : '?') + 'arDone=2' + (extra ? '&' + extra : '');
+      window.location.href = targetUrl;
+    }
+
+    window.addEventListener('pagehide', () => {
+      try {
+        sceneEl.systems['mindar-image-system']?.stop();
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,1423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Jenny world 救援大作戰 | Kodu 互動網頁版</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap');
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Noto Sans TC', system-ui, -apple-system, sans-serif;
+      background: #0ea5e9;
+    }
+
+    #game-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* 玻璃擬態頂部 HUD */
+    .hud-glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    /* 按鈕立體感 */
+    .btn-3d {
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .btn-3d:active {
+      transform: translateY(2px);
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    .animate-float {
+      animation: floatSlow 2.4s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body>
+  <div id="game-container">
+    <!-- 頂部 HUD 狀態列 -->
+    <header class="absolute top-0 left-0 right-0 z-20 p-2 sm:p-3 pointer-events-none flex flex-wrap items-center justify-between gap-2">
+      <!-- 左側：分數、血量、救援狀態 -->
+      <div class="hud-glass rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex flex-wrap items-center gap-3 sm:gap-5 text-white pointer-events-auto">
+        <!-- 紅色積分 -->
+        <div class="flex items-center gap-2">
+          <span class="w-3.5 h-3.5 rounded-full bg-rose-500 ring-2 ring-rose-300 inline-block"></span>
+          <span class="text-xs sm:text-sm text-slate-300 font-bold">積分</span>
+          <span id="hud-score" class="text-base sm:text-xl font-black text-rose-400">0</span>
+          <span class="text-xs text-slate-400 font-bold">/ 3 分</span>
+        </div>
+
+        <!-- 主角生命值 -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs sm:text-sm text-slate-300 font-bold">HP</span>
+          <div class="w-20 sm:w-28 h-3.5 bg-slate-700 rounded-full overflow-hidden p-0.5 border border-slate-600">
+            <div id="hud-hp-bar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 rounded-full transition-all duration-200" style="width: 100%;"></div>
+          </div>
+          <span id="hud-hp-text" class="text-xs sm:text-sm font-black text-emerald-400 w-8 text-right">100</span>
+        </div>
+
+        <!-- 救援狀態徽章 -->
+        <div id="hud-rescue-badge" class="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-800 border border-slate-600 text-xs sm:text-sm font-bold text-sky-300">
+          <span id="hud-rescue-dot" class="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="hud-rescue-text">未救出藍色 Kodu</span>
+        </div>
+      </div>
+
+      <!-- 右側：倒數計時與控制按鈕 -->
+      <div class="hud-glass rounded-2xl px-3 py-2 sm:px-4 sm:py-2.5 flex items-center gap-3 text-white pointer-events-auto ml-auto">
+        <div class="flex items-center gap-1.5">
+          <svg class="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path d="M12 9v4l2.5 2.5M9 3h6"></path>
+          </svg>
+          <span id="hud-timer" class="text-base sm:text-xl font-black text-amber-300 tabular-nums">60s</span>
+        </div>
+
+        <button id="btn-mute" title="切換音效" class="btn-3d p-1.5 sm:p-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-slate-200 border border-slate-500">
+          <svg id="icon-sound-on" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07M19.07 4.93a10 10 0 010 14.14"></path>
+          </svg>
+          <svg id="icon-sound-off" class="w-4 h-4 sm:w-5 sm:h-5 hidden text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path d="M11 5L6 9H2v6h4l5 4V5zM23 9l-6 6M17 9l6 6"></path>
+          </svg>
+        </button>
+
+        <button id="btn-restart-top" class="btn-3d px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold shadow">
+          重玩
+        </button>
+      </div>
+    </header>
+
+    <!-- 遊戲主畫布 -->
+    <canvas id="gameCanvas"></canvas>
+
+    <!-- 底部操作提示與虛擬控制按鈕（行動端與滑鼠試玩支援） -->
+    <div class="absolute bottom-3 left-3 right-3 z-20 pointer-events-none flex items-end justify-between">
+      <!-- 虛擬方向鍵 -->
+      <div class="pointer-events-auto grid grid-cols-3 gap-1.5 w-32 h-32 sm:w-36 sm:h-36 opacity-85 hover:opacity-100">
+        <div></div>
+        <button data-dir="up" class="dpad-btn bg-slate-900/75 active:bg-sky-500 text-white rounded-xl border border-white/25 flex items-center justify-center shadow-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M5 15l7-7 7 7"/></svg>
+        </button>
+        <div></div>
+        <button data-dir="left" class="dpad-btn bg-slate-900/75 active:bg-sky-500 text-white rounded-xl border border-white/25 flex items-center justify-center shadow-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7"/></svg>
+        </button>
+        <div class="bg-slate-900/40 rounded-xl border border-white/10"></div>
+        <button data-dir="right" class="dpad-btn bg-slate-900/75 active:bg-sky-500 text-white rounded-xl border border-white/25 flex items-center justify-center shadow-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div></div>
+        <button data-dir="down" class="dpad-btn bg-slate-900/75 active:bg-sky-500 text-white rounded-xl border border-white/25 flex items-center justify-center shadow-lg">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div></div>
+      </div>
+
+      <!-- 桌機操作提示膠囊 -->
+      <div class="hidden md:flex hud-glass rounded-full px-4 py-1.5 text-xs text-slate-200 font-medium items-center gap-3">
+        <span><kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-amber-300 font-bold">↑↓←→ 方向鍵</kbd> 移動</span>
+        <span>•</span>
+        <span><kbd class="px-1.5 py-0.5 bg-slate-700 rounded text-amber-300 font-bold">空白鍵</kbd> 跳躍閃避紅色地面與飛彈</span>
+      </div>
+
+      <!-- 虛擬跳躍鍵 -->
+      <button id="btn-jump" class="pointer-events-auto btn-3d w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-b from-amber-400 to-orange-500 active:from-amber-500 active:to-orange-600 text-slate-950 font-black text-base sm:text-lg shadow-xl border-4 border-white/40 flex flex-col items-center justify-center">
+        <span>跳躍</span>
+        <span class="text-[10px] font-bold opacity-80">SPACE</span>
+      </button>
+    </div>
+
+    <!-- 開局任務簡報遮罩 -->
+    <div id="overlay-start" class="absolute inset-0 z-30 bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
+      <div class="bg-slate-900 border-2 border-sky-400/50 rounded-3xl max-w-lg w-full p-6 sm:p-7 text-white shadow-2xl">
+        <div class="flex items-center justify-between mb-3">
+          <span class="px-3 py-1 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/40 text-xs font-bold">Kodu Game Lab 2D 網頁試玩版</span>
+          <span class="text-xs text-slate-400 font-mono">M11555026</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-black text-white mb-2 tracking-wide">Jenny world 救援大作戰</h1>
+        <p class="text-slate-300 text-sm leading-relaxed mb-4">
+          在 <strong class="text-amber-300">60 秒</strong> 內操作【紅色 Kodu】穿越砲火與熔岩地面，蒐集至少 <strong class="text-rose-400">3 分</strong> 並救出【藍色 Kodu】一起抵達終點【藍色城堡】！
+        </p>
+
+        <div class="grid grid-cols-2 gap-2.5 text-xs sm:text-sm mb-5">
+          <div class="bg-slate-800/90 p-3 rounded-2xl border border-slate-700">
+            <div class="font-bold text-emerald-400 mb-1">🍎 蘋果補給</div>
+            <div class="text-slate-300">紅蘋果 <span class="text-rose-400 font-bold">+1 分</span><br/>金蘋果 <span class="text-emerald-400 font-bold">+20 HP</span></div>
+          </div>
+          <div class="bg-slate-800/90 p-3 rounded-2xl border border-slate-700">
+            <div class="font-bold text-rose-400 mb-1">💣 危險陷阱</div>
+            <div class="text-slate-300">加農砲/飛彈 <span class="text-amber-300 font-bold">-5 HP</span><br/>紅色地面 <span class="text-rose-500 font-bold">直接爆炸</span></div>
+          </div>
+          <div class="bg-slate-800/90 p-3 rounded-2xl border border-slate-700">
+            <div class="font-bold text-sky-400 mb-1">💙 救援夥伴</div>
+            <div class="text-slate-300">靠近觸發求救對話，碰撞背起【藍色 Kodu】</div>
+          </div>
+          <div class="bg-slate-800/90 p-3 rounded-2xl border border-slate-700">
+            <div class="font-bold text-amber-300 mb-1">🎮 鍵盤操作</div>
+            <div class="text-slate-300">上下左右鍵（↑↓←→）移動<br/>空白鍵 跳躍閃避</div>
+          </div>
+        </div>
+
+        <button id="btn-start-game" class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/25">
+          開始救援任務 ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- 勝負結算遮罩 -->
+    <div id="overlay-end" class="hidden absolute inset-0 z-30 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+      <div id="end-card" class="bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 sm:p-7 text-center text-white shadow-2xl">
+        <div id="end-badge" class="inline-block px-4 py-1 rounded-full text-xs font-black tracking-widest uppercase mb-3 bg-amber-400/20 text-amber-300 border border-amber-400/40">
+          MISSION COMPLETE
+        </div>
+        <h2 id="end-title" class="text-3xl sm:text-4xl font-black mb-2 text-amber-300 animate-float">WINNER 獲勝！</h2>
+        <p id="end-reason" class="text-slate-300 text-sm mb-5">成功蒐集足夠積分並將藍色 Kodu 平安護送回城堡！</p>
+
+        <div class="bg-slate-800/90 rounded-2xl p-4 mb-6 grid grid-cols-3 gap-2 border border-slate-700">
+          <div>
+            <div class="text-xs text-slate-400">最終積分</div>
+            <div id="end-score" class="text-xl font-black text-rose-400">0 分</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">剩餘血量</div>
+            <div id="end-hp" class="text-xl font-black text-emerald-400">100 HP</div>
+          </div>
+          <div>
+            <div class="text-xs text-slate-400">剩餘時間</div>
+            <div id="end-time" class="text-xl font-black text-amber-300">0 秒</div>
+          </div>
+        </div>
+
+        <button id="btn-play-again" class="btn-3d w-full py-3.5 rounded-2xl bg-gradient-to-r from-sky-500 to-indigo-500 hover:from-sky-400 hover:to-indigo-400 text-white font-black text-lg shadow-lg">
+          再玩一次 ↻
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================
+     * Jenny world 救援大作戰 - Kodu 2.5D 互動網頁遊戲引擎
+     * ============================================================
+     */
+    (function () {
+      const canvas = document.getElementById('gameCanvas');
+      const ctx = canvas.getContext('2d');
+
+      // 虛擬世界固定座標系（自動等比例縮放適應任何螢幕與 iframe）
+      const WORLD = {
+        width: 1200,
+        height: 760,
+        islandMarginX: 95,
+        islandMarginY: 85
+      };
+
+      // HUD DOM 元素快取
+      const hudScore = document.getElementById('hud-score');
+      const hudHpBar = document.getElementById('hud-hp-bar');
+      const hudHpText = document.getElementById('hud-hp-text');
+      const hudRescueDot = document.getElementById('hud-rescue-dot');
+      const hudRescueText = document.getElementById('hud-rescue-text');
+      const hudTimer = document.getElementById('hud-timer');
+
+      const overlayStart = document.getElementById('overlay-start');
+      const overlayEnd = document.getElementById('overlay-end');
+      const endCard = document.getElementById('end-card');
+      const endBadge = document.getElementById('end-badge');
+      const endTitle = document.getElementById('end-title');
+      const endReason = document.getElementById('end-reason');
+      const endScore = document.getElementById('end-score');
+      const endHp = document.getElementById('end-hp');
+      const endTime = document.getElementById('end-time');
+
+      // Web Audio API 簡易合成音效系統（無需外部音檔）
+      let audioCtx = null;
+      let isMuted = false;
+
+      function initAudio() {
+        if (!audioCtx) {
+          const AudioContext = window.AudioContext || window.webkitAudioContext;
+          if (AudioContext) audioCtx = new AudioContext();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function playSound(type) {
+        if (isMuted) return;
+        initAudio();
+        if (!audioCtx) return;
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'jump') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(240, now);
+          osc.frequency.exponentialRampToValueAtTime(520, now + 0.16);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+          osc.start(now);
+          osc.stop(now + 0.17);
+        } else if (type === 'apple') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(587.33, now);
+          osc.frequency.setValueAtTime(880, now + 0.08);
+          gain.gain.setValueAtTime(0.16, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+          osc.start(now);
+          osc.stop(now + 0.22);
+        } else if (type === 'gold') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(523.25, now);
+          osc.frequency.setValueAtTime(659.25, now + 0.07);
+          osc.frequency.setValueAtTime(1046.5, now + 0.14);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+          osc.start(now);
+          osc.stop(now + 0.3);
+        } else if (type === 'hit') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(65, now + 0.22);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+          osc.start(now);
+          osc.stop(now + 0.23);
+        } else if (type === 'rescue') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.setValueAtTime(554.37, now + 0.09);
+          osc.frequency.setValueAtTime(659.25, now + 0.18);
+          gain.gain.setValueAtTime(0.18, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.start(now);
+          osc.stop(now + 0.35);
+        } else if (type === 'explode') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(130, now);
+          osc.frequency.exponentialRampToValueAtTime(30, now + 0.55);
+          gain.gain.setValueAtTime(0.32, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.56);
+          osc.start(now);
+          osc.stop(now + 0.56);
+        } else if (type === 'win') {
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'triangle';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.11);
+            g.gain.setValueAtTime(0.18, now + i * 0.11);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.11 + 0.3);
+            o.start(now + i * 0.11);
+            o.stop(now + i * 0.11 + 0.3);
+          });
+        }
+      }
+
+      // 輸入狀態
+      const keys = {
+        up: false,
+        down: false,
+        left: false,
+        right: false
+      };
+
+      // 遊戲核心狀態
+      let gameState = 'START'; // START | PLAYING | WIN | GAMEOVER
+      let score = 0;
+      let timeLeft = 60;
+      let lastTimestamp = 0;
+      let screenShake = 0;
+
+      // 實體物件集合
+      let player = null;
+      let blueKodu = null;
+      let castle = null;
+      let apples = [];
+      let lavaZones = [];
+      let cannons = [];
+      let missiles = [];
+      let particles = [];
+      let floatingTexts = [];
+      let decorTrees = [];
+
+      // 初始化/重置關卡數據
+      function resetGameData() {
+        score = 0;
+        timeLeft = 60;
+        screenShake = 0;
+        missiles = [];
+        particles = [];
+        floatingTexts = [];
+
+        // 主角【紅色 Kodu】位於左下起點
+        player = {
+          x: 200,
+          y: 610,
+          z: 0,
+          vz: 0,
+          vx: 0,
+          vy: 0,
+          radius: 22,
+          speed: 255,
+          hp: 100,
+          maxHp: 100,
+          facing: 0,
+          invulnTimer: 0,
+          carryingBlue: false
+        };
+
+        // 被拯救者【藍色 Kodu】位於右上林地區
+        blueKodu = {
+          x: 985,
+          y: 215,
+          z: 0,
+          radius: 20,
+          rescued: false,
+          dialogText: '',
+          dialogTimer: 0,
+          hasGreeted: false,
+          bobPhase: 0
+        };
+
+        // 終點【藍色城堡】位於右下高地
+        castle = {
+          x: 985,
+          y: 590,
+          radius: 48,
+          pulsePhase: 0
+        };
+
+        // 紅色危險地面（熔岩區塊：行走踩到直接爆炸，跳躍在空中經過不會觸發）
+        lavaZones = [
+          { x: 375, y: 465, w: 125, h: 95 },
+          { x: 540, y: 245, w: 135, h: 90 },
+          { x: 755, y: 405, w: 120, h: 115 }
+        ];
+
+        // 紅蘋果（6 顆，需至少吃 3 顆）與金蘋果（2 顆，回血 +20 HP）
+        apples = [
+          { x: 310, y: 615, type: 'red', collected: false, phase: 0.2 },
+          { x: 438, y: 512, type: 'red', collected: false, phase: 1.1 }, // 熔岩上方（鼓勵跳躍吃）
+          { x: 325, y: 235, type: 'red', collected: false, phase: 2.0 },
+          { x: 645, y: 495, type: 'red', collected: false, phase: 2.9 },
+          { x: 835, y: 215, type: 'red', collected: false, phase: 3.7 },
+          { x: 895, y: 455, type: 'red', collected: false, phase: 4.5 },
+          { x: 245, y: 365, type: 'gold', collected: false, phase: 0.8 },
+          { x: 735, y: 625, type: 'gold', collected: false, phase: 2.4 }
+        ];
+
+        // 加農砲（定時發射飛彈，碰撞或被飛彈擊中扣 5 HP）
+        cannons = [
+          { x: 515, y: 615, radius: 24, angle: Math.PI, fireTimer: 1.2, fireInterval: 2.4, recoil: 0 },
+          { x: 675, y: 345, radius: 24, angle: Math.PI, fireTimer: 0.4, fireInterval: 2.2, recoil: 0 },
+          { x: 425, y: 185, radius: 24, angle: 0, fireTimer: 1.8, fireInterval: 2.6, recoil: 0 }
+        ];
+
+        // 島嶼邊緣裝飾樹叢（純視覺景觀）
+        decorTrees = [
+          { x: 145, y: 155, scale: 1.0 },
+          { x: 185, y: 135, scale: 0.82 },
+          { x: 1055, y: 145, scale: 1.05 },
+          { x: 1065, y: 365, scale: 0.9 },
+          { x: 140, y: 475, scale: 0.88 }
+        ];
+
+        updateHUD();
+      }
+
+      // 更新頂部 HUD
+      function updateHUD() {
+        hudScore.textContent = score;
+        const hpPct = Math.max(0, Math.min(100, (player.hp / player.maxHp) * 100));
+        hudHpBar.style.width = hpPct + '%';
+        hudHpText.textContent = Math.max(0, Math.ceil(player.hp));
+
+        if (hpPct > 50) {
+          hudHpBar.className = 'h-full bg-gradient-to-r from-emerald-500 to-lime-400 rounded-full transition-all duration-200';
+          hudHpText.className = 'text-xs sm:text-sm font-black text-emerald-400 w-8 text-right';
+        } else if (hpPct > 25) {
+          hudHpBar.className = 'h-full bg-gradient-to-r from-amber-500 to-yellow-400 rounded-full transition-all duration-200';
+          hudHpText.className = 'text-xs sm:text-sm font-black text-amber-300 w-8 text-right';
+        } else {
+          hudHpBar.className = 'h-full bg-gradient-to-r from-rose-600 to-red-400 rounded-full transition-all duration-200';
+          hudHpText.className = 'text-xs sm:text-sm font-black text-rose-400 w-8 text-right';
+        }
+
+        if (player.carryingBlue) {
+          hudRescueDot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-400';
+          hudRescueText.textContent = '已背起藍色 Kodu！快回城堡';
+          hudRescueText.className = 'text-emerald-300';
+        } else {
+          hudRescueDot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse';
+          hudRescueText.textContent = '未救出藍色 Kodu';
+          hudRescueText.className = 'text-sky-300';
+        }
+
+        const sec = Math.max(0, Math.ceil(timeLeft));
+        hudTimer.textContent = sec + 's';
+        hudTimer.className = sec <= 10
+          ? 'text-base sm:text-xl font-black text-rose-400 tabular-nums animate-pulse'
+          : 'text-base sm:text-xl font-black text-amber-300 tabular-nums';
+      }
+
+      // 產生粒子特效
+      function spawnParticles(x, y, color, count, speedScale = 1) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (60 + Math.random() * 170) * speedScale;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 3 + Math.random() * 5,
+            color,
+            life: 0.45 + Math.random() * 0.35,
+            maxLife: 0.8
+          });
+        }
+      }
+
+      // 產生漂浮提示文字
+      function spawnFloatingText(x, y, text, color) {
+        floatingTexts.push({
+          x,
+          y,
+          text,
+          color,
+          life: 1.15
+        });
+      }
+
+      // 跳躍觸發
+      function triggerJump() {
+        if (gameState !== 'PLAYING') return;
+        if (player.z <= 0.5) {
+          player.vz = 395;
+          playSound('jump');
+          spawnParticles(player.x, player.y + 8, 'rgba(255,255,255,0.7)', 7, 0.5);
+        }
+      }
+
+      // 結束遊戲處理
+      function endGame(isWin, reasonText) {
+        gameState = isWin ? 'WIN' : 'GAMEOVER';
+        overlayEnd.classList.remove('hidden');
+
+        if (isWin) {
+          playSound('win');
+          endCard.className = 'bg-slate-900 border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 sm:p-7 text-center text-white shadow-2xl';
+          endBadge.className = 'inline-block px-4 py-1 rounded-full text-xs font-black tracking-widest uppercase mb-3 bg-amber-400/20 text-amber-300 border border-amber-400/40';
+          endBadge.textContent = 'MISSION COMPLETE';
+          endTitle.className = 'text-3xl sm:text-4xl font-black mb-2 text-amber-300 animate-float';
+          endTitle.textContent = 'WINNER 獲勝！';
+        } else {
+          endCard.className = 'bg-slate-900 border-2 border-rose-500 rounded-3xl max-w-md w-full p-6 sm:p-7 text-center text-white shadow-2xl';
+          endBadge.className = 'inline-block px-4 py-1 rounded-full text-xs font-black tracking-widest uppercase mb-3 bg-rose-500/20 text-rose-300 border border-rose-500/40';
+          endBadge.textContent = 'GAME OVER';
+          endTitle.className = 'text-3xl sm:text-4xl font-black mb-2 text-rose-400';
+          endTitle.textContent = '任務失敗！';
+        }
+
+        endReason.textContent = reasonText;
+        endScore.textContent = score + ' 分';
+        endHp.textContent = Math.max(0, Math.ceil(player.hp)) + ' HP';
+        endTime.textContent = Math.max(0, Math.ceil(timeLeft)) + ' 秒';
+      }
+
+      // 主邏輯更新
+      function update(dt) {
+        if (screenShake > 0) screenShake = Math.max(0, screenShake - dt * 28);
+
+        // 更新粒子與漂浮文字（即使結束也可播完殘餘動畫）
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.vx *= 0.94;
+          p.vy *= 0.94;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        for (let i = floatingTexts.length - 1; i >= 0; i--) {
+          const ft = floatingTexts[i];
+          ft.y -= 38 * dt;
+          ft.life -= dt;
+          if (ft.life <= 0) floatingTexts.splice(i, 1);
+        }
+
+        if (gameState !== 'PLAYING') return;
+
+        // 1. 倒數計時（60 秒）
+        timeLeft -= dt;
+        if (timeLeft <= 0) {
+          timeLeft = 0;
+          updateHUD();
+          playSound('hit');
+          endGame(false, '1 分鐘時間結束，未能在限時內完成救援任務！');
+          return;
+        }
+
+        // 2. 主角移動與 Z 軸跳躍物理
+        let moveX = 0;
+        let moveY = 0;
+        if (keys.left) moveX -= 1;
+        if (keys.right) moveX += 1;
+        if (keys.up) moveY -= 1;
+        if (keys.down) moveY += 1;
+
+        if (moveX !== 0 || moveY !== 0) {
+          const len = Math.hypot(moveX, moveY);
+          moveX /= len;
+          moveY /= len;
+          player.facing = Math.atan2(moveY, moveX);
+        }
+
+        player.vx = moveX * player.speed;
+        player.vy = moveY * player.speed;
+        player.x += player.vx * dt;
+        player.y += player.vy * dt;
+
+        // 限制主角在島嶼草地範圍內（不會掉進海裡）
+        const minX = WORLD.islandMarginX + 28;
+        const maxX = WORLD.width - WORLD.islandMarginX - 28;
+        const minY = WORLD.islandMarginY + 28;
+        const maxY = WORLD.height - WORLD.islandMarginY - 28;
+        player.x = Math.max(minX, Math.min(maxX, player.x));
+        player.y = Math.max(minY, Math.min(maxY, player.y));
+
+        // 重力與跳躍高度
+        if (player.z > 0 || player.vz > 0) {
+          player.z += player.vz * dt;
+          player.vz -= 1180 * dt;
+          if (player.z <= 0) {
+            player.z = 0;
+            player.vz = 0;
+          }
+        }
+
+        if (player.invulnTimer > 0) {
+          player.invulnTimer = Math.max(0, player.invulnTimer - dt);
+        }
+
+        // 3. 檢查【紅色地面】陷阱（在地面上踩到直接爆炸 GAME OVER）
+        if (player.z < 10) {
+          for (const zone of lavaZones) {
+            // 留一點寬容邊距讓手感更公平
+            const pad = 6;
+            if (
+              player.x > zone.x + pad &&
+              player.x < zone.x + zone.w - pad &&
+              player.y > zone.y + pad &&
+              player.y < zone.y + zone.h - pad
+            ) {
+              screenShake = 14;
+              playSound('explode');
+              spawnParticles(player.x, player.y, '#ef4444', 32, 1.5);
+              spawnParticles(player.x, player.y, '#facc15', 24, 1.2);
+              updateHUD();
+              endGame(false, '行走時誤踩【紅色地面】，觸發爆炸 GAME OVER！');
+              return;
+            }
+          }
+        }
+
+        // 4. 蘋果道具碰撞（紅蘋果 +1 分、金蘋果 +20 HP）
+        for (const ap of apples) {
+          if (ap.collected) continue;
+          ap.phase += dt * 3.5;
+          const dist = Math.hypot(player.x - ap.x, player.y - ap.y);
+          if (dist < player.radius + 16) {
+            ap.collected = true;
+            if (ap.type === 'red') {
+              score += 1;
+              playSound('apple');
+              spawnParticles(ap.x, ap.y, '#fb7185', 14, 0.8);
+              spawnFloatingText(ap.x, ap.y - 18, '+1 分', '#fda4af');
+            } else {
+              const oldHp = player.hp;
+              player.hp = Math.min(player.maxHp, player.hp + 20);
+              const healed = Math.round(player.hp - oldHp);
+              playSound('gold');
+              spawnParticles(ap.x, ap.y, '#facc15', 16, 0.9);
+              spawnFloatingText(ap.x, ap.y - 18, healed > 0 ? `+${healed} HP` : 'HP 已滿', '#fde047');
+            }
+          }
+        }
+
+        // 5. 【藍色 Kodu】互動：靠近說話求救、碰撞背起跟隨
+        blueKodu.bobPhase += dt * 4;
+        if (blueKodu.dialogTimer > 0) {
+          blueKodu.dialogTimer = Math.max(0, blueKodu.dialogTimer - dt);
+        }
+
+        if (!blueKodu.rescued) {
+          const distToBlue = Math.hypot(player.x - blueKodu.x, player.y - blueKodu.y);
+          // 靠近時觸發求救對話
+          if (distToBlue < 185 && !blueKodu.hasGreeted) {
+            blueKodu.hasGreeted = true;
+            blueKodu.dialogText = '救命！請帶我回藍色城堡！';
+            blueKodu.dialogTimer = 3.5;
+          }
+          // 碰到時背起藍色 Kodu
+          if (distToBlue < player.radius + blueKodu.radius + 4) {
+            blueKodu.rescued = true;
+            player.carryingBlue = true;
+            blueKodu.dialogText = '謝謝你！我們快回城堡！';
+            blueKodu.dialogTimer = 3.0;
+            playSound('rescue');
+            spawnParticles(blueKodu.x, blueKodu.y, '#38bdf8', 18, 0.9);
+            spawnFloatingText(blueKodu.x, blueKodu.y - 25, '已背起藍色 Kodu！', '#7dd3fc');
+          }
+        } else {
+          // 被背起後緊跟在紅色 Kodu 身後上方
+          const offsetAngle = player.facing + Math.PI;
+          blueKodu.x = player.x + Math.cos(offsetAngle) * 18;
+          blueKodu.y = player.y + Math.sin(offsetAngle) * 18 - 4;
+          blueKodu.z = player.z + 14;
+        }
+
+        // 6. 【加農砲】轉向瞄準與定時發射飛彈
+        for (const c of cannons) {
+          if (c.recoil > 0) c.recoil = Math.max(0, c.recoil - dt * 25);
+          const targetAngle = Math.atan2(player.y - c.y, player.x - c.x);
+          // 平滑轉向玩家
+          let diff = targetAngle - c.angle;
+          while (diff < -Math.PI) diff += Math.PI * 2;
+          while (diff > Math.PI) diff -= Math.PI * 2;
+          c.angle += diff * Math.min(1, dt * 2.2);
+
+          c.fireTimer -= dt;
+          if (c.fireTimer <= 0) {
+            c.fireTimer = c.fireInterval;
+            c.recoil = 7;
+            const muzzleX = c.x + Math.cos(c.angle) * 28;
+            const muzzleY = c.y + Math.sin(c.angle) * 28;
+            missiles.push({
+              x: muzzleX,
+              y: muzzleY,
+              vx: Math.cos(c.angle) * 235,
+              vy: Math.sin(c.angle) * 235,
+              angle: c.angle,
+              radius: 9,
+              life: 4.5
+            });
+            spawnParticles(muzzleX, muzzleY, '#cbd5e1', 6, 0.45);
+          }
+
+          // 碰到加農砲本體扣 5 HP
+          const distCannon = Math.hypot(player.x - c.x, player.y - c.y);
+          if (distCannon < player.radius + c.radius && player.z < 24 && player.invulnTimer <= 0) {
+            damagePlayer(5, c.x, c.y, '撞到加農砲 -5 HP');
+          }
+        }
+
+        // 7. 飛彈移動與擊中判定（在地面高度擊中扣 5 HP，跳躍在空中可閃避）
+        for (let i = missiles.length - 1; i >= 0; i--) {
+          const m = missiles[i];
+          m.x += m.vx * dt;
+          m.y += m.vy * dt;
+          m.life -= dt;
+
+          // 飛出島嶼邊界或壽命結束移除
+          if (
+            m.life <= 0 ||
+            m.x < WORLD.islandMarginX ||
+            m.x > WORLD.width - WORLD.islandMarginX ||
+            m.y < WORLD.islandMarginY ||
+            m.y > WORLD.height - WORLD.islandMarginY
+          ) {
+            spawnParticles(m.x, m.y, '#fb923c', 6, 0.4);
+            missiles.splice(i, 1);
+            continue;
+          }
+
+          const distM = Math.hypot(player.x - m.x, player.y - m.y);
+          if (distM < player.radius + m.radius && player.z < 22) {
+            spawnParticles(m.x, m.y, '#f97316', 14, 0.8);
+            missiles.splice(i, 1);
+            if (player.invulnTimer <= 0) {
+              damagePlayer(5, m.x, m.y, '飛彈擊中 -5 HP');
+            }
+          }
+        }
+
+        // 檢查血量是否歸零
+        if (player.hp <= 0) {
+          player.hp = 0;
+          updateHUD();
+          endGame(false, '主角生命值歸零（0 HP），未能存活完成任務！');
+          return;
+        }
+
+        // 8. 終點【藍色城堡】複合達陣判定：積分 >= 3、已救出藍色 Kodu、血量 > 0
+        castle.pulsePhase += dt * 3;
+        const distCastle = Math.hypot(player.x - castle.x, player.y - castle.y);
+        if (distCastle < castle.radius + player.radius - 6) {
+          if (score >= 3 && player.carryingBlue && player.hp > 0) {
+            updateHUD();
+            spawnParticles(castle.x, castle.y, '#38bdf8', 35, 1.4);
+            spawnParticles(castle.x, castle.y, '#facc15', 30, 1.3);
+            endGame(true, `成功蒐集 ${score} 分並將藍色 Kodu 安全護送回藍色城堡！`);
+            return;
+          }
+        }
+
+        updateHUD();
+      }
+
+      // 主角扣血與擊退處理
+      function damagePlayer(amount, sourceX, sourceY, label) {
+        player.hp = Math.max(0, player.hp - amount);
+        player.invulnTimer = 0.85;
+        screenShake = 7;
+        playSound('hit');
+
+        // 輕微擊退效果
+        const pushAng = Math.atan2(player.y - sourceY, player.x - sourceX);
+        player.x += Math.cos(pushAng) * 24;
+        player.y += Math.sin(pushAng) * 24;
+
+        spawnParticles(player.x, player.y, '#ef4444', 12, 0.7);
+        spawnFloatingText(player.x, player.y - 24, label, '#f87171');
+      }
+
+      // ============================================================
+      // 2.5D 視覺繪製函式
+      // ============================================================
+      function render() {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (canvas.width !== Math.floor(rect.width * dpr) || canvas.height !== Math.floor(rect.height * dpr)) {
+          canvas.width = Math.floor(rect.width * dpr);
+          canvas.height = Math.floor(rect.height * dpr);
+        }
+
+        ctx.save();
+        ctx.scale(dpr, dpr);
+
+        // 計算等比例縮放與置中位移
+        const scale = Math.min(rect.width / WORLD.width, rect.height / WORLD.height);
+        const offsetX = (rect.width - WORLD.width * scale) / 2;
+        const offsetY = (rect.height - WORLD.height * scale) / 2;
+
+        // 海洋背景漸層
+        const seaGrad = ctx.createLinearGradient(0, 0, 0, rect.height);
+        seaGrad.addColorStop(0, '#0284c7');
+        seaGrad.addColorStop(1, '#0369a1');
+        ctx.fillStyle = seaGrad;
+        ctx.fillRect(0, 0, rect.width, rect.height);
+
+        // 海洋波紋裝飾
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.12)';
+        ctx.lineWidth = 2;
+        const waveShift = (performance.now() * 0.02) % 60;
+        for (let wy = 30; wy < rect.height; wy += 60) {
+          ctx.beginPath();
+          for (let wx = -60 + waveShift; wx < rect.width + 60; wx += 60) {
+            ctx.moveTo(wx, wy);
+            ctx.quadraticCurveTo(wx + 15, wy - 6, wx + 30, wy);
+          }
+          ctx.stroke();
+        }
+
+        // 套用世界座標變換與震動效果
+        ctx.translate(offsetX, offsetY);
+        ctx.scale(scale, scale);
+
+        if (screenShake > 0) {
+          const sx = (Math.random() - 0.5) * screenShake;
+          const sy = (Math.random() - 0.5) * screenShake;
+          ctx.translate(sx, sy);
+        }
+
+        drawIsland();
+        drawLavaZones();
+        drawCastle();
+        drawApples();
+        drawDecorTrees();
+        drawCannons();
+        drawMissiles();
+
+        // 依照 Y 軸前後順序繪製角色，營造立體遮擋感
+        if (!player.carryingBlue) {
+          if (blueKodu.y < player.y) {
+            drawKoduCharacter(blueKodu.x, blueKodu.y, blueKodu.z, '#0ea5e9', '#bae6fd', 0, false);
+            drawPlayer();
+          } else {
+            drawPlayer();
+            drawKoduCharacter(blueKodu.x, blueKodu.y, blueKodu.z, '#0ea5e9', '#bae6fd', 0, false);
+          }
+        } else {
+          drawPlayer();
+          // 背在身上的藍色 Kodu（縮小一點呈現跟隨在背後）
+          drawKoduCharacter(blueKodu.x, blueKodu.y, blueKodu.z, '#0ea5e9', '#bae6fd', player.facing, true);
+        }
+
+        drawDialogBubble();
+        drawParticlesAndTexts();
+
+        ctx.restore();
+      }
+
+      // 繪製 Kodu 2.5D 立體浮空島嶼
+      function drawIsland() {
+        const ix = WORLD.islandMarginX;
+        const iy = WORLD.islandMarginY;
+        const iw = WORLD.width - ix * 2;
+        const ih = WORLD.height - iy * 2;
+
+        // 島嶼底部岩壁厚度（2.5D 立體側面）
+        ctx.fillStyle = '#78350f';
+        roundRect(ctx, ix, iy + 22, iw, ih, 36);
+        ctx.fill();
+
+        // 沙灘外圈
+        ctx.fillStyle = '#fde68a';
+        roundRect(ctx, ix, iy, iw, ih, 36);
+        ctx.fill();
+
+        // 綠色草地主體
+        const grassGrad = ctx.createLinearGradient(ix, iy, ix, iy + ih);
+        grassGrad.addColorStop(0, '#4ade80');
+        grassGrad.addColorStop(1, '#22c55e');
+        ctx.fillStyle = grassGrad;
+        roundRect(ctx, ix + 14, iy + 14, iw - 28, ih - 28, 28);
+        ctx.fill();
+
+        // 草地格子紋理（模擬 Kodu 地形方塊質感）
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.lineWidth = 1;
+        for (let gx = ix + 60; gx < ix + iw - 40; gx += 65) {
+          ctx.beginPath();
+          ctx.moveTo(gx, iy + 20);
+          ctx.lineTo(gx, iy + ih - 20);
+          ctx.stroke();
+        }
+        for (let gy = iy + 60; gy < iy + ih - 40; gy += 65) {
+          ctx.beginPath();
+          ctx.moveTo(ix + 20, gy);
+          ctx.lineTo(ix + iw - 20, gy);
+          ctx.stroke();
+        }
+
+        // 蜿蜒泥土小徑連接起點 -> 蘋果區 -> 藍色 Kodu -> 藍色城堡
+        ctx.strokeStyle = 'rgba(217, 119, 6, 0.35)';
+        ctx.lineWidth = 34;
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.beginPath();
+        ctx.moveTo(200, 610);
+        ctx.lineTo(310, 615);
+        ctx.lineTo(325, 235);
+        ctx.lineTo(985, 215);
+        ctx.lineTo(985, 590);
+        ctx.stroke();
+      }
+
+      // 繪製紅色危險地面（熔岩陷阱）
+      function drawLavaZones() {
+        const pulse = 0.85 + Math.sin(performance.now() * 0.006) * 0.15;
+        for (const z of lavaZones) {
+          // 危險邊框
+          ctx.fillStyle = '#991b1b';
+          roundRect(ctx, z.x, z.y, z.w, z.h, 16);
+          ctx.fill();
+
+          // 亮紅色表面
+          ctx.fillStyle = `rgba(239, 68, 68, ${pulse})`;
+          roundRect(ctx, z.x + 5, z.y + 5, z.w - 10, z.h - 10, 12);
+          ctx.fill();
+
+          // 警告文字
+          ctx.fillStyle = '#fef2f2';
+          ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚠ 紅色危險地面', z.x + z.w / 2, z.y + z.h / 2 + 5);
+        }
+      }
+
+      // 繪製終點【藍色城堡】
+      function drawCastle() {
+        const { x, y, radius } = castle;
+        const readyToWin = score >= 3 && player.carryingBlue;
+        const ringExpand = Math.sin(castle.pulsePhase) * 6;
+
+        // 地面目標光圈
+        ctx.beginPath();
+        ctx.arc(x, y + 10, radius + 16 + ringExpand, 0, Math.PI * 2);
+        ctx.fillStyle = readyToWin ? 'rgba(56, 189, 248, 0.35)' : 'rgba(148, 163, 184, 0.25)';
+        ctx.fill();
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = readyToWin ? '#38bdf8' : '#cbd5e1';
+        ctx.stroke();
+
+        // 城堡陰影
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+        ctx.beginPath();
+        ctx.ellipse(x, y + 26, 44, 20, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 城堡主體牆身
+        ctx.fillStyle = '#2563eb';
+        roundRect(ctx, x - 34, y - 34, 68, 56, 8);
+        ctx.fill();
+
+        // 城堡左右塔樓
+        ctx.fillStyle = '#1d4ed8';
+        roundRect(ctx, x - 42, y - 48, 22, 68, 5);
+        ctx.fill();
+        roundRect(ctx, x + 20, y - 48, 22, 68, 5);
+        ctx.fill();
+
+        // 尖頂屋頂
+        ctx.fillStyle = '#60a5fa';
+        ctx.beginPath();
+        ctx.moveTo(x - 45, y - 48);
+        ctx.lineTo(x - 31, y - 68);
+        ctx.lineTo(x - 17, y - 48);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(x + 17, y - 48);
+        ctx.lineTo(x + 31, y - 68);
+        ctx.lineTo(x + 45, y - 48);
+        ctx.closePath();
+        ctx.fill();
+
+        // 城堡大門
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(x, y + 6, 13, Math.PI, 0);
+        ctx.lineTo(x + 13, y + 22);
+        ctx.lineTo(x - 13, y + 22);
+        ctx.closePath();
+        ctx.fill();
+
+        // 城堡上方狀態提示標籤
+        let statusMsg = '藍色城堡（終點）';
+        let badgeBg = 'rgba(15, 23, 42, 0.85)';
+        if (readyToWin) {
+          statusMsg = '★ 條件已達成！快進城堡！';
+          badgeBg = '#0284c7';
+        } else {
+          const missing = [];
+          if (score < 3) missing.push(`缺 ${3 - score} 分`);
+          if (!player.carryingBlue) missing.push('未帶藍色 Kodu');
+          statusMsg = `終點（${missing.join('、')}）`;
+        }
+
+        ctx.font = 'bold 13px "Noto Sans TC", sans-serif';
+        const textW = ctx.measureText(statusMsg).width + 18;
+        ctx.fillStyle = badgeBg;
+        roundRect(ctx, x - textW / 2, y - 94, textW, 24, 12);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.fillText(statusMsg, x, y - 78);
+      }
+
+      // 繪製紅蘋果與金蘋果
+      function drawApples() {
+        for (const ap of apples) {
+          if (ap.collected) continue;
+          const hover = Math.sin(ap.phase) * 4;
+
+          // 地面陰影
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.22)';
+          ctx.beginPath();
+          ctx.ellipse(ap.x, ap.y + 12, 11, 5, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 蘋果本體
+          const ay = ap.y - 4 + hover;
+          ctx.beginPath();
+          ctx.arc(ap.x, ay, 13, 0, Math.PI * 2);
+          if (ap.type === 'red') {
+            ctx.fillStyle = '#ef4444';
+          } else {
+            ctx.fillStyle = '#facc15';
+          }
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = ap.type === 'red' ? '#991b1b' : '#ca8a04';
+          ctx.stroke();
+
+          // 高光與葉子
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+          ctx.beginPath();
+          ctx.arc(ap.x - 4, ay - 4, 3.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#16a34a';
+          ctx.beginPath();
+          ctx.ellipse(ap.x + 3, ay - 14, 5, 3, -0.4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // 繪製加農砲
+      function drawCannons() {
+        for (const c of cannons) {
+          // 底座陰影
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.28)';
+          ctx.beginPath();
+          ctx.ellipse(c.x, c.y + 14, 24, 11, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 砲台基座
+          ctx.fillStyle = '#334155';
+          ctx.beginPath();
+          ctx.arc(c.x, c.y, 21, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = '#0f172a';
+          ctx.stroke();
+
+          // 旋轉砲管
+          ctx.save();
+          ctx.translate(c.x, c.y - 4);
+          ctx.rotate(c.angle);
+          ctx.fillStyle = '#1e293b';
+          roundRect(ctx, -6 - c.recoil, -10, 34, 20, 5);
+          ctx.fill();
+          ctx.strokeStyle = '#64748b';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          // 砲口紅圈警告
+          ctx.fillStyle = '#ef4444';
+          ctx.fillRect(24 - c.recoil, -8, 4, 16);
+          ctx.restore();
+        }
+      }
+
+      // 繪製飛彈
+      function drawMissiles() {
+        for (const m of missiles) {
+          ctx.save();
+          ctx.translate(m.x, m.y - 6);
+          ctx.rotate(m.angle);
+
+          // 尾焰
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(-10, -5);
+          ctx.lineTo(-22 - Math.random() * 6, 0);
+          ctx.lineTo(-10, 5);
+          ctx.closePath();
+          ctx.fill();
+
+          // 彈體
+          ctx.fillStyle = '#dc2626';
+          roundRect(ctx, -10, -6, 20, 12, 6);
+          ctx.fill();
+
+          // 彈頭
+          ctx.fillStyle = '#fef08a';
+          ctx.beginPath();
+          ctx.arc(7, 0, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      // 繪製主角【紅色 Kodu】
+      function drawPlayer() {
+        // 無敵閃爍效果
+        if (player.invulnTimer > 0 && Math.floor(player.invulnTimer * 16) % 2 === 0) {
+          ctx.globalAlpha = 0.45;
+        }
+        drawKoduCharacter(player.x, player.y, player.z, '#ef4444', '#fecaca', player.facing, false);
+        ctx.globalAlpha = 1;
+      }
+
+      // 通用 Kodu 機器人造型繪製（支援 Z 軸跳躍高度與陰影縮放）
+      function drawKoduCharacter(x, y, z, mainColor, lightColor, facing, isMini) {
+        const scale = isMini ? 0.72 : 1;
+        const shadowScale = Math.max(0.45, 1 - z / 160);
+
+        // 地面投影陰影（跳越高陰影越小越淡）
+        ctx.fillStyle = `rgba(0, 0, 0, ${0.28 * shadowScale})`;
+        ctx.beginPath();
+        ctx.ellipse(x, y + 15 * scale, 20 * scale * shadowScale, 9 * scale * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        const drawY = y - z;
+        ctx.save();
+        ctx.translate(x, drawY);
+        ctx.scale(scale, scale);
+
+        // 懸浮底座
+        ctx.fillStyle = '#1e293b';
+        ctx.beginPath();
+        ctx.ellipse(0, 8, 16, 8, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Kodu 圓潤機身
+        ctx.fillStyle = mainColor;
+        ctx.beginPath();
+        ctx.arc(0, -6, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = '#0f172a';
+        ctx.stroke();
+
+        // 頭頂天線
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(0, -24);
+        ctx.lineTo(0, -33);
+        ctx.stroke();
+        ctx.fillStyle = lightColor;
+        ctx.beginPath();
+        ctx.arc(0, -34, 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        // 雙眼（隨面向方向微調位置）
+        const eyeOffsetX = Math.cos(facing) * 4;
+        const eyeOffsetY = Math.sin(facing) * 2;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(-6 + eyeOffsetX, -8 + eyeOffsetY, 5.5, 0, Math.PI * 2);
+        ctx.arc(6 + eyeOffsetX, -8 + eyeOffsetY, 5.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.beginPath();
+        ctx.arc(-5.5 + eyeOffsetX * 1.2, -8 + eyeOffsetY * 1.2, 2.5, 0, Math.PI * 2);
+        ctx.arc(6.5 + eyeOffsetX * 1.2, -8 + eyeOffsetY * 1.2, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+
+      // 繪製藍色 Kodu 頭頂對話氣泡
+      function drawDialogBubble() {
+        if (blueKodu.dialogTimer <= 0 || !blueKodu.dialogText) return;
+        const bx = blueKodu.x;
+        const by = blueKodu.y - blueKodu.z - 56;
+
+        ctx.font = 'bold 14px "Noto Sans TC", sans-serif';
+        const w = ctx.measureText(blueKodu.dialogText).width + 24;
+        const h = 30;
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        roundRect(ctx, bx - w / 2, by - h, w, h, 12);
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = '#0284c7';
+        ctx.stroke();
+
+        // 氣泡小尖角
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.96)';
+        ctx.beginPath();
+        ctx.moveTo(bx - 6, by);
+        ctx.lineTo(bx, by + 7);
+        ctx.lineTo(bx + 6, by);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.textAlign = 'center';
+        ctx.fillText(blueKodu.dialogText, bx, by - 10);
+      }
+
+      // 繪製裝飾樹叢
+      function drawDecorTrees() {
+        for (const t of decorTrees) {
+          ctx.save();
+          ctx.translate(t.x, t.y);
+          ctx.scale(t.scale, t.scale);
+
+          ctx.fillStyle = 'rgba(0,0,0,0.2)';
+          ctx.beginPath();
+          ctx.ellipse(0, 18, 22, 10, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#78350f';
+          ctx.fillRect(-5, -2, 10, 20);
+
+          ctx.fillStyle = '#15803d';
+          ctx.beginPath();
+          ctx.arc(0, -14, 22, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#22c55e';
+          ctx.beginPath();
+          ctx.arc(-5, -18, 14, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+      }
+
+      // 繪製粒子與漂浮得分/扣血文字
+      function drawParticlesAndTexts() {
+        for (const p of particles) {
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        for (const ft of floatingTexts) {
+          ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+          ctx.font = '900 16px "Noto Sans TC", sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = '#0f172a';
+          ctx.lineWidth = 4;
+          ctx.strokeText(ft.text, ft.x, ft.y);
+          ctx.fillStyle = ft.color;
+          ctx.fillText(ft.text, ft.x, ft.y);
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      // 圓角矩形輔助函式
+      function roundRect(ctx, x, y, width, height, radius) {
+        ctx.beginPath();
+        ctx.moveTo(x + radius, y);
+        ctx.lineTo(x + width - radius, y);
+        ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+        ctx.lineTo(x + width, y + height - radius);
+        ctx.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+        ctx.lineTo(x + radius, y + height);
+        ctx.quadraticCurveTo(x, y + height, x, y + height - radius);
+        ctx.lineTo(x, y + radius);
+        ctx.quadraticCurveTo(x, y, x + radius, y);
+        ctx.closePath();
+      }
+
+      // 主動畫迴圈
+      function gameLoop(timestamp) {
+        if (!lastTimestamp) lastTimestamp = timestamp;
+        const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+        lastTimestamp = timestamp;
+
+        update(dt);
+        render();
+        requestAnimationFrame(gameLoop);
+      }
+
+      // ============================================================
+      // 事件監聽（鍵盤 + 觸控/滑鼠虛擬按鍵 + 介面按鈕）
+      // ============================================================
+      window.addEventListener('keydown', (e) => {
+        if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+          e.preventDefault();
+        }
+        if (e.code === 'ArrowUp') keys.up = true;
+        if (e.code === 'ArrowDown') keys.down = true;
+        if (e.code === 'ArrowLeft') keys.left = true;
+        if (e.code === 'ArrowRight') keys.right = true;
+        if (e.code === 'Space') triggerJump();
+      });
+
+      window.addEventListener('keyup', (e) => {
+        if (e.code === 'ArrowUp') keys.up = false;
+        if (e.code === 'ArrowDown') keys.down = false;
+        if (e.code === 'ArrowLeft') keys.left = false;
+        if (e.code === 'ArrowRight') keys.right = false;
+      });
+
+      // 虛擬方向鍵綁定
+      document.querySelectorAll('.dpad-btn').forEach((btn) => {
+        const dir = btn.getAttribute('data-dir');
+        const press = (e) => {
+          e.preventDefault();
+          keys[dir] = true;
+        };
+        const release = (e) => {
+          e.preventDefault();
+          keys[dir] = false;
+        };
+        btn.addEventListener('mousedown', press);
+        btn.addEventListener('mouseup', release);
+        btn.addEventListener('mouseleave', release);
+        btn.addEventListener('touchstart', press, { passive: false });
+        btn.addEventListener('touchend', release, { passive: false });
+      });
+
+      // 虛擬跳躍鍵
+      const btnJump = document.getElementById('btn-jump');
+      btnJump.addEventListener('mousedown', (e) => { e.preventDefault(); triggerJump(); });
+      btnJump.addEventListener('touchstart', (e) => { e.preventDefault(); triggerJump(); }, { passive: false });
+
+      // 開始 / 重玩 / 靜音按鈕
+      function startNewGame() {
+        initAudio();
+        resetGameData();
+        overlayStart.classList.add('hidden');
+        overlayEnd.classList.add('hidden');
+        gameState = 'PLAYING';
+      }
+
+      document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+      document.getElementById('btn-play-again').addEventListener('click', startNewGame);
+      document.getElementById('btn-restart-top').addEventListener('click', startNewGame);
+
+      document.getElementById('btn-mute').addEventListener('click', () => {
+        isMuted = !isMuted;
+        document.getElementById('icon-sound-on').classList.toggle('hidden', isMuted);
+        document.getElementById('icon-sound-off').classList.toggle('hidden', !isMuted);
+      });
+
+      // 啟動初始化
+      window.onload = function () {
+        resetGameData();
+        requestAnimationFrame(gameLoop);
+      };
+    })();
+  </script>
+</body>
+</html>
