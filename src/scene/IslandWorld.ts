@@ -155,7 +155,7 @@ export class IslandWorld {
   private cameraLerpSpeed = 4.2;
   private cameraLerpMaxDuration = 1.5;
   private followOffset = new THREE.Vector3(9.5, 11.5, 11.5);
-  private greetingOffset = new THREE.Vector3(2.8, 4.6, 8.0);
+  private greetingOffset = new THREE.Vector3(2.8, 4.8, 9.2);
   private activeFollowOffset = new THREE.Vector3(9.5, 11.5, 11.5);
   private overviewOffset = new THREE.Vector3(0, 32, 36);
   private overviewTarget = new THREE.Vector3(0, 0.8, 3.2);
@@ -1106,18 +1106,19 @@ export class IslandWorld {
 
     this.callbacks.onUpdateLabels(projections);
 
-    // Project a live screen anchor right above Pochacco's head for the floating greeting speech bubble!
+    // Project a live screen anchor cleanly ABOVE Pochacco's 3 top hair tufts so bubbles never cover his head!
     if (this.callbacks.onUpdatePlayerAnchor) {
-      this.tempVec.set(this.playerPos.x, this.playerPos.y + 2.35, this.playerPos.z);
+      this.tempVec.set(this.playerPos.x, this.playerPos.y + 2.65, this.playerPos.z);
       this.tempVec.project(this.camera);
       const visible = this.tempVec.z < 1 && this.tempVec.z > -1;
       const rawX = (this.tempVec.x * 0.5 + 0.5) * width;
-      const rawY = (-this.tempVec.y * 0.5 + 0.5) * height;
-      // Keep the entire bubble (up to 290px wide, ~185px tall growing upward from anchor) cleanly inside viewport!
+      // Add an extra 18px upward lift so the triangular speech-bubble tail hovers cleanly above his hair tufts
+      const rawY = (-this.tempVec.y * 0.5 + 0.5) * height - 18;
+      // Keep the entire bubble (up to 290px wide, ~170px tall growing upward from anchor) cleanly inside viewport!
       const isPhone = width < 640;
       const padX = Math.min(width * 0.5, isPhone ? 156 : 165);
-      const minY = isPhone ? 265 : 225;
-      const maxY = height - (isPhone ? 195 : 175);
+      const minY = isPhone ? 236 : 196;
+      const maxY = height - (isPhone ? 205 : 185);
       const x = Math.max(padX, Math.min(width - padX, rawX));
       const y = Math.max(minY, Math.min(maxY, rawY));
       this.callbacks.onUpdatePlayerAnchor({ x, y, visible });
