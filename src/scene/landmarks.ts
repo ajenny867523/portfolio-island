@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { LandmarkStyle } from '../types/island';
 import { BridgeLink, getBridgeY, ISLAND_TOP_Y, IslandNode } from './layout';
 
@@ -15,6 +16,18 @@ export interface NightLightRef {
   nightLightIntensity: number;
 }
 
+export interface PoseSubRig {
+  container: THREE.Group;
+  leftLeg: THREE.Group;
+  rightLeg: THREE.Group;
+  leftArm: THREE.Group;
+  rightArm: THREE.Group;
+  leftEar: THREE.Group;
+  rightEar: THREE.Group;
+  tail: THREE.Group;
+  loaded: boolean;
+}
+
 export interface ChibiRig {
   group: THREE.Group;
   leftLeg: THREE.Group;
@@ -22,6 +35,13 @@ export interface ChibiRig {
   leftArm: THREE.Group;
   rightArm: THREE.Group;
   bodyGroup: THREE.Group;
+  leftEar?: THREE.Group;
+  rightEar?: THREE.Group;
+  tail?: THREE.Group;
+  earBaseZ?: number;
+  isCustomGlb?: boolean;
+  standPose?: PoseSubRig;
+  sitPose?: PoseSubRig;
 }
 
 // Deterministic pseudo-random helper so every island looks handcrafted and consistent
@@ -265,6 +285,341 @@ export function createChibiCharacter(options: {
 
   enableShadows(group, true, true);
   return { group, leftLeg, rightLeg, leftArm, rightArm, bodyGroup };
+}
+
+/**
+ * Builds an adorable 3D low-poly Pochacco-style white puppy explorer
+ * with iconic floppy black ears, top hair tufts, bright red sporty tee,
+ * rosy cheeks, and a cute wagging white tail!
+ */
+export function createPochaccoCharacter(): ChibiRig {
+  const group = new THREE.Group();
+  const bodyGroup = new THREE.Group();
+  group.add(bodyGroup);
+
+  const whiteFurMat = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    roughness: 0.72,
+    metalness: 0.02,
+  });
+  const blackMat = new THREE.MeshStandardMaterial({
+    color: 0x1b1e24,
+    roughness: 0.55,
+  });
+  const redShirtMat = new THREE.MeshStandardMaterial({
+    color: 0xef4444,
+    roughness: 0.68,
+  });
+  const trimWhiteMat = new THREE.MeshStandardMaterial({
+    color: 0xfef2f2,
+    roughness: 0.7,
+  });
+  const cheekMat = new THREE.MeshStandardMaterial({
+    color: 0xff9eb5,
+    roughness: 0.85,
+  });
+  const shoeMat = new THREE.MeshStandardMaterial({
+    color: 0xfbbf24,
+    roughness: 0.65,
+  });
+
+  // Chubby white puppy legs + cute yellow sporty sneakers
+  const makeLeg = (offsetX: number) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(offsetX, 0.42, 0);
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.28, 10), whiteFurMat);
+    leg.position.y = -0.14;
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.135, 10, 8), shoeMat);
+    paw.scale.set(0.95, 0.72, 1.25);
+    paw.position.set(0, -0.32, 0.04);
+    pivot.add(leg, paw);
+    return pivot;
+  };
+  const leftLeg = makeLeg(-0.16);
+  const rightLeg = makeLeg(0.16);
+  bodyGroup.add(leftLeg, rightLeg);
+
+  // Iconic bright red sporty shirt torso + crisp white collar ring
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.33, 0.52, 14), redShirtMat);
+  torso.position.y = 0.68;
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.045, 8, 16), trimWhiteMat);
+  collar.rotation.x = Math.PI / 2;
+  collar.position.y = 0.93;
+  // Cute yellow stripe emblem on the red tee
+  const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.08, 0.04), shoeMat);
+  stripe.position.set(0, 0.7, 0.3);
+  bodyGroup.add(torso, collar, stripe);
+
+  // Cute wagging white puppy tail at the back (-Z)
+  const tail = new THREE.Group();
+  tail.position.set(0, 0.48, -0.28);
+  const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), whiteFurMat);
+  tailTip.scale.set(0.85, 0.85, 1.35);
+  tailTip.position.set(0, 0.04, -0.1);
+  tail.add(tailTip);
+  bodyGroup.add(tail);
+
+  // Cute red short-sleeve arms + round white paws
+  const makeArm = (offsetX: number) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(offsetX, 0.86, 0);
+    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.11, 0.18, 10), redShirtMat);
+    sleeve.position.y = -0.09;
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.09, 0.16, 10), whiteFurMat);
+    arm.position.y = -0.24;
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), whiteFurMat);
+    paw.position.y = -0.34;
+    pivot.add(sleeve, arm, paw);
+    return pivot;
+  };
+  const leftArm = makeArm(-0.34);
+  const rightArm = makeArm(0.34);
+  bodyGroup.add(leftArm, rightArm);
+
+  // Iconic plump snow-white Pochacco head (slightly wider, super huggable silhouette!)
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.45, 18, 14), whiteFurMat);
+  head.scale.set(1.06, 0.95, 0.98);
+  head.position.set(0, 1.34, 0);
+  bodyGroup.add(head);
+
+  // Soft protruding white puppy snout / cheeks
+  const snout = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), whiteFurMat);
+  snout.scale.set(1.25, 0.78, 0.85);
+  snout.position.set(0, 1.24, 0.34);
+  bodyGroup.add(snout);
+
+  // Iconic glossy black oval eyes + tiny round black nose + rosy pink cheeks
+  for (const ex of [-0.17, 0.17]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.055, 10, 8), blackMat);
+    eye.scale.set(0.9, 1.25, 0.7);
+    eye.position.set(ex, 1.36, 0.41);
+    const cheek = new THREE.Mesh(new THREE.SphereGeometry(0.062, 10, 8), cheekMat);
+    cheek.scale.set(1.25, 0.72, 0.45);
+    cheek.position.set(ex * 1.48, 1.24, 0.37);
+    bodyGroup.add(eye, cheek);
+  }
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.052, 10, 8), blackMat);
+  nose.scale.set(1.18, 0.82, 0.85);
+  nose.position.set(0, 1.29, 0.49);
+  bodyGroup.add(nose);
+
+  // Three iconic little black hair tufts on top of head!
+  const tuftSpecs: [number, number, number][] = [
+    [-0.08, 0.25, 0.18],
+    [0, 0, 0.22],
+    [0.08, -0.25, 0.18],
+  ];
+  for (const [tx, rz, len] of tuftSpecs) {
+    const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.042, len, 6), blackMat);
+    tuft.position.set(tx, 1.79, 0.02);
+    tuft.rotation.z = rz;
+    bodyGroup.add(tuft);
+  }
+
+  // Two iconic LONG FLOPPY BLACK EARS hanging symmetrically on left & right!
+  const makeFloppyEar = (side: -1 | 1) => {
+    const pivot = new THREE.Group();
+    pivot.position.set(side * 0.42, 1.5, -0.02);
+    pivot.rotation.z = side * 0.34;
+    pivot.rotation.x = 0.08;
+
+    const upperEar = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.145, 0.46, 10), blackMat);
+    upperEar.position.y = -0.23;
+    const earTip = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), blackMat);
+    earTip.scale.set(0.92, 1.15, 0.78);
+    earTip.position.y = -0.47;
+
+    pivot.add(upperEar, earTip);
+    return pivot;
+  };
+  const leftEar = makeFloppyEar(-1);
+  const rightEar = makeFloppyEar(1);
+  bodyGroup.add(leftEar, rightEar);
+
+  // Scale slightly so Pochacco reads super clearly & cutely on both overview and close-up!
+  group.scale.setScalar(1.06);
+  enableShadows(group, true, true);
+  return { group, leftLeg, rightLeg, leftArm, rightArm, bodyGroup, leftEar, rightEar, tail, earBaseZ: 0.34 };
+}
+
+/**
+ * Loads BOTH of the user's custom Blender-modeled 3D Pochacco (.glb) files:
+ *  - Standing pose (`pochacco-stand.glb`) for lively walking/trotting across islands
+ *  - Sitting pose (`pochacco-sit.glb`) for adorable animated idle resting
+ * Both share the exact same Blender unit scale so head & body proportions match seamlessly!
+ */
+export function createCustomPochaccoRig(
+  standModelUrl = './models/pochacco-stand.glb',
+  sitModelUrl = './models/pochacco-sit.glb'
+): ChibiRig {
+  const group = new THREE.Group();
+  const bodyGroup = new THREE.Group();
+  group.add(bodyGroup);
+
+  const makeEmptyPose = (): PoseSubRig => {
+    const container = new THREE.Group();
+    const leftLeg = new THREE.Group();
+    const rightLeg = new THREE.Group();
+    const leftArm = new THREE.Group();
+    const rightArm = new THREE.Group();
+    const leftEar = new THREE.Group();
+    const rightEar = new THREE.Group();
+    const tail = new THREE.Group();
+    container.add(leftLeg, rightLeg, leftArm, rightArm, leftEar, rightEar, tail);
+    bodyGroup.add(container);
+    return {
+      container,
+      leftLeg,
+      rightLeg,
+      leftArm,
+      rightArm,
+      leftEar,
+      rightEar,
+      tail,
+      loaded: false,
+    };
+  };
+
+  const standPose = makeEmptyPose();
+  const sitPose = makeEmptyPose();
+  // Start in cute sitting idle pose until the visitor walks!
+  standPose.container.visible = false;
+  sitPose.container.visible = true;
+
+  const rig: ChibiRig = {
+    group,
+    bodyGroup,
+    leftLeg: standPose.leftLeg,
+    rightLeg: standPose.rightLeg,
+    leftArm: standPose.leftArm,
+    rightArm: standPose.rightArm,
+    leftEar: standPose.leftEar,
+    rightEar: standPose.rightEar,
+    tail: standPose.tail,
+    earBaseZ: 0,
+    isCustomGlb: true,
+    standPose,
+    sitPose,
+  };
+
+  // Both Blender files use the exact same head/body scale (~1.76m tall), so a shared
+  // uniform scale keeps head & shirt size 100% consistent when sitting down or standing up!
+  const BLENDER_UNIT_SCALE = 1.08;
+  const loader = new GLTFLoader();
+  let failedCount = 0;
+
+  const loadPoseGlb = (url: string, pose: PoseSubRig, isSitPose: boolean) => {
+    loader.load(
+      url,
+      (gltf) => {
+        const root = gltf.scene;
+        enableShadows(root, true, true);
+
+        // Compute LOCAL-space bounding box BEFORE attaching to positioned scene hierarchy
+        // so feet (standing) and bottom/paws (sitting) rest flush on y = 0!
+        root.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(root);
+        root.scale.setScalar(BLENDER_UNIT_SCALE);
+        root.position.y = -box.min.y * BLENDER_UNIT_SCALE;
+
+        pose.container.add(root);
+        pose.container.updateMatrixWorld(true);
+
+        const byName = (name: string) => root.getObjectByName(name);
+
+        const reparentParts = (pivot: THREE.Group, pivotWorldPos: THREE.Vector3, names: string[]) => {
+          const localPos = pose.container.worldToLocal(pivotWorldPos.clone());
+          pivot.position.copy(localPos);
+          pose.container.updateMatrixWorld(true);
+          for (const n of names) {
+            const obj = byName(n);
+            if (obj) {
+              pivot.attach(obj);
+            }
+          }
+        };
+
+        const worldPosOf = (name: string, fallback: THREE.Vector3) => {
+          const obj = byName(name);
+          if (!obj) return fallback;
+          const v = new THREE.Vector3();
+          obj.getWorldPosition(v);
+          return v;
+        };
+
+        // Rig Ears (pivots right at ear roots!)
+        reparentParts(pose.leftEar, worldPosOf('Pochacco_Ear_L', new THREE.Vector3(0.4, 1.5, 0)), [
+          'Pochacco_Ear_L',
+        ]);
+        reparentParts(pose.rightEar, worldPosOf('Pochacco_Ear_R', new THREE.Vector3(-0.4, 1.5, 0)), [
+          'Pochacco_Ear_R',
+        ]);
+
+        // Rig Arms + Shirt Sleeves
+        reparentParts(
+          pose.leftArm,
+          worldPosOf('Pochacco_Shirt_Sleeve_L', new THREE.Vector3(0.25, 0.65, 0)),
+          ['Pochacco_Shirt_Sleeve_L', 'Pochacco_Arm_L']
+        );
+        reparentParts(
+          pose.rightArm,
+          worldPosOf('Pochacco_Shirt_Sleeve_R', new THREE.Vector3(-0.25, 0.65, 0)),
+          ['Pochacco_Shirt_Sleeve_R', 'Pochacco_Arm_R']
+        );
+
+        // Rig Legs (+ Paw Pads on sitting model!)
+        const legLPos = worldPosOf('Pochacco_Leg_L', new THREE.Vector3(0.18, 0.2, 0));
+        const legRPos = worldPosOf('Pochacco_Leg_R', new THREE.Vector3(-0.18, 0.2, 0));
+        if (isSitPose) {
+          legLPos.y += 0.14;
+          legLPos.z -= 0.1;
+          legRPos.y += 0.14;
+          legRPos.z -= 0.1;
+          reparentParts(pose.leftLeg, legLPos, [
+            'Pochacco_Leg_L',
+            'Pochacco_PawPad_Main_L',
+            'Pochacco_PawPad_Toe1_L',
+            'Pochacco_PawPad_Toe2_L',
+            'Pochacco_PawPad_Toe3_L',
+          ]);
+          reparentParts(pose.rightLeg, legRPos, [
+            'Pochacco_Leg_R',
+            'Pochacco_PawPad_Main_R',
+            'Pochacco_PawPad_Toe1_R',
+            'Pochacco_PawPad_Toe2_R',
+            'Pochacco_PawPad_Toe3_R',
+          ]);
+        } else {
+          // Standing hip pivot sits near top of leg cylinder for natural stride swing
+          legLPos.y += 0.12 * BLENDER_UNIT_SCALE;
+          legRPos.y += 0.12 * BLENDER_UNIT_SCALE;
+          reparentParts(pose.leftLeg, legLPos, ['Pochacco_Leg_L']);
+          reparentParts(pose.rightLeg, legRPos, ['Pochacco_Leg_R']);
+        }
+
+        // Rig cute wagging Tail
+        const tailPos = worldPosOf('Pochacco_Tail', new THREE.Vector3(0, 0.25, -0.3));
+        tailPos.z += 0.08;
+        reparentParts(pose.tail, tailPos, ['Pochacco_Tail']);
+
+        pose.loaded = true;
+      },
+      undefined,
+      (err) => {
+        console.error(`Failed to load Pochacco GLB (${url}):`, err);
+        failedCount++;
+        if (failedCount >= 2) {
+          const fallback = createPochaccoCharacter();
+          bodyGroup.add(fallback.bodyGroup);
+        }
+      }
+    );
+  };
+
+  loadPoseGlb(standModelUrl, standPose, false);
+  loadPoseGlb(sitModelUrl, sitPose, true);
+
+  return rig;
 }
 
 /**

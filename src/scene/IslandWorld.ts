@@ -5,7 +5,7 @@ import {
   AnimatedItem,
   ChibiRig,
   createArchedBridge,
-  createChibiCharacter,
+  createCustomPochaccoRig,
   createHexIsland,
   createOceanDecorations,
   NightLightRef,
@@ -123,6 +123,10 @@ export class IslandWorld {
   private playerPos = new THREE.Vector3();
   private playerYaw = 0;
   private walkCycle = 0;
+  private idleSeconds = 1.0;
+  private isSittingPose = true;
+  private poseBounceTimer = 0;
+  private poseBounceDir: 'sit' | 'stand' = 'sit';
   private waypoints: Waypoint[] = [];
   private walkTargetIslandIndex: number | null = null;
   private currentIslandIndex = 0;
@@ -294,14 +298,11 @@ export class IslandWorld {
   }
 
   private setupPlayer() {
-    // Iconic explorer character with pastel pink jacket, black cap, and cozy traveler backpack!
-    this.player = createChibiCharacter({
-      shirtColor: 0xe892b5,
-      pantsColor: 0x3a4354,
-      hatColor: 0x262b33,
-      hairColor: 0x2d2424,
-      hasBackpack: true,
-    });
+    // Load the user's dual-pose Blender-crafted 3D Pochacco (.glb): standing walk + sitting idle!
+    this.player = createCustomPochaccoRig(
+      './models/pochacco-stand.glb',
+      './models/pochacco-sit.glb'
+    );
     const hub = this.layout.nodes[0];
     this.playerPos.set(hub ? hub.arrivalX : 0, ISLAND_TOP_Y, hub ? hub.arrivalZ : 1.5);
     this.player.group.position.copy(this.playerPos);
@@ -651,27 +652,138 @@ export class IslandWorld {
       beaconMat.opacity = THREE.MathUtils.lerp(beaconMat.opacity, 0, Math.min(1, dt * 8));
     }
 
-    // Smooth character rotation & lively walk animation
+    // Smooth character rotation, dual-pose (Standing Walk <-> Sitting Idle) & lively animations!
+    const standPose = this.player.standPose;
+    const sitPose = this.player.sitPose;
+
     if (isMoving) {
       let diff = moveAngle - this.playerYaw;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       this.playerYaw += diff * Math.min(1, dt * 12);
 
+      this.idleSeconds = 0;
+      if (this.isSittingPose) {
+        this.isSittingPose = false;
+        this.poseBounceTimer = 0.28;
+        this.poseBounceDir = 'stand';
+      }
+
+      if (standPose && sitPose) {
+        standPose.container.visible = standPose.loaded || !sitPose.loaded;
+        sitPose.container.visible = !standPose.container.visible;
+      }
+
       this.walkCycle += dt * 13;
       const swing = Math.sin(this.walkCycle);
-      this.player.leftLeg.rotation.x = swing * 0.72;
-      this.player.rightLeg.rotation.x = -swing * 0.72;
-      this.player.leftArm.rotation.x = -swing * 0.6;
-      this.player.rightArm.rotation.x = swing * 0.6;
-      this.player.bodyGroup.position.y = Math.abs(Math.cos(this.walkCycle)) * 0.12;
+      const legAmp = 0.62;
+      const armAmp = 0.52;
+      this.player.leftLeg.rotation.x = swing * legAmp;
+      this.player.rightLeg.rotation.x = -swing * legAmp;
+      this.player.leftArm.rotation.x = -swing * armAmp;
+      this.player.rightArm.rotation.x = swing * armAmp;
+      this.player.bodyGroup.position.y = Math.abs(Math.cos(this.walkCycle)) * 0.16;
+      this.player.bodyGroup.rotation.z = swing * 0.075;
+
+      // Cute floppy ear bounce & happy tail wag while trotting!
+      if (this.player.leftEar && this.player.rightEar) {
+        const earBounce = Math.abs(Math.sin(this.walkCycle)) * 0.26;
+        this.player.leftEar.rotation.z = earBounce;
+        this.player.rightEar.rotation.z = -earBounce;
+      }
+      if (this.player.tail) {
+        this.player.tail.rotation.y = Math.sin(elapsed * 16) * 0.58;
+      }
     } else {
-      // Smooth return to friendly breathing idle stance
-      this.player.leftLeg.rotation.x = THREE.MathUtils.lerp(this.player.leftLeg.rotation.x, 0, dt * 10);
-      this.player.rightLeg.rotation.x = THREE.MathUtils.lerp(this.player.rightLeg.rotation.x, 0, dt * 10);
-      this.player.leftArm.rotation.x = THREE.MathUtils.lerp(this.player.leftArm.rotation.x, 0, dt * 10);
-      this.player.rightArm.rotation.x = THREE.MathUtils.lerp(this.player.rightArm.rotation.x, 0, dt * 10);
-      this.player.bodyGroup.position.y = Math.sin(elapsed * 2.4) * 0.03;
+      this.idleSeconds += dt;
+      const wantSit = this.idleSeconds >= 0.45 && Boolean(sitPose?.loaded);
+
+      if (wantSit && !this.isSittingPose) {
+        this.isSittingPose = true;
+        this.poseBounceTimer = 0.32;
+        this.poseBounceDir = 'sit';
+      }
+
+      if (standPose && sitPose) {
+        const showSit = this.isSittingPose && sitPose.loaded;
+        sitPose.container.visible = showSit;
+        standPose.container.visible = !showSit;
+      }
+
+      if (this.isSittingPose && sitPose && sitPose.loaded) {
+        // Adorable animated sitting idle: cozy breathing, gentle sway, playful paw kicks, ear perk & tail wag!
+        this.player.bodyGroup.position.y = THREE.MathUtils.lerp(
+          this.player.bodyGroup.position.y,
+          0,
+          Math.min(1, dt * 12)
+        );
+        const cozySway = Math.sin(elapsed * 1.45) * 0.032;
+        this.player.bodyGroup.rotation.z = THREE.MathUtils.lerp(
+          this.player.bodyGroup.rotation.z,
+          cozySway,
+          Math.min(1, dt * 8)
+        );
+
+        // Gentle breathing chest rise/fall on the sitting container
+        const breath = Math.sin(elapsed * 2.6) * 0.024;
+        sitPose.container.scale.set(1 - breath * 0.45, 1 + breath, 1 - breath * 0.45);
+
+        // Playful alternating tiny paw kicks so his cute paw pads wiggle while resting!
+        const pawKick = Math.sin(elapsed * 3.1) * 0.13;
+        sitPose.leftLeg.rotation.x = pawKick;
+        sitPose.rightLeg.rotation.x = -pawKick;
+
+        // Soft happy arm bob
+        const armBob = Math.sin(elapsed * 2.5) * 0.08;
+        sitPose.leftArm.rotation.x = armBob;
+        sitPose.rightArm.rotation.x = -armBob;
+
+        // Floppy ears gentle sway + periodic cute ear perk!
+        const earPerk = Math.pow(Math.max(0, Math.sin(elapsed * 0.95)), 8) * 0.18;
+        const earIdle = Math.sin(elapsed * 2.3) * 0.065 + earPerk;
+        sitPose.leftEar.rotation.z = earIdle;
+        sitPose.rightEar.rotation.z = -earIdle;
+
+        // Happy puppy tail wag
+        sitPose.tail.rotation.y = Math.sin(elapsed * 6.4) * 0.4;
+      } else {
+        // Brief standing settle right after stopping before sitting down
+        this.player.leftLeg.rotation.x = THREE.MathUtils.lerp(this.player.leftLeg.rotation.x, 0, dt * 12);
+        this.player.rightLeg.rotation.x = THREE.MathUtils.lerp(this.player.rightLeg.rotation.x, 0, dt * 12);
+        this.player.leftArm.rotation.x = THREE.MathUtils.lerp(this.player.leftArm.rotation.x, 0, dt * 12);
+        this.player.rightArm.rotation.x = THREE.MathUtils.lerp(this.player.rightArm.rotation.x, 0, dt * 12);
+        this.player.bodyGroup.position.y = THREE.MathUtils.lerp(
+          this.player.bodyGroup.position.y,
+          Math.sin(elapsed * 2.4) * 0.025,
+          dt * 10
+        );
+        this.player.bodyGroup.rotation.z = THREE.MathUtils.lerp(this.player.bodyGroup.rotation.z, 0, dt * 10);
+        if (this.player.leftEar && this.player.rightEar) {
+          const idleEar = Math.sin(elapsed * 2.6) * 0.05;
+          this.player.leftEar.rotation.z = THREE.MathUtils.lerp(this.player.leftEar.rotation.z, idleEar, dt * 8);
+          this.player.rightEar.rotation.z = THREE.MathUtils.lerp(this.player.rightEar.rotation.z, -idleEar, dt * 8);
+        }
+        if (this.player.tail) {
+          this.player.tail.rotation.y = Math.sin(elapsed * 5.5) * 0.3;
+        }
+      }
+    }
+
+    // Elastic Pixar-like squish/stretch spring whenever switching Stand <-> Sit!
+    if (this.poseBounceTimer > 0) {
+      this.poseBounceTimer = Math.max(0, this.poseBounceTimer - dt);
+      const duration = this.poseBounceDir === 'sit' ? 0.32 : 0.28;
+      const p = 1 - this.poseBounceTimer / duration;
+      const wave = Math.sin(p * Math.PI) * (1 - p * 0.35);
+      if (this.poseBounceDir === 'sit') {
+        // Soft "plop" squish as he sits down
+        this.player.bodyGroup.scale.set(1 + wave * 0.1, 1 - wave * 0.15, 1 + wave * 0.1);
+      } else {
+        // Energetic "hop" stretch as he pops up to walk
+        this.player.bodyGroup.scale.set(1 - wave * 0.07, 1 + wave * 0.13, 1 - wave * 0.07);
+      }
+    } else {
+      this.player.bodyGroup.scale.set(1, 1, 1);
     }
 
     this.player.group.position.copy(this.playerPos);

@@ -23,7 +23,6 @@ interface WorkShowcaseModalProps {
   owner: OwnerProfile;
   selectedIndex: number | null;
   onClose: () => void;
-  onSelectWork: (index: number) => void;
   onWalkToIsland: (index: number) => void;
 }
 
@@ -164,7 +163,6 @@ export const WorkShowcaseModal: React.FC<WorkShowcaseModalProps> = ({
   owner,
   selectedIndex,
   onClose,
-  onSelectWork,
   onWalkToIsland,
 }) => {
   const [iframeKey, setIframeKey] = useState(0);
@@ -178,7 +176,6 @@ export const WorkShowcaseModal: React.FC<WorkShowcaseModalProps> = ({
   const trailerBoxRef = useRef<HTMLDivElement | null>(null);
   const galleryBoxRef = useRef<HTMLDivElement | null>(null);
   const play2dBoxRef = useRef<HTMLDivElement | null>(null);
-  const filmstripRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
   const work = selectedIndex !== null ? works[selectedIndex] : null;
 
@@ -190,10 +187,6 @@ export const WorkShowcaseModal: React.FC<WorkShowcaseModalProps> = ({
     setIframeKey((k) => k + 1);
     if (modalBodyRef.current) {
       modalBodyRef.current.scrollTop = 0;
-    }
-    if (selectedIndex !== null) {
-      const btn = filmstripRefs.current[selectedIndex];
-      btn?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     }
   }, [selectedIndex]);
 
@@ -210,12 +203,6 @@ export const WorkShowcaseModal: React.FC<WorkShowcaseModalProps> = ({
 
   const meta = WORK_TYPE_META[work.type];
 
-  const handlePrev = () => {
-    onSelectWork((selectedIndex - 1 + works.length) % works.length);
-  };
-  const handleNext = () => {
-    onSelectWork((selectedIndex + 1) % works.length);
-  };
   const toggleElementFullscreen = (el: HTMLElement | null) => {
     if (!el) return;
     if (document.fullscreenElement) {
@@ -895,40 +882,6 @@ export const WorkShowcaseModal: React.FC<WorkShowcaseModalProps> = ({
               </div>
             )}
           </aside>
-        </div>
-
-        {/* Bottom Filmstrip Switcher (inspired by screenshot #3!) */}
-        <div className="modal-filmstrip">
-          <button className="filmstrip-arrow" onClick={handlePrev} aria-label="上一個作品">
-            <ChevronLeft size={18} />
-          </button>
-          <div className="filmstrip-list">
-            {works.map((w, idx) => {
-              const m = WORK_TYPE_META[w.type];
-              return (
-                <button
-                  key={w.id}
-                  ref={(el) => {
-                    filmstripRefs.current[idx] = el;
-                  }}
-                  className={`filmstrip-item ${idx === selectedIndex ? 'active' : ''}`}
-                  onClick={() => onSelectWork(idx)}
-                >
-                  <span
-                    className="filmstrip-badge"
-                    style={{ backgroundColor: w.accentColor }}
-                  >
-                    {w.code}
-                  </span>
-                  <span className="filmstrip-emoji">{m.emoji}</span>
-                  <span className="filmstrip-title">{w.title}</span>
-                </button>
-              );
-            })}
-          </div>
-          <button className="filmstrip-arrow" onClick={handleNext} aria-label="下一個作品">
-            <ChevronRight size={18} />
-          </button>
         </div>
       </div>
     </div>

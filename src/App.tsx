@@ -347,12 +347,6 @@ export const App: React.FC = () => {
         owner={OWNER_PROFILE}
         selectedIndex={modalIndex}
         onClose={() => setModalIndex(null)}
-        onSelectWork={(idx) => {
-          soundEngine.playClick();
-          setModalIndex(idx);
-          setActiveIndex(idx);
-          worldRef.current?.walkToIsland(idx);
-        }}
         onWalkToIsland={handleWalkTo}
       />
     </div>
